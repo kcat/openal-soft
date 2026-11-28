@@ -32,7 +32,6 @@
 #include <vector>
 
 #include "alc/inprogext.h"
-#include "almalloc.h"
 #include "core/storage_formats.h"
 #include "core/voice_change.h"
 #include "direct_defs.h"
@@ -59,6 +58,7 @@ import openal;
 import al.iface;
 import alc.context;
 import alc.device;
+import almalloc;
 import atomic;
 import backends.base;
 import core.except;
@@ -108,6 +108,7 @@ import zudl;
 #include "alc/context.hpp"
 #include "alc/device.h"
 #include "alformat.hpp"
+#include "almalloc.hpp"
 #include "atomic.hpp"
 #include "core/except.hpp"
 #include "core/logging.h"

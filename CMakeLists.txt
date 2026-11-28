@@ -752,7 +752,7 @@ set(COMMON_SRCS
 set(COMMON_HDRS
     common/alcomplex.h
     common/alformat.hpp
-    common/almalloc.h
+    common/almalloc.hpp
     common/alstring.h
     common/althrd_setname.h
     common/atomic.hpp
@@ -802,6 +802,7 @@ if(HAVE_CXXMODULES)
         alsoft-modules/gsl.cppm
         alsoft-modules/std.cppm
         common/alformat.cppm
+        common/almalloc.cppm
         common/alstring.cppm
         common/atomic.cppm
         common/bit.cppm

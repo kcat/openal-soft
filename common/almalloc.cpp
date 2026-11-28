@@ -1,12 +1,24 @@
 
-#include "almalloc.h"
+#include "config.h"
 
 #if defined(__APPLE__)
 #include <AvailabilityMacros.h>
 
 #if defined(MAC_OS_X_VERSION_MIN_REQUIRED) && MAC_OS_X_VERSION_MIN_REQUIRED < 101300
 
-#include <stdlib.h>
+#include <cstdlib>
+
+#if HAVE_CXXMODULES
+import common.std;
+
+import gsl;
+
+#else
+
+#include <new>
+
+#include "gsl/gsl"
+#endif
 
 auto operator new(std::size_t const len, std::align_val_t const align, std::nothrow_t const&)
     noexcept -> gsl::owner<void*>
@@ -31,21 +43,21 @@ auto operator new[](std::size_t const len, std::align_val_t const align) -> gsl:
 { return operator new(len, align); }
 
 auto operator delete(gsl::owner<void*> const ptr, std::align_val_t) noexcept -> void
-{ free(ptr); }
+{ std::free(ptr); }
 auto operator delete[](gsl::owner<void*> const ptr, std::align_val_t) noexcept -> void
-{ free(ptr); }
+{ std::free(ptr); }
 
 auto operator delete(gsl::owner<void*> const ptr, std::size_t, std::align_val_t) noexcept -> void
-{ free(ptr); }
+{ std::free(ptr); }
 auto operator delete[](gsl::owner<void*> const ptr, std::size_t, std::align_val_t) noexcept -> void
-{ free(ptr); }
+{ std::free(ptr); }
 
 auto operator delete(gsl::owner<void*> const ptr, std::align_val_t, std::nothrow_t const&) noexcept
     -> void
-{ free(ptr); }
+{ std::free(ptr); }
 auto operator delete[](gsl::owner<void*> const ptr, std::align_val_t, std::nothrow_t const&)
     noexcept -> void
-{ free(ptr); }
+{ std::free(ptr); }
 
 #endif
 #endif

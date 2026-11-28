@@ -1,5 +1,5 @@
-#ifndef AL_MALLOC_H
-#define AL_MALLOC_H
+#ifndef AL_MALLOC_HPP
+#define AL_MALLOC_HPP
 
 #include <algorithm>
 #include <cstddef>
@@ -49,6 +49,6 @@ struct allocator {
     { return Alignment == allocator<U,M>::Alignment; }
 };
 
-} // namespace al
+} /* namespace al */
 
-#endif /* AL_MALLOC_H */
+#endif /* AL_MALLOC_HPP */

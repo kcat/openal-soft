@@ -30,7 +30,6 @@
 #include "alc/alu.h"
 #include "alc/effects/base.h"
 #include "alc/inprogext.h"
-#include "almalloc.h"
 #include "core/fpu_ctrl.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
@@ -58,6 +57,7 @@ import openal;
 import al.iface;
 import alc.context;
 import alc.device;
+import almalloc;
 import atomic;
 import core.effects.base;
 import core.except;
@@ -89,6 +89,7 @@ import zudl;
 #include "alc/context.hpp"
 #include "alc/device.h"
 #include "alformat.hpp"
+#include "almalloc.hpp"
 #include "atomic.hpp"
 #include "core/effects/base.hpp"
 #include "core/except.hpp"

@@ -106,11 +106,9 @@ public:
 
     [[nodiscard]] auto release() noexcept -> T* { return std::exchange(mPtr, nullptr); }
 
-    void swap(ComPtr &rhs) noexcept { std::swap(mPtr, rhs.mPtr); }
+    void swap(ComPtr& rhs) noexcept { std::swap(mPtr, rhs.mPtr); }
+    friend void swap(ComPtr& lhs, ComPtr& rhs) noexcept { lhs.swap(rhs); }
 };
-
-template<typename T>
-void swap(ComPtr<T> &lhs, ComPtr<T> &rhs) noexcept { lhs.swap(rhs); }
 #endif /* _WIN32 */
 
 #endif

@@ -38,7 +38,6 @@
 
 #include "alc/events.h"
 #include "althrd_setname.h"
-#include "comptr.h"
 
 /* MinGW-w64 needs this for some unknown reason now. */
 using LPCWAVEFORMATEX = const WAVEFORMATEX*;
@@ -79,6 +78,7 @@ import common.std;
 import alstring;
 import backends.base;
 import backends.exception;
+import comptr;
 import core.device;
 import core.helpers;
 import core.logging;
@@ -101,6 +101,7 @@ import zstring_view;
 #include "alformat.hpp"
 #include "alformatzsv.hpp"
 #include "alstring.h"
+#include "comptr.hpp"
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"

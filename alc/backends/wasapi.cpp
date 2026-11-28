@@ -56,7 +56,6 @@
 #include "alc/alconfig.h"
 #include "alc/events.h"
 #include "althrd_setname.h"
-#include "comptr.h"
 
 #if ALSOFT_UWP
 #include <winrt/Windows.Media.Core.h> // !!This is important!!
@@ -89,6 +88,7 @@ import common.std;
 import alstring;
 import backends.base;
 import backends.exception;
+import comptr;
 import core.converter;
 import core.device;
 import core.logging;
@@ -118,6 +118,7 @@ import zudl;
 #include "alc/backends/exception.hpp"
 #include "alstring.h"
 #include "alformat.hpp"
+#include "comptr.hpp"
 #include "core/converter.hpp"
 #include "core/device.h"
 #include "core/logging.h"

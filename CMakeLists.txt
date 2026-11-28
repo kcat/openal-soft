@@ -759,7 +759,7 @@ set(COMMON_HDRS
     common/bit.hpp
     common/bitset.hpp
     common/cemath.hpp
-    common/comptr.h
+    common/comptr.hpp
     common/disable_alloc.hpp
     common/dynload.hpp
     common/dlopennote.h
@@ -806,6 +806,7 @@ if(HAVE_CXXMODULES)
         common/atomic.cppm
         common/bit.cppm
         common/cemath.cppm
+        common/comptr.cppm
         common/dynload.cppm
         common/envutils.cppm
         common/expected.cppm

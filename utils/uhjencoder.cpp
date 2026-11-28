@@ -29,8 +29,6 @@
 #include <span>
 #include <vector>
 
-#include "vector.h"
-
 #include "sndfile.h"
 
 #include "win_main_utf8.h"
@@ -44,6 +42,7 @@ import fmtlib;
 import gsl;
 import numeric;
 import phase_shifter;
+import vector;
 import zstring_view;
 import zudl;
 
@@ -66,6 +65,7 @@ import zudl;
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "phase_shifter.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

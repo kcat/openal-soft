@@ -8,7 +8,7 @@
 #include "core/mixparams.hpp"
 #include "flexarray.hpp"
 #include "intrusive_ptr.h"
-#include "vector.h"
+#include "vector.hpp"
 
 struct EffectSlotBase;
 struct WetBuffer;

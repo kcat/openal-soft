@@ -32,7 +32,6 @@
 
 #include "alc/events.h"
 #include "althrd_setname.h"
-#include "vector.h"
 
 #ifndef WAVE_FORMAT_IEEE_FLOAT
 #define WAVE_FORMAT_IEEE_FLOAT  0x0003
@@ -51,6 +50,7 @@ import format;
 import gsl;
 import numeric;
 import ringbuffer;
+import vector;
 import zudl;
 
 #else
@@ -72,6 +72,7 @@ import zudl;
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "ringbuffer.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

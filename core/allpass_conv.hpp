@@ -11,7 +11,7 @@
 
 #include "alcomplex.h"
 #include "pffft.h"
-#include "vector.h"
+#include "vector.hpp"
 #include "zudl.hpp"
 
 /* Convolution is implemented using a segmented overlap-add method. The filter

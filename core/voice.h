@@ -22,7 +22,7 @@
 #include "mixer/defs.hpp"
 #include "mixer/hrtfdefs.h"
 #include "resampler_limits.hpp"
-#include "vector.h"
+#include "vector.hpp"
 
 struct ContextBase;
 struct DeviceBase;

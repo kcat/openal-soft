@@ -8,7 +8,7 @@
 
 #include "bitset.hpp"
 #include "bufferline.h"
-#include "vector.h"
+#include "vector.hpp"
 
 struct SlidingHold;
 

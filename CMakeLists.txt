@@ -782,7 +782,7 @@ set(COMMON_HDRS
     common/spanstream.hpp
     common/tss.hpp
     common/vecmat.h
-    common/vector.h
+    common/vector.hpp
     common/zstring_view.hpp
     common/zudl.hpp
     gsl/include/gsl/algorithm
@@ -820,6 +820,7 @@ if(HAVE_CXXMODULES)
         common/phase_shifter.cppm
         common/ringbuffer.cppm
         common/spanstream.cppm
+        common/vector.cppm
         common/zstring_view.cppm
         common/zudl.cppm
     )

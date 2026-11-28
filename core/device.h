@@ -26,7 +26,7 @@
 #include "mixer/hrtfdefs.h"
 #include "mixparams.hpp"
 #include "resampler_limits.hpp"
-#include "vector.h"
+#include "vector.hpp"
 #include "zudl.hpp"
 
 class BFormatDec;

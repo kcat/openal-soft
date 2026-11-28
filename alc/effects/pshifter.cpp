@@ -30,7 +30,6 @@
 #include "core/mixparams.hpp"
 #include "intrusive_ptr.h"
 #include "pffft.h"
-#include "vector.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -41,6 +40,7 @@ import core.effects.base;
 import core.effectslot;
 import core.mixer.defs;
 import numeric;
+import vector;
 import window.hann;
 import zudl;
 
@@ -61,6 +61,7 @@ import zudl;
 #include "core/mixer/defs.hpp"
 #include "hann_window.hpp"
 #include "numeric.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

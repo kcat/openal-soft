@@ -26,7 +26,6 @@
 #include "pffft.h"
 #include "polyphase_resampler.h"
 #include "vecmat.h"
-#include "vector.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -40,6 +39,7 @@ import core.effectslot;
 import core.fmt_traits;
 import gsl;
 import numeric;
+import vector;
 import zudl;
 #include "gsl_macros.hpp"
 
@@ -63,6 +63,7 @@ import zudl;
 #include "core/fmt_traits.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

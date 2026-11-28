@@ -30,7 +30,6 @@
 #include "core/mixer.h"
 #include "intrusive_ptr.h"
 #include "opthelper_macros.hpp"
-#include "vector.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -44,6 +43,7 @@ import core.effectslot;
 import core.mixer.defs;
 import gsl;
 import numeric;
+import vector;
 import zudl;
 #include "gsl_macros.hpp"
 
@@ -67,6 +67,7 @@ import zudl;
 #include "core/mixer/defs.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

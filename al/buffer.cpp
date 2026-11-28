@@ -34,7 +34,6 @@
 #include "core/storage_formats.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
-#include "vector.h"
 
 #if ALSOFT_EAX
 #include <unordered_set>
@@ -70,6 +69,7 @@ import format;
 import gsl;
 import numeric;
 import opthelpers;
+import vector;
 import zudl;
 
 #else
@@ -103,6 +103,7 @@ import zudl;
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
+#include "vector.hpp"
 #include "zudl.hpp"
 #endif
 

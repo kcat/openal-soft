@@ -32,7 +32,6 @@
 #include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "makemhr.h"
 #include "polyphase_resampler.h"
@@ -62,6 +61,7 @@ import gsl;
 #include <ranges>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "alstring.h"
 #include "bit.hpp"

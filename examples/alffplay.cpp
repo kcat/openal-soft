@@ -12,7 +12,6 @@
 #include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "pragmadefs.h"
 
@@ -81,6 +80,7 @@ import zudl;
 #include <thread>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alc.h"

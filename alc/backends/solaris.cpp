@@ -58,7 +58,9 @@ import gsl;
 #else
 
 #include <functional>
+#include <string>
 #include <thread>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

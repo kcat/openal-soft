@@ -9,7 +9,6 @@
 #include <span>
 #include <string_view>
 #include <system_error>
-#include <vector>
 
 #ifdef _WIN32
 #include <cctype>
@@ -71,6 +70,7 @@ import expected;
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "alformatpath.hpp"
 #include "alstring.h"

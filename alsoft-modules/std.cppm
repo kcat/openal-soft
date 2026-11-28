@@ -33,6 +33,7 @@ module;
 #include <tuple>
 #include <utility>
 #include <variant>
+#include <vector>
 
 export module common.std;
 
@@ -998,6 +999,9 @@ export namespace std {
     using std::visit;
     using std::holds_alternative;
     using std::get_if;
+
+    /* vector */
+    using std::vector;
 
     /* General purpose and specialized methods and types. */
     using std::begin;

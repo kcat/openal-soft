@@ -22,7 +22,6 @@
 
 #include <cstdint>
 #include <span>
-#include <vector>
 
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
@@ -58,6 +57,7 @@ import zudl;
 #include <optional>
 #include <ranges>
 #include <variant>
+#include <vector>
 
 #include "core/ambi_utils.hpp"
 #include "core/context.h"

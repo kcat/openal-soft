@@ -27,7 +27,6 @@
 #include <span>
 #include <string_view>
 #include <system_error>
-#include <vector>
 
 #include "alc/events.h"
 #include "althrd_setname.h"
@@ -47,7 +46,9 @@ import ringbuffer;
 
 #else
 
+#include <string>
 #include <thread>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

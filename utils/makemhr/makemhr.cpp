@@ -72,7 +72,6 @@
 #include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alcomplex.h"
 #include "loaddef.h"
@@ -101,6 +100,7 @@ import zstring_view;
 #include <numbers>
 #include <ranges>
 #include <thread>
+#include <vector>
 
 #include "alformatzsv.hpp"
 #include "alstring.h"

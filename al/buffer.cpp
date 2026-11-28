@@ -27,7 +27,6 @@
 #include <span>
 #include <string_view>
 #include <unordered_map>
-#include <vector>
 
 #include "alc/inprogext.h"
 #include "core/resampler_limits.hpp"
@@ -87,6 +86,7 @@ import zudl;
 #include <stdexcept>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alext.h"

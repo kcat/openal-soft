@@ -1,10 +1,10 @@
 module;
 
 #include <cstddef>
-#include <vector>
 
 export module vector;
 
+import common.std;
 import almalloc;
 
 export extern "C++" {

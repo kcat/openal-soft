@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <span>
-#include <vector>
 
 #include "alc/effects/base.h"
 #include "core/ambidefs.h"
@@ -47,6 +46,7 @@ import zudl;
 #include <bit>
 #include <cmath>
 #include <variant>
+#include <vector>
 
 #include "core/context.h"
 #include "core/device.h"

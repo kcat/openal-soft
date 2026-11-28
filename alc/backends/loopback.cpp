@@ -21,14 +21,19 @@
 #include "config.h"
 
 #include <string_view>
-#include <vector>
 
 #include "alc/events.h"
 
 #if HAVE_CXXMODULES
+import common.std;
+
 import backends.base;
 import core.device;
+
 #else
+
+#include <vector>
+
 #include "alc/backends/base.hpp"
 #include "core/device.h"
 #endif

@@ -27,7 +27,6 @@
 #include <cstddef>
 #include <memory>
 #include <span>
-#include <vector>
 
 #include "sndfile.h"
 
@@ -54,6 +53,7 @@ import zudl;
 #include <iostream>
 #include <numbers>
 #include <ranges>
+#include <vector>
 
 #include "alformatzsv.hpp"
 #include "alstring.h"

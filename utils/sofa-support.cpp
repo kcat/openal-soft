@@ -28,7 +28,6 @@
 
 #include <cstdio>
 #include <span>
-#include <vector>
 
 #include "mysofa.h"
 
@@ -47,6 +46,7 @@ import fmtlib;
 #include <array>
 #include <cmath>
 #include <utility>
+#include <vector>
 
 #include "fmt/base.h"
 #include "fmt/ranges.h"

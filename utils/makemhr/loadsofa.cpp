@@ -30,7 +30,6 @@
 #include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "makemhr.h"
 #include "polyphase_resampler.h"
@@ -56,6 +55,7 @@ import gsl;
 #include <optional>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "fmt/base.h"
 #include "fmt/ostream.h"

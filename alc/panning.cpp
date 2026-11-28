@@ -25,7 +25,6 @@
 #include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alconfig.h"
 #include "alu.h"
@@ -77,6 +76,7 @@ import zudl;
 #include <ranges>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "AL/alext.h"
 

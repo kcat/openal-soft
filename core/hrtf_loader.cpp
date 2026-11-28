@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "core/hrtf_loader.hpp"
 #include "core/mixer/hrtfdefs.h"
@@ -31,6 +30,7 @@ import zudl;
 #include <iterator>
 #include <ranges>
 #include <stdexcept>
+#include <vector>
 
 #include "alformat.hpp"
 #include "core/hrtf.hpp"

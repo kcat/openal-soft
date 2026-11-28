@@ -33,7 +33,6 @@
 #include <span>
 #include <string_view>
 #include <system_error>
-#include <vector>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -87,6 +86,7 @@ import ringbuffer;
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

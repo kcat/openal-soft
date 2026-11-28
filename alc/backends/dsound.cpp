@@ -34,7 +34,6 @@
 #include <cstdlib>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alc/events.h"
 #include "althrd_setname.h"
@@ -95,6 +94,7 @@ import zstring_view;
 #include <algorithm>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

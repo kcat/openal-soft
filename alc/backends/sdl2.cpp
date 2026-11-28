@@ -45,6 +45,7 @@ import zudl;
 #else
 
 #include <string>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

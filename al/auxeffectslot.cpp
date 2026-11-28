@@ -25,7 +25,6 @@
 #include <span>
 #include <string_view>
 #include <unordered_map>
-#include <vector>
 
 #include "alc/alu.h"
 #include "alc/effects/base.h"
@@ -78,6 +77,7 @@ import zudl;
 #include <ranges>
 #include <stdexcept>
 #include <tuple>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alext.h"

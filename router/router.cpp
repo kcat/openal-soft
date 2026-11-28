@@ -8,7 +8,6 @@
 #include <cstring>
 #include <memory>
 #include <string_view>
-#include <vector>
 
 #include "version.h"
 
@@ -30,6 +29,7 @@ import opthelpers;
 #include <iostream>
 #include <ranges>
 #include <string>
+#include <vector>
 
 #include "AL/alc.h"
 

@@ -25,7 +25,6 @@
 #include <memory>
 #include <string_view>
 #include <unordered_map>
-#include <vector>
 
 #include "direct_defs.h"
 
@@ -54,6 +53,7 @@ import zudl;
 #include <new>
 #include <ranges>
 #include <variant>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alext.h"

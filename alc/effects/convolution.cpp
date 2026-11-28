@@ -7,7 +7,6 @@
 #include <cstdint>
 #include <memory>
 #include <span>
-#include <vector>
 
 #if HAVE_NEON
 #include <arm_neon.h>
@@ -53,6 +52,7 @@ import zudl;
 #include <numbers>
 #include <ranges>
 #include <variant>
+#include <vector>
 
 #include "core/ambi_utils.hpp"
 #include "core/buffer_storage.h"

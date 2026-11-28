@@ -29,7 +29,6 @@
 #include <string_view>
 #include <type_traits>
 #include <unordered_map>
-#include <vector>
 
 #include "alc/inprogext.h"
 #include "core/storage_formats.h"
@@ -94,6 +93,7 @@ import zudl;
 #include <tuple>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alext.h"

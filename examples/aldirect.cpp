@@ -31,7 +31,6 @@
 #include <cstddef>
 #include <memory>
 #include <span>
-#include <vector>
 
 #include "sndfile.h"
 
@@ -57,6 +56,7 @@ import zstring_view;
 #include <string>
 #include <thread>
 #include <variant>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alc.h"

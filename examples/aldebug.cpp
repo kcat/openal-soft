@@ -30,7 +30,6 @@
 #include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "win_main_utf8.h"
 
@@ -50,6 +49,7 @@ import zstring_view;
 #include <array>
 #include <iostream>
 #include <ranges>
+#include <vector>
 
 #include "AL/alc.h"
 #include "AL/al.h"

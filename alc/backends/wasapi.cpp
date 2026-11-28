@@ -51,7 +51,6 @@
 #include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -113,6 +112,7 @@ import zudl;
 #include <string>
 #include <thread>
 #include <variant>
+#include <vector>
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

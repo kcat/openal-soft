@@ -36,7 +36,6 @@
 #include <memory>
 #include <span>
 #include <string_view>
-#include <vector>
 
 #include "alc/effects/base.h"
 #include "alc/events.h"
@@ -124,6 +123,7 @@ import eax.effect;
 #include <string>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 #include "AL/al.h"
 #include "AL/alc.h"

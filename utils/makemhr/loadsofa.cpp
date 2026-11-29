@@ -27,7 +27,6 @@
 
 #include <atomic>
 #include <future>
-#include <memory>
 #include <span>
 #include <string_view>
 
@@ -52,6 +51,7 @@ import gsl;
 #include <functional>
 #include <iostream>
 #include <iterator>
+#include <memory>
 #include <optional>
 #include <string>
 #include <thread>

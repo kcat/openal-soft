@@ -24,7 +24,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <memory>
 #include <span>
 #include <string_view>
 
@@ -60,6 +59,7 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <memory>
 #include <ranges>
 #include <string>
 #include <utility>

@@ -25,7 +25,6 @@
 #include "config.h"
 
 #include <cstddef>
-#include <memory>
 #include <span>
 
 #include "sndfile.h"
@@ -51,6 +50,7 @@ import zudl;
 #include <array>
 #include <cmath>
 #include <iostream>
+#include <memory>
 #include <numbers>
 #include <ranges>
 #include <vector>

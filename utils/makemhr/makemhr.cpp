@@ -69,7 +69,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
-#include <memory>
 #include <span>
 #include <string_view>
 
@@ -97,6 +96,7 @@ import zstring_view;
 #include <cmath>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <numbers>
 #include <ranges>
 #include <thread>

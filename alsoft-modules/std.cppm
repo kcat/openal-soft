@@ -17,6 +17,7 @@ module;
 #include <istream>
 #include <iterator>
 #include <limits>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <numbers>
@@ -688,6 +689,69 @@ export namespace std {
     using std::numeric_limits;
     using std::float_round_style;
     using std::float_denorm_style;
+
+    /* memory */
+    using std::pointer_traits;
+    using std::allocator;
+    using std::allocator_traits;
+    using std::uses_allocator;
+    using std::unique_ptr;
+    using std::shared_ptr;
+    using std::weak_ptr;
+    using std::owner_less;
+    using std::enable_shared_from_this;
+    using std::bad_weak_ptr;
+    using std::default_delete;
+    using std::allocator_arg;
+    using std::allocator_arg_t;
+    using std::uses_allocator_construction_args;
+    using std::make_obj_using_allocator;
+    using std::uninitialized_construct_using_allocator;
+    using std::to_address;
+    using std::addressof;
+    using std::align;
+    using std::assume_aligned;
+    using std::uninitialized_copy;
+    using std::uninitialized_copy_n;
+    using std::uninitialized_fill;
+    using std::uninitialized_fill_n;
+    using std::uninitialized_move;
+    using std::uninitialized_move_n;
+    using std::uninitialized_default_construct;
+    using std::uninitialized_default_construct_n;
+    using std::uninitialized_value_construct;
+    using std::uninitialized_value_construct_n;
+    using std::construct_at;
+    using std::destroy_at;
+    using std::destroy;
+    using std::destroy_n;
+    namespace ranges {
+        using std::ranges::uninitialized_copy;
+        using std::ranges::uninitialized_copy_n;
+        using std::ranges::uninitialized_fill;
+        using std::ranges::uninitialized_fill_n;
+        using std::ranges::uninitialized_move;
+        using std::ranges::uninitialized_move_n;
+        using std::ranges::uninitialized_default_construct;
+        using std::ranges::uninitialized_default_construct_n;
+        using std::ranges::uninitialized_value_construct;
+        using std::ranges::uninitialized_value_construct_n;
+        using std::ranges::construct_at;
+        using std::ranges::destroy_at;
+        using std::ranges::destroy;
+        using std::ranges::destroy_n;
+    }
+    using std::make_unique;
+    using std::make_unique_for_overwrite;
+    using std::make_shared;
+    using std::make_shared_for_overwrite;
+    using std::allocate_shared;
+    using std::allocate_shared_for_overwrite;
+    using std::static_pointer_cast;
+    using std::dynamic_pointer_cast;
+    using std::const_pointer_cast;
+    using std::reinterpret_pointer_cast;
+    using std::get_deleter;
 
     /* mutex */
     using std::mutex;

@@ -2,13 +2,18 @@
 #include "config.h"
 
 #include <cstddef>
-#include <memory>
 
 #if HAVE_CXXMODULES
+import common.std;
+
 import core.context;
 import core.effectslot;
 import flexarray;
+
 #else
+
+#include <memory>
+
 #include "core/context.h"
 #include "core/effectslot.h"
 #include "flexarray.hpp"

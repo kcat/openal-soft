@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <memory>
 #include <span>
 
 #include "context.h"
@@ -21,6 +20,7 @@ import zudl;
 #else
 
 #include <limits>
+#include <memory>
 #include <ranges>
 #include <stdexcept>
 #include <utility>

@@ -5,7 +5,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <memory>
 #include <span>
 #include <string_view>
 
@@ -42,6 +41,7 @@ import zudl;
 #include <functional>
 #include <istream>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <numbers>
 #include <optional>

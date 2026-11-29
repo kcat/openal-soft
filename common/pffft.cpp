@@ -61,7 +61,6 @@
 
 #include <cstdint>
 #include <cstdlib>
-#include <memory>
 #include <span>
 
 #include "opthelper_macros.hpp"
@@ -120,6 +119,7 @@ import zudl;
 #include <array>
 #include <bit>
 #include <cmath>
+#include <memory>
 #include <new>
 #include <numbers>
 #include <utility>

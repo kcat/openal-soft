@@ -36,7 +36,6 @@
 #include <cstring>
 #include <dbus/dbus.h>
 #include <functional>
-#include <memory>
 #include <string_view>
 #include <unistd.h>
 #include <sys/types.h>
@@ -61,6 +60,7 @@ import zstring_view;
 
 #else
 
+#include <memory>
 #include <mutex>
 
 #include "alformatzsv.hpp"

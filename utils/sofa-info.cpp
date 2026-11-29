@@ -23,7 +23,6 @@
 
 #include "config.h"
 
-#include <memory>
 #include <span>
 #include <vector>
 
@@ -43,6 +42,7 @@ import zudl;
 
 #else
 
+#include <memory>
 #include <ranges>
 
 #include "alformatzsv.hpp"

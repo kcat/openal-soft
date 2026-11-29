@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <cinttypes>
-#include <memory>
 #include <span>
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,6 +59,7 @@ import zudl;
 
 #include <cmath>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <ranges>
 #include <string>

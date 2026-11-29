@@ -27,7 +27,6 @@
 #include <cstring>
 #include <cerrno>
 #include <ctime>
-#include <memory>
 #include <span>
 #include <string_view>
 
@@ -140,6 +139,7 @@ import zstring_view;
 #include <cmath>
 #include <functional>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <thread>

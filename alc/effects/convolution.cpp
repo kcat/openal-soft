@@ -5,7 +5,6 @@
 #include <complex>
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <span>
 
 #if HAVE_NEON
@@ -49,6 +48,7 @@ import zudl;
 #include <cmath>
 #include <functional>
 #include <iterator>
+#include <memory>
 #include <numbers>
 #include <ranges>
 #include <variant>

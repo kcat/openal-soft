@@ -3,8 +3,6 @@
 
 #include "tsmefilter.hpp"
 
-#include <memory>
-
 #include "pffft.h"
 
 #if HAVE_CXXMODULES
@@ -17,6 +15,7 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <memory>
 
 #include "core/allpass_conv.hpp"
 #include "phase_shifter.hpp"

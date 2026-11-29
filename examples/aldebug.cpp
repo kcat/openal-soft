@@ -27,7 +27,6 @@
 #include "config.h"
 
 #include <cstdio>
-#include <memory>
 #include <span>
 #include <string_view>
 
@@ -48,6 +47,7 @@ import zstring_view;
 #include <algorithm>
 #include <array>
 #include <iostream>
+#include <memory>
 #include <ranges>
 #include <vector>
 

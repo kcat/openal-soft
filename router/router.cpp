@@ -6,7 +6,6 @@
 
 #include <cstdlib>
 #include <cstring>
-#include <memory>
 #include <string_view>
 
 #include "version.h"
@@ -27,6 +26,7 @@ import opthelpers;
 #include <algorithm>
 #include <array>
 #include <iostream>
+#include <memory>
 #include <ranges>
 #include <string>
 #include <vector>

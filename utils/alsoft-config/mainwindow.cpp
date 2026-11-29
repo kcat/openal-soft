@@ -5,7 +5,6 @@
 
 #include "mainwindow.h"
 
-#include <memory>
 #include <span>
 
 #include <QFileDialog>
@@ -34,6 +33,7 @@ import inout_ptr;
 
 #include <array>
 #include <cmath>
+#include <memory>
 #include <ranges>
 
 #include "gsl/gsl"

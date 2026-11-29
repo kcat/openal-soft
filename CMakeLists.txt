@@ -1059,7 +1059,7 @@ set(ALC_SRCS
     alc/events.cpp
     alc/panning.cpp)
 set(ALC_HDRS
-    alc/alu.h
+    alc/alu.hpp
     alc/alconfig.h
     alc/context.hpp
     alc/device.h
@@ -1069,6 +1069,7 @@ set(ALC_HDRS
     alc/inprogext.h)
 if(HAVE_CXXMODULES)
     list(APPEND CORE_MODS
+        alc/alu.cppm
         alc/context.cppm
         alc/device.cppm)
 endif()

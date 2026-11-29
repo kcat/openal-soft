@@ -21,8 +21,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include "alu.h"
-
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -50,6 +48,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alu;
 import alstring;
 import atomic;
 import cemath;
@@ -93,6 +92,7 @@ import zudl;
 #include <utility>
 #include <variant>
 
+#include "alc/alu.hpp"
 #include "alformat.hpp"
 #include "alstring.h"
 #include "atomic.hpp"

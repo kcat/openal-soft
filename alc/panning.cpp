@@ -26,7 +26,6 @@
 #include <string_view>
 
 #include "alconfig.h"
-#include "alu.h"
 #include "core/bformatdec.h"
 #include "core/filters/nfc.h"
 #include "core/filters/splitter.h"
@@ -47,6 +46,7 @@
 import common.std;
 import openal;
 
+import alc.alu;
 import alc.context;
 import alc.device;
 import alstring;
@@ -80,6 +80,7 @@ import zudl;
 
 #include "AL/alext.h"
 
+#include "alc/alu.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"
 #include "alstring.h"

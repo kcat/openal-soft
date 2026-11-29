@@ -25,9 +25,9 @@
 #include <string_view>
 #include <unordered_map>
 
-#include "alc/alu.h"
 #include "alc/effects/base.h"
 #include "alc/inprogext.h"
+#include "bitset.hpp"
 #include "core/fpu_ctrl.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
@@ -53,6 +53,7 @@ import common.std;
 import openal;
 
 import al.iface;
+import alc.alu;
 import alc.context;
 import alc.device;
 import almalloc;
@@ -86,6 +87,7 @@ import zudl;
 #include "al/auxeffectslot.h"
 #include "al/buffer.h"
 #include "al/effect.h"
+#include "alc/alu.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"
 #include "alformat.hpp"

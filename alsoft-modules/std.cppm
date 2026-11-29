@@ -8,6 +8,7 @@ module;
 #include <chrono>
 #include <cmath>
 #include <compare>
+#include <complex>
 #include <condition_variable>
 #include <deque>
 #include <exception>
@@ -550,6 +551,16 @@ export namespace std {
     using std::is_lteq;
     using std::is_gt;
     using std::is_gteq;
+
+    /* complex */
+    using std::complex;
+    using std::real;
+    using std::imag;
+    using std::arg;
+    using std::norm;
+    using std::conj;
+    using std::proj;
+    using std::polar;
 
     /* condition_variable */
     using std::condition_variable;

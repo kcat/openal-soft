@@ -3,7 +3,6 @@
 
 #include "uhjfilter.h"
 
-#include <complex>
 #include <span>
 
 #include "pffft.h"
@@ -19,6 +18,7 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <complex>
 #include <functional>
 #include <iterator>
 #include <memory>

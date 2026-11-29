@@ -1141,7 +1141,6 @@ void radf5_ps(const std::size_t ido, const std::size_t l1, const v4sf *RESTRICT 
         ch_ref(1, 3, k)   = vmadd(ti11, ci5, vmul(ti12, ci4));
         ch_ref(ido, 4, k) = vadd(cc_ref(1, k, 1), vmadd(tr12, cr2, vmul(tr11, cr3)));
         ch_ref(1, 5, k)   = vsub(vmul(ti12, ci5), vmul(ti11, ci4));
-        //fmt::println("pffft: radf5, k={} ch_ref={:f}, ci4={:f}", k, ch_ref(1, 5, k), ci4);
     }
     if(ido == 1)
         return;
@@ -1811,15 +1810,9 @@ FORCE_INLINE void pffft_real_finalize_4x4(const v4sf *in0, const v4sf *in1, cons
      * [0   0   0   0  -1   1  -1   1]   [i3]
      */
 
-    //cerr << "matrix initial, before e , REAL:\n 1: " << r0 << "\n 1: " << r1 << "\n 1: " << r2 << "\n 1: " << r3 << "\n";
-    //cerr << "matrix initial, before e, IMAG :\n 1: " << i0 << "\n 1: " << i1 << "\n 1: " << i2 << "\n 1: " << i3 << "\n";
-
     vcplxmul(r1, i1, e[0], e[1]);
     vcplxmul(r2, i2, e[2], e[3]);
     vcplxmul(r3, i3, e[4], e[5]);
-
-    //cerr << "matrix initial, real part:\n 1: " << r0 << "\n 1: " << r1 << "\n 1: " << r2 << "\n 1: " << r3 << "\n";
-    //cerr << "matrix initial, imag part:\n 1: " << i0 << "\n 1: " << i1 << "\n 1: " << i2 << "\n 1: " << i3 << "\n";
 
     auto sr0 = vadd(r0, r2);
     auto dr0 = vsub(r0, r2);

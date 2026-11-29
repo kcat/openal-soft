@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <span>
 #include <string_view>
 
@@ -27,6 +26,7 @@ import numeric;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <exception>
 #include <mutex>
 #include <optional>

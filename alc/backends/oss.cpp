@@ -26,7 +26,6 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include <atomic>
 #include <cerrno>
 #include <cstring>
 #include <span>
@@ -78,6 +77,7 @@ import ringbuffer;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <exception>
 #include <functional>

@@ -2,7 +2,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include <atomic>
 #include <cstdint>
 #include <cstdlib>
 #include <span>
@@ -41,6 +40,7 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <iterator>
 #include <limits>

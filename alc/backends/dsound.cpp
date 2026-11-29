@@ -29,7 +29,6 @@
 #include <ksmedia.h>
 #endif
 
-#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <span>
@@ -92,6 +91,7 @@ import zstring_view;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <string>
 #include <thread>
 #include <vector>

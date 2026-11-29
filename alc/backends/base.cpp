@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <cstddef>
 #include <span>
 
@@ -17,6 +16,7 @@ import format;
 
 #else
 
+#include <atomic>
 #include <chrono>
 #include <utility>
 

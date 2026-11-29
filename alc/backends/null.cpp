@@ -20,7 +20,6 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <cstdint>
 #include <string_view>
 
@@ -37,6 +36,7 @@ import core.helpers;
 
 #else
 
+#include <atomic>
 #include <chrono>
 #include <exception>
 #include <thread>

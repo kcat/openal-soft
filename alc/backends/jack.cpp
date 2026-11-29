@@ -20,7 +20,6 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <cstring>
 #include <span>
 #include <string_view>
@@ -54,6 +53,7 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <memory>
 #include <mutex>

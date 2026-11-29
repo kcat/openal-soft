@@ -20,7 +20,6 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <concepts>
 #include <cstdlib>
 #include <cstdint>
@@ -134,6 +133,7 @@ import zstring_view;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <chrono>
 #include <cmath>

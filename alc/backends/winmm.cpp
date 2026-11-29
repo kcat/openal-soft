@@ -24,7 +24,6 @@
 #include <mmsystem.h>
 #include <mmreg.h>
 
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
@@ -56,6 +55,7 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <ranges>
 #include <string>

@@ -26,7 +26,6 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <cstddef>
 #include <span>
 
@@ -48,6 +47,7 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <functional>
 #include <iostream>

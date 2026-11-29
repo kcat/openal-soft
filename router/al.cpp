@@ -1,9 +1,9 @@
 
 #include "config.h"
 
-#include <atomic>
-
 #if HAVE_CXXMODULES
+import common.std;
+
 import alsoft.router;
 import openal.al;
 import openal.efx;
@@ -12,6 +12,8 @@ import gsl;
 #include "openal_apientry.h"
 
 #else
+
+#include <atomic>
 
 #include "AL/al.h"
 #include "AL/efx.h"

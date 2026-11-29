@@ -28,7 +28,6 @@
 #include <windows.h>
 #endif
 
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -104,6 +103,7 @@ import eax.effect;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <bitset>
 #include <chrono>

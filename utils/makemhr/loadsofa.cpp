@@ -25,7 +25,6 @@
 
 #include "loadsofa.h"
 
-#include <atomic>
 #include <future>
 #include <span>
 #include <string_view>
@@ -46,6 +45,7 @@ import gsl;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <functional>

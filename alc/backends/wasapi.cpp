@@ -43,7 +43,6 @@
 #include <ksmedia.h>
 #endif
 
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -102,6 +101,7 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <chrono>
 #include <condition_variable>

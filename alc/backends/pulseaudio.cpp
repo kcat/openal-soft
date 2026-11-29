@@ -21,7 +21,6 @@
 
 #include "config.h"
 
-#include <atomic>
 #include <concepts>
 #include <cstring>
 #include <span>
@@ -53,6 +52,7 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <limits>

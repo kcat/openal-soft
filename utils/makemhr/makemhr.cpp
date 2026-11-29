@@ -64,7 +64,6 @@
 
 #include "makemhr.h"
 
-#include <atomic>
 #include <complex>
 #include <cstdint>
 #include <cstdlib>
@@ -92,6 +91,7 @@ import zstring_view;
 #else
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <iostream>

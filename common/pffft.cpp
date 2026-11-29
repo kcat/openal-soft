@@ -399,7 +399,12 @@ auto valigned(T* ptr) noexcept
     constexpr auto alignmask = std::uintptr_t{SimdSize*sizeof(float) - 1};
     /* NOLINTBEGIN(cppcoreguidelines-pro-type-reinterpret-cast) */
     Expects((reinterpret_cast<std::uintptr_t>(ptr) & alignmask) == 0);
+    DIAGNOSTIC_PUSH
+#if defined(__GNUC__) && !defined(__clang__)
+    std_pragma("GCC diagnostic ignored \"-Wignored-attributes\"")
+#endif
     using ret_t = std::conditional_t<std::is_const_v<T>, v4sf const, v4sf>;
+    DIAGNOSTIC_POP
     return reinterpret_cast<std::add_pointer_t<ret_t>>(ptr);
     /* NOLINTEND(cppcoreguidelines-pro-type-reinterpret-cast) */
 }

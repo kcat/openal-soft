@@ -151,42 +151,51 @@ namespace {
 #if USE_ALTIVEC
 using v4sf = vector float;
 constexpr auto SimdSize = 4u;
-FORCE_INLINE auto vzero() noexcept -> v4sf { return (vector float)vec_splat_u8(0); }
-FORCE_INLINE auto vmul(v4sf a, v4sf b) noexcept -> v4sf { return vec_madd(a, b, vzero()); }
-FORCE_INLINE auto vadd(v4sf a, v4sf b) noexcept -> v4sf { return vec_add(a, b); }
-FORCE_INLINE auto vmadd(v4sf a, v4sf b, v4sf c) noexcept -> v4sf { return vec_madd(a, b, c); }
-FORCE_INLINE auto vsub(v4sf a, v4sf b) noexcept -> v4sf { return vec_sub(a, b); }
-FORCE_INLINE auto ld_ps1(float a) noexcept -> v4sf { return vec_splats(a); }
+[[nodiscard]] FORCE_INLINE auto vzero() noexcept -> v4sf { return (vector float)vec_splat_u8(0); }
+[[nodiscard]] FORCE_INLINE
+auto vmul(v4sf const a, v4sf const b) noexcept -> v4sf { return vec_madd(a, b, vzero()); }
+[[nodiscard]] FORCE_INLINE
+auto vadd(v4sf const a, v4sf const b) noexcept -> v4sf { return vec_add(a, b); }
+[[nodiscard]] FORCE_INLINE
+auto vmadd(v4sf const a, v4sf const b, v4sf const c) noexcept -> v4sf { return vec_madd(a, b, c); }
+[[nodiscard]] FORCE_INLINE
+auto vsub(v4sf const a, v4sf const b) noexcept -> v4sf { return vec_sub(a, b); }
+[[nodiscard]] FORCE_INLINE auto ld_ps1(float const a) noexcept -> v4sf { return vec_splats(a); }
 
-FORCE_INLINE auto vset4(float a, float b, float c, float d) noexcept -> v4sf
+[[nodiscard]] FORCE_INLINE
+auto vset4(float const a, float const b, float const c, float const d) noexcept -> v4sf
 {
     /* There a more efficient way to do this? */
     alignas(16) auto vals = std::array{a, b, c, d};
     return vec_ld(0, vals.data());
 }
-FORCE_INLINE auto vinsert0(v4sf v, float a) noexcept -> v4sf { return vec_insert(a, v, 0); }
-FORCE_INLINE auto vextract0(v4sf v) noexcept -> float { return vec_extract(v, 0); }
+[[nodiscard]] FORCE_INLINE
+auto vinsert0(v4sf const v, float const a) noexcept -> v4sf { return vec_insert(a, v, 0); }
+[[nodiscard]] FORCE_INLINE
+auto vextract0(v4sf const v) noexcept -> float { return vec_extract(v, 0); }
 
-FORCE_INLINE auto vswaphl(v4sf a, v4sf b) noexcept -> v4sf
+[[nodiscard]] FORCE_INLINE auto vswaphl(v4sf const a, v4sf const b) noexcept -> v4sf
 { return vec_perm(a,b, (vector unsigned char){16,17,18,19,20,21,22,23,8,9,10,11,12,13,14,15}); }
 
-FORCE_INLINE void interleave2(v4sf in1, v4sf in2, v4sf &out1, v4sf &out2) noexcept
+FORCE_INLINE
+auto interleave2(v4sf const in1, v4sf const in2, v4sf& out1, v4sf& out2) noexcept -> void
 {
     out1 = vec_mergeh(in1, in2);
     out2 = vec_mergel(in1, in2);
 }
-FORCE_INLINE void uninterleave2(v4sf in1, v4sf in2, v4sf &out1, v4sf &out2) noexcept
+FORCE_INLINE
+auto uninterleave2(v4sf const in1, v4sf const in2, v4sf& out1, v4sf& out2) noexcept -> void
 {
     out1 = vec_perm(in1, in2, (vector unsigned char){0,1,2,3,8,9,10,11,16,17,18,19,24,25,26,27});
     out2 = vec_perm(in1, in2, (vector unsigned char){4,5,6,7,12,13,14,15,20,21,22,23,28,29,30,31});
 }
 
-FORCE_INLINE void vtranspose4(v4sf &x0, v4sf &x1, v4sf &x2, v4sf &x3) noexcept
+FORCE_INLINE auto vtranspose4(v4sf& x0, v4sf& x1, v4sf& x2, v4sf& x3) noexcept -> void
 {
-    auto y0 = vec_mergeh(x0, x2);
-    auto y1 = vec_mergel(x0, x2);
-    auto y2 = vec_mergeh(x1, x3);
-    auto y3 = vec_mergel(x1, x3);
+    auto const y0 = vec_mergeh(x0, x2);
+    auto const y1 = vec_mergel(x0, x2);
+    auto const y2 = vec_mergeh(x1, x3);
+    auto const y3 = vec_mergel(x1, x3);
     x0 = vec_mergeh(y0, y2);
     x1 = vec_mergel(y0, y2);
     x2 = vec_mergeh(y1, y3);
@@ -200,14 +209,20 @@ FORCE_INLINE void vtranspose4(v4sf &x0, v4sf &x1, v4sf &x2, v4sf &x3) noexcept
 
 using v4sf = float32x4_t;
 constexpr auto SimdSize = 4u;
-FORCE_INLINE auto vzero() noexcept -> v4sf { return vdupq_n_f32(0.0f); }
-FORCE_INLINE auto vmul(v4sf a, v4sf b) noexcept -> v4sf { return vmulq_f32(a, b); }
-FORCE_INLINE auto vadd(v4sf a, v4sf b) noexcept -> v4sf { return vaddq_f32(a, b); }
-FORCE_INLINE auto vmadd(v4sf a, v4sf b, v4sf c) noexcept -> v4sf { return vmlaq_f32(c, a, b); }
-FORCE_INLINE auto vsub(v4sf a, v4sf b) noexcept -> v4sf { return vsubq_f32(a, b); }
-FORCE_INLINE auto ld_ps1(float a) noexcept -> v4sf { return vdupq_n_f32(a); }
+[[nodiscard]] FORCE_INLINE auto vzero() noexcept -> v4sf { return vdupq_n_f32(0.0f); }
+[[nodiscard]] FORCE_INLINE
+auto vmul(v4sf const a, v4sf const b) noexcept -> v4sf { return vmulq_f32(a, b); }
+[[nodiscard]] FORCE_INLINE
+auto vadd(v4sf const a, v4sf const b) noexcept -> v4sf { return vaddq_f32(a, b); }
+[[nodiscard]] FORCE_INLINE
+auto vmadd(v4sf const a, v4sf const b, v4sf const c) noexcept -> v4sf
+{ return vmlaq_f32(c, a, b); }
+[[nodiscard]] FORCE_INLINE
+auto vsub(v4sf const a, v4sf const b) noexcept -> v4sf { return vsubq_f32(a, b); }
+[[nodiscard]] FORCE_INLINE auto ld_ps1(float const a) noexcept -> v4sf { return vdupq_n_f32(a); }
 
-FORCE_INLINE auto vset4(float a, float b, float c, float d) noexcept -> v4sf
+[[nodiscard]] FORCE_INLINE
+auto vset4(float const a, float const b, float const c, float const d) noexcept -> v4sf
 {
     auto ret = vmovq_n_f32(a);
     ret = vsetq_lane_f32(b, ret, 1);
@@ -215,28 +230,31 @@ FORCE_INLINE auto vset4(float a, float b, float c, float d) noexcept -> v4sf
     ret = vsetq_lane_f32(d, ret, 3);
     return ret;
 }
-FORCE_INLINE auto vinsert0(v4sf v, float a) noexcept -> v4sf
-{ return vsetq_lane_f32(a, v, 0); }
-FORCE_INLINE auto vextract0(v4sf v) noexcept -> float
-{ return vgetq_lane_f32(v, 0); }
+[[nodiscard]] FORCE_INLINE
+auto vinsert0(v4sf const v, float const a) noexcept -> v4sf { return vsetq_lane_f32(a, v, 0); }
+[[nodiscard]] FORCE_INLINE
+auto vextract0(v4sf const v) noexcept -> float { return vgetq_lane_f32(v, 0); }
 
-FORCE_INLINE auto vswaphl(v4sf a, v4sf b) noexcept -> v4sf
+[[nodiscard]] FORCE_INLINE
+auto vswaphl(v4sf const a, v4sf const b) noexcept -> v4sf
 { return vcombine_f32(vget_low_f32(b), vget_high_f32(a)); }
 
-FORCE_INLINE void interleave2(v4sf in1, v4sf in2, v4sf &out1, v4sf &out2) noexcept
+FORCE_INLINE
+auto interleave2(v4sf const in1, v4sf const in2, v4sf& out1, v4sf& out2) noexcept -> void
 {
     auto tmp = vzipq_f32(in1, in2);
     out1 = tmp.val[0];
     out2 = tmp.val[1];
 }
-FORCE_INLINE void uninterleave2(v4sf in1, v4sf in2, v4sf &out1, v4sf &out2) noexcept
+FORCE_INLINE
+auto uninterleave2(v4sf const in1, v4sf const in2, v4sf& out1, v4sf& out2) noexcept -> void
 {
     auto tmp = vuzpq_f32(in1, in2);
     out1 = tmp.val[0];
     out2 = tmp.val[1];
 }
 
-FORCE_INLINE void vtranspose4(v4sf &x0, v4sf &x1, v4sf &x2, v4sf &x3) noexcept
+FORCE_INLINE auto vtranspose4(v4sf& x0, v4sf& x1, v4sf& x2, v4sf& x3) noexcept -> void
 {
     /* marginally faster version:
      * asm("vtrn.32 %q0, %q1;\n"
@@ -245,10 +263,10 @@ FORCE_INLINE void vtranspose4(v4sf &x0, v4sf &x1, v4sf &x2, v4sf &x3) noexcept
      *     "vswp %f1, %e3"
      *     : "+w"(x0), "+w"(x1), "+w"(x2), "+w"(x3)::);
      */
-    auto t0_ = vzipq_f32(x0, x2);
-    auto t1_ = vzipq_f32(x1, x3);
-    auto u0_ = vzipq_f32(t0_.val[0], t1_.val[0]);
-    auto u1_ = vzipq_f32(t0_.val[1], t1_.val[1]);
+    auto const t0_ = vzipq_f32(x0, x2);
+    auto const t1_ = vzipq_f32(x1, x3);
+    auto const u0_ = vzipq_f32(t0_.val[0], t1_.val[0]);
+    auto const u1_ = vzipq_f32(t0_.val[1], t1_.val[1]);
     x0 = u0_.val[0];
     x1 = u0_.val[1];
     x2 = u1_.val[0];
@@ -266,36 +284,45 @@ using v4sf = __m128;
  * with its 256-bit vectors.
  */
 constexpr auto SimdSize = 4u;
-FORCE_INLINE auto vzero() noexcept -> v4sf { return _mm_setzero_ps(); }
-FORCE_INLINE auto vmul(v4sf a, v4sf b) noexcept -> v4sf { return _mm_mul_ps(a, b); }
-FORCE_INLINE auto vadd(v4sf a, v4sf b) noexcept -> v4sf { return _mm_add_ps(a, b); }
-FORCE_INLINE auto vmadd(v4sf a, v4sf b, v4sf c) noexcept -> v4sf
+[[nodiscard]] FORCE_INLINE auto vzero() noexcept -> v4sf { return _mm_setzero_ps(); }
+[[nodiscard]] FORCE_INLINE
+auto vmul(v4sf const a, v4sf const b) noexcept -> v4sf { return _mm_mul_ps(a, b); }
+[[nodiscard]] FORCE_INLINE
+auto vadd(v4sf const a, v4sf const b) noexcept -> v4sf { return _mm_add_ps(a, b); }
+[[nodiscard]] FORCE_INLINE
+auto vmadd(v4sf const a, v4sf const b, v4sf const c) noexcept -> v4sf
 { return _mm_add_ps(_mm_mul_ps(a,b), c); }
-FORCE_INLINE auto vsub(v4sf a, v4sf b) noexcept -> v4sf { return _mm_sub_ps(a, b); }
-FORCE_INLINE auto ld_ps1(float a) noexcept -> v4sf { return _mm_set1_ps(a); }
+[[nodiscard]] FORCE_INLINE
+auto vsub(v4sf const a, v4sf const b) noexcept -> v4sf { return _mm_sub_ps(a, b); }
+[[nodiscard]] FORCE_INLINE auto ld_ps1(float const a) noexcept -> v4sf { return _mm_set1_ps(a); }
 
-FORCE_INLINE auto vset4(float a, float b, float c, float d) noexcept -> v4sf
+[[nodiscard]] FORCE_INLINE
+auto vset4(float const a, float const b, float const c, float const d) noexcept -> v4sf
 { return _mm_setr_ps(a, b, c, d); }
-FORCE_INLINE auto vinsert0(const v4sf v, const float a) noexcept -> v4sf
+[[nodiscard]] FORCE_INLINE
+auto vinsert0(v4sf const v, float const a) noexcept -> v4sf
 { return _mm_move_ss(v, _mm_set_ss(a)); }
-FORCE_INLINE auto vextract0(v4sf v) noexcept -> float
-{ return _mm_cvtss_f32(v); }
+[[nodiscard]] FORCE_INLINE
+auto vextract0(v4sf const v) noexcept -> float { return _mm_cvtss_f32(v); }
 
-FORCE_INLINE auto vswaphl(v4sf a, v4sf b) noexcept -> v4sf
+[[nodiscard]] FORCE_INLINE
+auto vswaphl(v4sf const a, v4sf const b) noexcept -> v4sf
 { return _mm_shuffle_ps(b, a, _MM_SHUFFLE(3,2,1,0)); }
 
-FORCE_INLINE void interleave2(const v4sf in1, const v4sf in2, v4sf &out1, v4sf &out2) noexcept
+FORCE_INLINE
+auto interleave2(v4sf const in1, v4sf const in2, v4sf& out1, v4sf& out2) noexcept -> void
 {
     out1 = _mm_unpacklo_ps(in1, in2);
     out2 = _mm_unpackhi_ps(in1, in2);
 }
-FORCE_INLINE void uninterleave2(v4sf in1, v4sf in2, v4sf &out1, v4sf &out2) noexcept
+FORCE_INLINE
+auto uninterleave2(v4sf const in1, v4sf const in2, v4sf& out1, v4sf& out2) noexcept -> void
 {
     out1 = _mm_shuffle_ps(in1, in2, _MM_SHUFFLE(2,0,2,0));
     out2 = _mm_shuffle_ps(in1, in2, _MM_SHUFFLE(3,1,3,1));
 }
 
-FORCE_INLINE void vtranspose4(v4sf &x0, v4sf &x1, v4sf &x2, v4sf &x3) noexcept
+FORCE_INLINE auto vtranspose4(v4sf& x0, v4sf& x1, v4sf& x2, v4sf& x3) noexcept -> void
 { _MM_TRANSPOSE4_PS(x0, x1, x2, x3); }
 
 /*
@@ -305,37 +332,37 @@ FORCE_INLINE void vtranspose4(v4sf &x0, v4sf &x1, v4sf &x2, v4sf &x3) noexcept
 
 using v4sf [[gnu::aligned(16)]] = std::array<float, 4>;
 constexpr auto SimdSize = 4u;
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto vzero() noexcept -> v4sf { return v4sf{0.0f, 0.0f, 0.0f, 0.0f}; }
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto vmul(v4sf const a, v4sf const b) noexcept -> v4sf
 { return v4sf{a[0]*b[0], a[1]*b[1], a[2]*b[2], a[3]*b[3]}; }
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto vadd(v4sf const a, v4sf const b) noexcept -> v4sf
 { return v4sf{a[0]+b[0], a[1]+b[1], a[2]+b[2], a[3]+b[3]}; }
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto vmadd(v4sf const a, v4sf const b, v4sf const c) noexcept -> v4sf
 { return v4sf{a[0]*b[0] + c[0], a[1]*b[1] + c[1], a[2]*b[2] + c[2], a[3]*b[3] + c[3]}; }
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto vsub(v4sf const a, v4sf const b) noexcept -> v4sf
 { return v4sf{a[0]-b[0], a[1]-b[1], a[2]-b[2], a[3]-b[3]}; }
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto ld_ps1(float const a) noexcept -> v4sf { return v4sf{a, a, a, a}; }
 
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto vset4(float const a, float const b, float const c, float const d) noexcept -> v4sf
 { return v4sf{a, b, c, d}; }
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto vinsert0(v4sf const v, float const a) noexcept -> v4sf { return v4sf{a, v[1], v[2], v[3]}; }
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto vextract0(v4sf const v) noexcept -> float { return v[0]; }
 
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto unpacklo(v4sf const a, v4sf const b) noexcept -> v4sf { return v4sf{a[0], b[0], a[1], b[1]}; }
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto unpackhi(v4sf const a, v4sf const b) noexcept -> v4sf { return v4sf{a[2], b[2], a[3], b[3]}; }
 
-FORCE_INLINE constexpr
+[[nodiscard]] FORCE_INLINE constexpr
 auto vswaphl(v4sf const a, v4sf const b) noexcept -> v4sf { return v4sf{b[0], b[1], a[2], a[3]}; }
 
 FORCE_INLINE constexpr
@@ -391,13 +418,13 @@ FORCE_INLINE constexpr auto ld_ps1(float a) noexcept -> v4sf { return a; }
 #endif
 
 // shortcuts for complex multiplications
-FORCE_INLINE void vcplxmul(v4sf &ar, v4sf &ai, v4sf const br, v4sf const bi) noexcept
+FORCE_INLINE auto vcplxmul(v4sf& ar, v4sf& ai, v4sf const br, v4sf const bi) noexcept -> void
 {
     auto const tmp = vmul(ar, bi);
     ar = vsub(vmul(ar, br), vmul(ai, bi));
     ai = vmadd(ai, br, tmp);
 }
-FORCE_INLINE void vcplxmulconj(v4sf &ar, v4sf &ai, v4sf const br, v4sf const bi) noexcept
+FORCE_INLINE auto vcplxmulconj(v4sf& ar, v4sf& ai, v4sf const br, v4sf const bi) noexcept -> void
 {
     auto const tmp = vmul(ar, bi);
     ar = vmadd(ai, bi, vmul(ar, br));

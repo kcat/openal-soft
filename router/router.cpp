@@ -470,9 +470,15 @@ auto APIENTRY DllMain(HINSTANCE, DWORD const reason, void*) -> BOOL
         }
         if(auto const loglev = al::getenv("ALROUTER_LOGLEVEL"))
         {
-            auto end = gsl::zstring{};
-            auto const l = strtol(loglev->c_str(), &end, 0);
-            if(!end || *end != '\0')
+            auto endpos = std::size_t{};
+            auto const l = std::invoke([&loglev, &endpos] {
+                try { return std::stoi(*loglev, &endpos); }
+                catch(std::exception& e) {
+                    ERR("Exception converting log level value: {}", e.what());
+                    return static_cast<int>(LogLevel);
+                }
+            });
+            if(endpos < loglev->size())
                 ERR("Invalid log level value: {}", *loglev);
             else if(l < al::to_underlying(eLogLevel::None)
                 || l > al::to_underlying(eLogLevel::Trace))

@@ -4,7 +4,6 @@
 
 #include "config.h"
 
-#include <cstring>
 #include <future>
 
 #include "pragmadefs.h"

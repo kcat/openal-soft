@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <concepts>
-#include <cstring>
 #include <cerrno>
 #include <ctime>
 
@@ -1240,7 +1239,8 @@ auto MetadataProxy::propertyCallback(void*, uint32_t const id, gsl::czstring con
 
     auto jsonroot = spa_json{};
     auto jsonit = spa_json{};
-    spa_json_init(&jsonroot, value, strlen(value));
+    auto const valueview = std::string_view{value};
+    spa_json_init(&jsonroot, valueview.data(), valueview.size());
     if(spa_json_enter_object(&jsonroot, &jsonit) <= 0)
         return 0;
 
@@ -1380,7 +1380,7 @@ void EventManager::addCallback(uint32_t const id, uint32_t, gsl::czstring const 
     uint32_t const version, spa_dict const *const props) noexcept
 {
     /* We're only interested in interface nodes. */
-    if(std::strcmp(type, PW_TYPE_INTERFACE_Node) == 0)
+    if(std::string_view{PW_TYPE_INTERFACE_Node} == type)
     {
         auto *media_class = spa_dict_lookup(props, PW_KEY_MEDIA_CLASS);
         if(!media_class) return;
@@ -1419,7 +1419,7 @@ void EventManager::addCallback(uint32_t const id, uint32_t, gsl::czstring const 
         if(!mHasAudio.exchange(true, std::memory_order_acq_rel))
             mLoop.signal(false);
     }
-    else if(std::strcmp(type, PW_TYPE_INTERFACE_Metadata) == 0)
+    else if(std::string_view{PW_TYPE_INTERFACE_Metadata} == type)
     {
         auto *data_class = spa_dict_lookup(props, PW_KEY_METADATA_NAME);
         if(!data_class) return;

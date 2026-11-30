@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <cstring>
-
 #include "core/hrtf_loader.hpp"
 #include "core/hrtf_resource.hpp"
 #include "filters/splitter.h"

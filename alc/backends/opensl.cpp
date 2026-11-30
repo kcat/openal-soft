@@ -24,7 +24,6 @@
 #include <jni.h>
 
 #include <cstdlib>
-#include <cstring>
 
 #include "alc/events.h"
 #include "althrd_setname.h"

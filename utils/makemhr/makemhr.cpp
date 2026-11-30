@@ -64,8 +64,6 @@
 
 #include "makemhr.h"
 
-#include <cstring>
-
 #include "alcomplex.h"
 #include "loaddef.h"
 #include "loadsofa.h"

@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <cstring>
-
 #include "alc/events.h"
 #include "pragmadefs.h"
 

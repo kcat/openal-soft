@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <cstring>
-
 #include "alc/events.h"
 
 #include "oboe/Oboe.h"

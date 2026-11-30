@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <cerrno>
-#include <cstring>
 #include <system_error>
 
 #include "alc/alconfig.h"

@@ -41,7 +41,6 @@
 #include <ksmedia.h>
 #endif
 
-#include <cstring>
 #include <future>
 
 #include "alc/alconfig.h"

@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <cstring>
 #include <unordered_map>
 
 #if HAVE_CXXMODULES
@@ -424,7 +423,8 @@ void EnumeratedList::appendDeviceList(gsl::czstring const names, ALCuint const i
     {
         TRACE("Enumerated \"{}\", driver {}", name_end, idx);
         ++count;
-        name_end += strlen(name_end)+1; /* NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic) */
+        /* NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic) */
+        name_end += std::string_view{name_end}.size()+1;
     }
 
     auto const namespan = std::span{names, name_end};

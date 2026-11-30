@@ -4,8 +4,6 @@
 #include <windows.h>
 #include <winnt.h>
 
-#include <cstring>
-
 #include "version.h"
 
 #if HAVE_CXXMODULES

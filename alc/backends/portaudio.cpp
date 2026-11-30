@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <cstring>
-
 #include "alc/alconfig.h"
 #include "alc/events.h"
 #include "dlopennote.h"

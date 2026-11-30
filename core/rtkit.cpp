@@ -32,8 +32,6 @@
 
 #include "config.h"
 
-#include <cerrno>
-#include <cstring>
 #include <dbus/dbus.h>
 #include <functional>
 #include <unistd.h>

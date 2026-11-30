@@ -20,7 +20,6 @@
 
 #include "config.h"
 
-#include <cstring>
 #include <poll.h>
 #include <system_error>
 

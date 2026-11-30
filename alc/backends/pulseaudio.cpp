@@ -22,7 +22,6 @@
 #include "config.h"
 
 #include <concepts>
-#include <cstring>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"

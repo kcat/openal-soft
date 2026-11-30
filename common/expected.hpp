@@ -120,6 +120,7 @@ class [[nodiscard]] expected {
     bool mHasValue;
 
     /* NOLINTBEGIN(cppcoreguidelines-pro-type-union-access) */
+    constexpr
     auto check_object() const -> void { if(not mHasValue) throw bad_expected_access<Er>{mError}; }
 
 #if defined(__glibcxx_assert)

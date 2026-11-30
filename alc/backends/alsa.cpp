@@ -22,7 +22,6 @@
 
 #include <cstdint>
 #include <cstring>
-#include <span>
 #include <string_view>
 
 #include "alc/alconfig.h"
@@ -56,6 +55,7 @@ import zstring_view;
 #include <exception>
 #include <memory>
 #include <mutex>
+#include <span>
 #include <string>
 #include <thread>
 #include <utility>

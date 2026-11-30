@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <span>
-
 #include "alc/inprogext.h"
 
 #if HAVE_CXXMODULES
@@ -20,6 +18,7 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <span>
 #include <variant>
 
 #include "AL/al.h"

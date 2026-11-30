@@ -28,7 +28,6 @@
 
 #include <cerrno>
 #include <cstring>
-#include <span>
 #include <string_view>
 #include <system_error>
 
@@ -83,6 +82,7 @@ import ringbuffer;
 #include <functional>
 #include <memory>
 #include <ranges>
+#include <span>
 #include <string>
 #include <thread>
 #include <utility>

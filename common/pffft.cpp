@@ -61,7 +61,6 @@
 
 #include <cstdint>
 #include <cstdlib>
-#include <span>
 
 #include "opthelper_macros.hpp"
 #include "pragmadefs.h"
@@ -122,6 +121,7 @@ import zudl;
 #include <memory>
 #include <new>
 #include <numbers>
+#include <span>
 #include <utility>
 #include <vector>
 

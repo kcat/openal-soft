@@ -24,7 +24,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <span>
 #include <string_view>
 #include <system_error>
 
@@ -55,6 +54,7 @@ import zudl;
 #include <exception>
 #include <functional>
 #include <ostream>
+#include <span>
 #include <thread>
 #include <vector>
 

@@ -33,9 +33,7 @@
 #include <poll.h>
 #include <math.h>
 #include <string.h>
-#include <vector>
 
-#include <span>
 #include <string_view>
 
 #include "alc/alconfig.h"
@@ -58,6 +56,7 @@ import gsl;
 #else
 
 #include <functional>
+#include <span>
 #include <string>
 #include <thread>
 #include <vector>

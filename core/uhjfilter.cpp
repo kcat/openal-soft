@@ -3,8 +3,6 @@
 
 #include "uhjfilter.h"
 
-#include <span>
-
 #include "pffft.h"
 
 #if HAVE_CXXMODULES
@@ -23,6 +21,7 @@ import zudl;
 #include <iterator>
 #include <memory>
 #include <ranges>
+#include <span>
 
 #include "core/allpass_conv.hpp"
 #include "gsl/gsl"

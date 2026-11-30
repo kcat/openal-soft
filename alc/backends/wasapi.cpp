@@ -47,7 +47,6 @@
 #include <cstdint>
 #include <cstring>
 #include <future>
-#include <span>
 #include <string_view>
 
 #include "alc/alconfig.h"
@@ -109,6 +108,7 @@ import zudl;
 #include <iterator>
 #include <memory>
 #include <mutex>
+#include <span>
 #include <string>
 #include <thread>
 #include <variant>

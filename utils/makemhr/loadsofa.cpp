@@ -26,7 +26,6 @@
 #include "loadsofa.h"
 
 #include <future>
-#include <span>
 #include <string_view>
 
 #include "makemhr.h"
@@ -53,6 +52,7 @@ import gsl;
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <thread>
 #include <vector>

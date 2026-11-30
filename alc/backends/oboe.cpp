@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include <cstring>
-#include <span>
 #include <string_view>
 
 #include "alc/events.h"
@@ -23,6 +22,7 @@ import ringbuffer;
 
 #else
 
+#include <span>
 #include <string>
 #include <vector>
 

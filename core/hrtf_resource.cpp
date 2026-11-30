@@ -1,10 +1,13 @@
 
 #include "config.h"
 
-#include <span>
-
 #include "hrtf_resource.hpp"
 
+#if HAVE_CXXMODULES
+import common.std;
+#else
+#include <span>
+#endif
 
 #ifndef ALSOFT_EMBED_HRTF_DATA
 

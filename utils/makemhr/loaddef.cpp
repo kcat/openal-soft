@@ -29,7 +29,6 @@
 #include <cstdarg>
 #include <cstdint>
 #include <cstdlib>
-#include <span>
 #include <string_view>
 
 #include "makemhr.h"
@@ -59,6 +58,7 @@ import gsl;
 #include <memory>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>

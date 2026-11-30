@@ -6,7 +6,6 @@
 #endif
 
 #include <cstdlib>
-#include <span>
 #include <string_view>
 #include <system_error>
 
@@ -68,6 +67,7 @@ import expected;
 #include <functional>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>

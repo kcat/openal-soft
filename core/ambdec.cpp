@@ -3,7 +3,6 @@
 
 #include <cctype>
 #include <cstddef>
-#include <span>
 #include <string_view>
 
 #include "ambidefs.h"
@@ -30,6 +29,7 @@ import zudl;
 #include <cmath>
 #include <istream>
 #include <iterator>
+#include <span>
 #include <sstream>
 #include <string>
 

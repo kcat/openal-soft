@@ -2,8 +2,6 @@
 
 #include <arm_neon.h>
 
-#include <span>
-
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
 #include "core/cubic_defs.h"
@@ -26,6 +24,7 @@ import zudl;
 #include <array>
 #include <cmath>
 #include <limits>
+#include <span>
 #include <variant>
 
 #include "core/mixer/defs.hpp"

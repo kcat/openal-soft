@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <span>
 #include <string_view>
 
 #if ALSOFT_EAX
@@ -40,6 +39,7 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <span>
 #include <variant>
 
 #include "AL/al.h"

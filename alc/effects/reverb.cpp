@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <cstdint>
-#include <span>
 
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
@@ -56,6 +55,7 @@ import zudl;
 #include <iterator>
 #include <numbers>
 #include <ranges>
+#include <span>
 #include <variant>
 
 #include "core/ambi_utils.hpp"

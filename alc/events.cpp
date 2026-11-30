@@ -3,8 +3,6 @@
 
 #include "events.h"
 
-#include <span>
-
 #include "bitset.hpp"
 
 #if HAVE_CXXMODULES
@@ -24,6 +22,7 @@ import zstring_view;
 
 #include <optional>
 #include <ranges>
+#include <span>
 
 #include "AL/alc.h"
 #include "AL/al.h"

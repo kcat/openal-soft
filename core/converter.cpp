@@ -4,7 +4,6 @@
 #include <climits>
 #include <cstddef>
 #include <cstdint>
-#include <span>
 
 #include "core/bufferline.h"
 #include "core/devformat.h"
@@ -31,6 +30,7 @@ import zudl;
 #include <cmath>
 #include <iterator>
 #include <ranges>
+#include <span>
 
 #include "core/converter.hpp"
 #include "core/devfmttraits.hpp"

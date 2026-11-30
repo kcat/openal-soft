@@ -1,10 +1,9 @@
 module;
 
-#include <span>
-
 #if defined(_MSC_VER) && _MSC_VER > 1944 && _MSC_VER <= 1952
 #include <iostream>
 #include <stdexcept>
+#include <span>
 #include <utility>
 #define SKIP_STD_MODULE
 #endif

@@ -23,9 +23,6 @@
 
 #include "config.h"
 
-#include <span>
-#include <vector>
-
 #include "sofa-support.h"
 
 #include "mysofa.h"
@@ -44,6 +41,8 @@ import zudl;
 
 #include <memory>
 #include <ranges>
+#include <span>
+#include <vector>
 
 #include "alformatzsv.hpp"
 #include "fmt/base.h"

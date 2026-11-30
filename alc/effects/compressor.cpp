@@ -33,7 +33,6 @@
 #include "config.h"
 
 #include <cstdint>
-#include <span>
 
 #include "alc/effects/base.h"
 #include "core/ambidefs.h"
@@ -57,6 +56,7 @@ import zudl;
 #include <array>
 #include <cmath>
 #include <ranges>
+#include <span>
 #include <variant>
 
 #include "core/device.h"

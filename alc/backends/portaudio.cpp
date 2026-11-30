@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <cstring>
-#include <span>
 #include <string_view>
 
 #include "alc/alconfig.h"
@@ -47,6 +46,7 @@ import zudl;
 #else
 
 #include <cmath>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>

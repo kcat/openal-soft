@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <cstdint>
-#include <span>
 
 #include "alc/effects/base.h"
 #include "core/ambidefs.h"
@@ -46,6 +45,7 @@ import numeric;
 #include <cmath>
 #include <numbers>
 #include <ranges>
+#include <span>
 #include <variant>
 
 #include "core/context.h"

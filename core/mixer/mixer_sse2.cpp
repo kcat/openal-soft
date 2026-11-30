@@ -23,8 +23,6 @@
 #include <xmmintrin.h>
 #include <emmintrin.h>
 
-#include <span>
-
 #include "core/cubic_defs.h"
 #include "core/resampler_limits.hpp"
 #include "opthelper_macros.hpp"
@@ -40,6 +38,7 @@ import numeric;
 
 #include <algorithm>
 #include <array>
+#include <span>
 #include <variant>
 
 #include "core/mixer/defs.hpp"

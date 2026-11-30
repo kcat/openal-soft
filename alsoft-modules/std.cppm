@@ -28,6 +28,7 @@ module;
 #include <ranges>
 #include <ratio>
 #include <source_location>
+#include <span>
 #include <sstream>
 #include <stdexcept>
 #include <streambuf>
@@ -1064,6 +1065,12 @@ export namespace std {
 
     /* source_location */
     using std::source_location;
+
+    /* span */
+    using std::span;
+    using std::dynamic_extent;
+    using std::as_bytes;
+    using std::as_writable_bytes;
 
     /* stdexcept */
     using std::logic_error;

@@ -33,7 +33,6 @@
 #include <cctype>
 #include <cstdint>
 #include <cstdlib>
-#include <span>
 #include <string_view>
 
 #if ALSOFT_UWP
@@ -65,6 +64,7 @@ import numeric;
 #include <istream>
 #include <limits>
 #include <ranges>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>

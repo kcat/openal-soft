@@ -25,7 +25,6 @@
 #include <smmintrin.h>
 
 #include <cstddef>
-#include <span>
 
 #include "core/cubic_defs.h"
 #include "core/resampler_limits.hpp"
@@ -42,6 +41,7 @@ import numeric;
 
 #include <algorithm>
 #include <array>
+#include <span>
 #include <variant>
 
 #include "core/mixer/defs.hpp"

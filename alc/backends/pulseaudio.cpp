@@ -23,7 +23,6 @@
 
 #include <concepts>
 #include <cstring>
-#include <span>
 #include <string_view>
 
 #include "alc/alconfig.h"
@@ -59,6 +58,7 @@ import zudl;
 #include <mutex>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>

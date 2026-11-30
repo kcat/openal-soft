@@ -22,7 +22,6 @@
 
 #include <charconv>
 #include <cstdint>
-#include <span>
 #include <string_view>
 
 #include "alconfig.h"
@@ -74,6 +73,7 @@ import zudl;
 #include <numbers>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>

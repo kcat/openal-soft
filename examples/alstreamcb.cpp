@@ -27,7 +27,7 @@
 #include "config.h"
 
 #include <cstddef>
-#include <span>
+#include <type_traits>
 
 #include "sndfile.h"
 
@@ -53,6 +53,7 @@ import zudl;
 #include <iostream>
 #include <memory>
 #include <ranges>
+#include <span>
 #include <stdexcept>
 #include <thread>
 #include <variant>

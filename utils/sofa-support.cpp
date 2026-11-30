@@ -27,7 +27,6 @@
 #include "sofa-support.h"
 
 #include <cstdio>
-#include <span>
 
 #include "mysofa.h"
 
@@ -45,6 +44,7 @@ import fmtlib;
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <span>
 #include <utility>
 #include <vector>
 

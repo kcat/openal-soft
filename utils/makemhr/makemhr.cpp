@@ -67,7 +67,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
-#include <span>
 #include <string_view>
 
 #include "alcomplex.h"
@@ -99,6 +98,7 @@ import zstring_view;
 #include <memory>
 #include <numbers>
 #include <ranges>
+#include <span>
 #include <thread>
 #include <vector>
 

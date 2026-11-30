@@ -31,7 +31,6 @@
 
 #include <cstdio>
 #include <cstdlib>
-#include <span>
 #include <string_view>
 
 #include "alc/events.h"
@@ -92,6 +91,7 @@ import zstring_view;
 
 #include <algorithm>
 #include <atomic>
+#include <span>
 #include <string>
 #include <thread>
 #include <vector>

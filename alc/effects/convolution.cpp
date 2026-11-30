@@ -4,7 +4,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <span>
 
 #if HAVE_NEON
 #include <arm_neon.h>
@@ -51,6 +50,7 @@ import zudl;
 #include <memory>
 #include <numbers>
 #include <ranges>
+#include <span>
 #include <variant>
 #include <vector>
 

@@ -9,7 +9,6 @@ module;
 #endif
 
 #include <cstddef>
-#include <span>
 
 #include "opthelper_macros.hpp"
 

@@ -24,7 +24,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <poll.h>
-#include <span>
 #include <string_view>
 #include <system_error>
 
@@ -46,6 +45,7 @@ import ringbuffer;
 
 #else
 
+#include <span>
 #include <string>
 #include <thread>
 #include <vector>

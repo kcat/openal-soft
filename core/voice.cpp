@@ -4,7 +4,6 @@
 
 #include <cstdint>
 #include <cstdlib>
-#include <span>
 #include <string_view>
 
 #include "core/storage_formats.h"
@@ -47,6 +46,7 @@ import zudl;
 #include <memory>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <utility>
 #include <variant>
 #include <vector>

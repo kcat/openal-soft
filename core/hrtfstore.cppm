@@ -2,7 +2,6 @@ module;
 
 #include <cstddef>
 #include <cstdint>
-#include <span>
 
 #include "intrusive_ptr.h"
 #include "mixer/hrtfdefs.h"

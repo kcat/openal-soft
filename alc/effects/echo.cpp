@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <span>
-
 #include "alc/effects/base.h"
 #include "core/ambidefs.h"
 #include "core/bufferline.h"
@@ -45,6 +43,7 @@ import zudl;
 #include <array>
 #include <bit>
 #include <cmath>
+#include <span>
 #include <variant>
 #include <vector>
 

@@ -29,7 +29,6 @@
 #include "config.h"
 
 #include <cstddef>
-#include <span>
 
 #include "sndfile.h"
 
@@ -52,6 +51,7 @@ import zstring_view;
 #include <limits>
 #include <memory>
 #include <ranges>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <thread>

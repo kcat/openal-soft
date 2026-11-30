@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <span>
-
 #include "context.h"
 #include "effectslot.h"
 #include "voice.h"
@@ -22,6 +20,7 @@ import zudl;
 #include <limits>
 #include <memory>
 #include <ranges>
+#include <span>
 #include <stdexcept>
 #include <utility>
 

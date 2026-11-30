@@ -57,7 +57,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <span>
 #include <string_view>
 
 #ifdef _WIN32
@@ -98,6 +97,7 @@ import zudl;
 #include <numbers>
 #include <ranges>
 #include <source_location>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <thread>

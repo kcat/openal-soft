@@ -1,16 +1,18 @@
 #include "config.h"
 
-#include <span>
 #include <string_view>
 
 #include "al/eax/api.h"
 #if HAVE_CXXMODULES
+import common.std;
 import openal;
 
 import eax.call;
 import eax.exception;
 
 #else
+
+#include <span>
 
 #include "AL/al.h"
 

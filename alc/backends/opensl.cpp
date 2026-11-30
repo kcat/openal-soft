@@ -25,7 +25,6 @@
 
 #include <cstdlib>
 #include <cstring>
-#include <span>
 #include <string_view>
 
 #include "alc/events.h"
@@ -61,6 +60,7 @@ import zudl;
 #include <mutex>
 #include <new>
 #include <ranges>
+#include <span>
 #include <string>
 #include <thread>
 #include <vector>

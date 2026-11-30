@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include <cstddef>
-#include <span>
 
 #include "core/mixparams.hpp"
 
@@ -18,6 +17,7 @@ import format;
 
 #include <atomic>
 #include <chrono>
+#include <span>
 #include <utility>
 
 #include "alc/backends/base.hpp"

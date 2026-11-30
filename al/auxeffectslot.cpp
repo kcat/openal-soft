@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <cstdint>
-#include <span>
 #include <string_view>
 #include <unordered_map>
 
@@ -76,6 +75,7 @@ import zudl;
 #include <mutex>
 #include <new>
 #include <ranges>
+#include <span>
 #include <stdexcept>
 #include <tuple>
 #include <vector>

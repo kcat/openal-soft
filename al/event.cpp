@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <span>
 #include <string_view>
 
 #include "direct_defs.h"
@@ -31,6 +30,7 @@ import numeric;
 #include <mutex>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <string>
 #include <thread>
 #include <tuple>

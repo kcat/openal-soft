@@ -27,7 +27,6 @@
 #include "config.h"
 
 #include <cstdio>
-#include <span>
 #include <string_view>
 
 #include "win_main_utf8.h"
@@ -49,6 +48,7 @@ import zstring_view;
 #include <iostream>
 #include <memory>
 #include <ranges>
+#include <span>
 #include <vector>
 
 #include "AL/alc.h"

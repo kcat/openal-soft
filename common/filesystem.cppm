@@ -96,6 +96,18 @@ export namespace std::filesystem {
     using std::filesystem::operator^=;
 }
 
+#if defined(_MSVC_STL_UPDATE)
+export {
+    using ::operator|;
+    using ::operator^;
+    using ::operator&;
+    using ::operator~;
+    using ::operator|=;
+    using ::operator^=;
+    using ::operator&=;
+}
+#endif
+
 #else
 
 export namespace ghc::filesystem {

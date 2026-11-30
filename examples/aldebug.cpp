@@ -26,7 +26,6 @@
 
 #include "config.h"
 
-#include <cstdio>
 #include <string_view>
 
 #include "win_main_utf8.h"

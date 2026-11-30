@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <poll.h>
 #include <string_view>
@@ -45,6 +43,7 @@ import ringbuffer;
 
 #else
 
+#include <cstddef>
 #include <span>
 #include <string>
 #include <thread>

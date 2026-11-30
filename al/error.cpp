@@ -26,7 +26,6 @@
 
 #include <csignal>
 #include <cstdarg>
-#include <cstdlib>
 #include <string_view>
 
 #include "alc/alconfig.h"

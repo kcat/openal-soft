@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <concepts>
-#include <cstdlib>
 #include <cstring>
 #include <cerrno>
 #include <ctime>

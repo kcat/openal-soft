@@ -21,7 +21,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include <cstdlib>
 #include <string_view>
 
 #include "core/bformatdec.h"

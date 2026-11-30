@@ -12,6 +12,7 @@ module;
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <deque>
 #include <exception>
 #include <fstream>
@@ -584,6 +585,53 @@ export namespace std {
     using std::max_align_t;
     using std::byte;
     using std::to_integer;
+
+    /* cstdlib */
+    using std::div_t;
+    using std::ldiv_t;
+    using std::lldiv_t;
+    /*using std::size_t;*/
+    using std::abort;
+    using std::exit;
+    using std::quick_exit;
+    using std::_Exit; /* NOLINT(bugprone-reserved-identifier) */
+    using std::atexit;
+    using std::at_quick_exit;
+    using std::system;
+    using std::getenv;
+    using std::malloc;
+#if !defined(_MSVC_STL_UPDATE)
+    using std::aligned_alloc;
+#endif
+    using std::calloc;
+    using std::realloc;
+    using std::free;
+    using std::atof;
+    using std::atoi;
+    using std::atol;
+    using std::atoll;
+    using std::strtol;
+    using std::strtoll;
+    using std::strtoul;
+    using std::strtoull;
+    using std::strtof;
+    using std::strtod;
+    using std::strtold;
+    using std::mblen;
+    using std::mbtowc;
+    using std::wctomb;
+    using std::mbstowcs;
+    using std::wcstombs;
+    using std::rand;
+    using std::srand;
+    using std::qsort;
+    using std::bsearch;
+    /*using std::abs;*/
+    using std::labs;
+    using std::llabs;
+    using std::div;
+    using std::ldiv;
+    using std::lldiv;
 
     /* cstdint */
     using std::int8_t;

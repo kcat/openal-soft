@@ -1,9 +1,7 @@
 
 #include "config.h"
 
-#include <cstdlib>
 #include <cstring>
-#include <cstdio>
 #include <string_view>
 #include <unordered_map>
 

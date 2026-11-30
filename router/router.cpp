@@ -4,7 +4,6 @@
 #include <windows.h>
 #include <winnt.h>
 
-#include <cstdlib>
 #include <cstring>
 #include <string_view>
 

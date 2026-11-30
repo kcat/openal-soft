@@ -1,7 +1,9 @@
 
 #include "config.h"
 
-#include <cstdlib>
+#if defined(_WIN32)
+#include <stdlib.h>
+#endif
 #include <string>
 
 #if HAVE_CXXMODULES
@@ -16,6 +18,7 @@ import opthelpers;
 
 #else
 
+#include <cstdlib>
 #include <optional>
 
 #include "envutils.hpp"

@@ -6,7 +6,7 @@
 
 #if defined(MAC_OS_X_VERSION_MIN_REQUIRED) && MAC_OS_X_VERSION_MIN_REQUIRED < 101300
 
-#include <cstdlib>
+#include <stdlib.h>
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -15,6 +15,7 @@ import gsl;
 
 #else
 
+#include <cstdlib>
 #include <new>
 
 #include "gsl/gsl"

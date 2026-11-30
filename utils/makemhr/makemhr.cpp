@@ -64,7 +64,6 @@
 
 #include "makemhr.h"
 
-#include <cstdlib>
 #include <cstring>
 #include <string_view>
 
@@ -93,6 +92,7 @@ import zstring_view;
 #include <cmath>
 #include <complex>
 #include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <memory>

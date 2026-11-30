@@ -4,7 +4,6 @@
 
 #include "config.h"
 
-#include <cstdlib>
 #include <cstring>
 #include <future>
 #include <string_view>
@@ -67,6 +66,7 @@ import zudl;
 #include <cmath>
 #include <condition_variable>
 #include <cstdint>
+#include <cstdlib>
 #include <deque>
 #include <functional>
 #include <iostream>

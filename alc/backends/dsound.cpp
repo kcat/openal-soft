@@ -29,8 +29,6 @@
 #include <ksmedia.h>
 #endif
 
-#include <cstdio>
-#include <cstdlib>
 #include <string_view>
 
 #include "alc/events.h"

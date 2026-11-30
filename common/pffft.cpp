@@ -59,8 +59,6 @@
 
 #include "pffft.h"
 
-#include <cstdlib>
-
 #include "opthelper_macros.hpp"
 #include "pragmadefs.h"
 

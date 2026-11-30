@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <cstdlib>
 #include <string_view>
 
 #if ALSOFT_EAX

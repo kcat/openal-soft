@@ -31,8 +31,6 @@
 #endif
 
 #include <cctype>
-#include <cstdint>
-#include <cstdlib>
 #include <string_view>
 
 #if ALSOFT_UWP
@@ -61,6 +59,7 @@ import numeric;
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cstdint>
 #include <istream>
 #include <limits>
 #include <ranges>

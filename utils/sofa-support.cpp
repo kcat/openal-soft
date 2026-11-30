@@ -26,8 +26,6 @@
 
 #include "sofa-support.h"
 
-#include <cstdio>
-
 #include "mysofa.h"
 
 /* HACK: MSVC 19.52.37029.0 seems to have an internal compiler error after some

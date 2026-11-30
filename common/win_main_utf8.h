@@ -63,7 +63,6 @@ int my_main(int, char**);
 #define main my_main
 
 #ifdef __cplusplus
-#include <cstdlib>
 
 #if HAVE_CXXMODULES
 import common.std;

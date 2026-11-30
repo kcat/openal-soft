@@ -27,7 +27,6 @@
 
 #include <cctype>
 #include <cstdarg>
-#include <cstdlib>
 #include <string_view>
 
 #include "makemhr.h"
@@ -52,6 +51,7 @@ import gsl;
 #include <bit>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <iterator>
 #include <limits>

@@ -28,8 +28,6 @@
 #include <windows.h>
 #endif
 
-#include <cstdio>
-#include <cstdlib>
 #include <string_view>
 
 #include "alc/effects/base.h"

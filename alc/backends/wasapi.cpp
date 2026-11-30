@@ -22,8 +22,6 @@
 
 #include <windows.h>
 
-#include <cstdio>
-#include <cstdlib>
 #include <memory.h>
 
 #include <avrt.h>

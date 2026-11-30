@@ -1,20 +1,15 @@
 #ifndef AL_DIRECT_DEFS_H
 #define AL_DIRECT_DEFS_H
 
-#include <type_traits>
-
 #include "opthelper_macros.hpp"
 
 namespace detail {
 
-template<typename T>
-constexpr auto DefaultVal() noexcept -> T
-{
-    if constexpr(std::is_void_v<T>)
-        return;
-    else
-        return T{};
-}
+template<typename T> [[nodiscard]] constexpr
+auto DefaultVal() noexcept -> T { return T{}; }
+
+template<> constexpr
+auto DefaultVal<void>() noexcept -> void { }
 
 } /* namespace detail */
 

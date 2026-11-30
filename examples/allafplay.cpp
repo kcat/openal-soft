@@ -63,8 +63,6 @@
 #include <fcntl.h>
 #endif
 
-#include <type_traits>
-
 #include "win_main_utf8.h"
 
 #if HAVE_CXXMODULES
@@ -102,6 +100,7 @@ import zudl;
 #include <string>
 #include <string_view>
 #include <thread>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>

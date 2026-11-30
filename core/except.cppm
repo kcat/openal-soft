@@ -1,8 +1,5 @@
 module;
 
-#include <exception>
-#include <type_traits>
-
 #include "opthelper_macros.hpp"
 
 export module core.except;

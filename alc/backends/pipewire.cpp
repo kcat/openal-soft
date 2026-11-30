@@ -20,7 +20,6 @@
 
 #include "config.h"
 
-#include <concepts>
 #include <cerrno>
 #include <ctime>
 
@@ -132,6 +131,7 @@ import zstring_view;
 #include <bit>
 #include <chrono>
 #include <cmath>
+#include <concepts>
 #include <cstdint>
 #include <functional>
 #include <iterator>

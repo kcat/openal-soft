@@ -21,8 +21,6 @@
 
 #include "config.h"
 
-#include <concepts>
-
 #include "alc/alconfig.h"
 #include "alc/events.h"
 #include "dlopennote.h"
@@ -52,6 +50,7 @@ import zudl;
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <concepts>
 #include <limits>
 #include <mutex>
 #include <optional>

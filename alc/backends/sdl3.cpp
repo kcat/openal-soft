@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <concepts>
-
 #include "alc/events.h"
 #include "pragmadefs.h"
 
@@ -54,6 +52,7 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <concepts>
 #include <cstddef>
 #include <memory>
 #include <ranges>

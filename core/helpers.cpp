@@ -9,9 +9,6 @@
 
 #ifdef _WIN32
 #include <cctype>
-#if defined(_MSVC_STL_UPDATE) && __has_include(<xfilesystem_abi.h>)
-#include <xfilesystem_abi.h> // HACK: For MSVC?
-#endif
 #include <shlobj.h>
 
 #include "inout_ptr.hpp"

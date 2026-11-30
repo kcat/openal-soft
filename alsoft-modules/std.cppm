@@ -1596,4 +1596,14 @@ export {
     using ::operator new[];
     using ::operator delete;
     using ::operator delete[];
+
+#if defined(_MSVC_STL_UPDATE)
+    using ::operator|;
+    using ::operator^;
+    using ::operator&;
+    using ::operator~;
+    using ::operator|=;
+    using ::operator^=;
+    using ::operator&=;
+#endif
 }

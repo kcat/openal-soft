@@ -56,9 +56,6 @@
 #include "config.h"
 
 #ifdef _WIN32
-#if defined(_MSVC_STL_UPDATE) && __has_include(<xfilesystem_abi.h>)
-#include <xfilesystem_abi.h> // HACK: For MSVC?
-#endif
 #include <io.h>
 #include <fcntl.h>
 #include <stdio.h>

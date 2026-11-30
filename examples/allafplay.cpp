@@ -61,6 +61,7 @@
 #endif
 #include <io.h>
 #include <fcntl.h>
+#include <stdio.h>
 #endif
 
 #include "win_main_utf8.h"

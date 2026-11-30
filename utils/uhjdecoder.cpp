@@ -25,7 +25,6 @@
 #include "config.h"
 
 #include <cerrno>
-#include <system_error>
 
 #include "sndfile.h"
 
@@ -56,6 +55,7 @@ import zudl;
 #include <numbers>
 #include <ranges>
 #include <span>
+#include <system_error>
 #include <vector>
 
 #include "alformatzsv.hpp"

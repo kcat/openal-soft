@@ -5,8 +5,6 @@
 #include <windows.h>
 #endif
 
-#include <system_error>
-
 #ifdef _WIN32
 #include <shlobj.h>
 
@@ -64,6 +62,7 @@ import expected;
 #include <span>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 

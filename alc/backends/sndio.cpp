@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <poll.h>
-#include <system_error>
 
 #include "alc/events.h"
 #include "althrd_setname.h"
@@ -45,6 +44,7 @@ import ringbuffer;
 #include <span>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <thread>
 #include <vector>
 

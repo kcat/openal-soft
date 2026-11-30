@@ -28,7 +28,6 @@
 
 #include <cerrno>
 #include <cstring>
-#include <system_error>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -84,6 +83,7 @@ import ringbuffer;
 #include <span>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <thread>
 #include <utility>
 #include <vector>

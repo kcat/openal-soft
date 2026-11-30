@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <cerrno>
-#include <system_error>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -54,6 +53,7 @@ import zudl;
 #include <ostream>
 #include <span>
 #include <string_view>
+#include <system_error>
 #include <thread>
 #include <vector>
 

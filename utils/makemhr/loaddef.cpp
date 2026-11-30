@@ -26,7 +26,6 @@
 #include "loaddef.h"
 
 #include <cctype>
-#include <cstdarg>
 
 #include "makemhr.h"
 #include "polyphase_resampler.h"

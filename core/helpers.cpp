@@ -8,7 +8,6 @@
 #include <system_error>
 
 #ifdef _WIN32
-#include <cctype>
 #include <shlobj.h>
 
 #else

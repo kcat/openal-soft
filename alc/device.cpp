@@ -137,7 +137,7 @@ void Device::SetError(Device *device, ALCenum errorCode)
         if(IsDebuggerPresent())
             DebugBreak();
 #elif defined(SIGTRAP)
-        raise(SIGTRAP);
+        std::raise(SIGTRAP);
 #endif
     }
 

@@ -25,7 +25,6 @@
 #endif
 
 #include <csignal>
-#include <cstdarg>
 
 #include "alc/alconfig.h"
 #include "direct_defs.h"
@@ -98,7 +97,7 @@ void al::Context::setErrorImpl(ALenum const errorCode, al::string_view const fmt
         if(IsDebuggerPresent())
             DebugBreak();
 #elif defined(SIGTRAP)
-        raise(SIGTRAP);
+        std::raise(SIGTRAP);
 #endif
     }
 

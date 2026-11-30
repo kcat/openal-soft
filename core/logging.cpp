@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-
 #if defined(_WIN32)
 #include <windows.h>
 #elif defined(__ANDROID__)
@@ -23,6 +21,7 @@ import zstring_view;
 
 #else
 
+#include <cstdint>
 #include <functional>
 #include <iostream>
 #include <mutex>

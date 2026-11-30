@@ -28,8 +28,6 @@
 #include <windows.h>
 #endif
 
-#include <cstddef>
-#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string_view>
@@ -107,6 +105,8 @@ import eax.effect;
 #include <bitset>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <functional>
 #include <iterator>

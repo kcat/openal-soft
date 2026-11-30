@@ -1,7 +1,3 @@
-module;
-
-#include <cstddef>
-
 export module window.hann;
 
 import common.std;

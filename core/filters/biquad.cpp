@@ -3,8 +3,6 @@
 
 #include "biquad.h"
 
-#include <cstddef>
-
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
@@ -19,6 +17,7 @@ import numeric;
 #include <array>
 #include <bit>
 #include <cmath>
+#include <cstddef>
 #include <numbers>
 #include <ranges>
 

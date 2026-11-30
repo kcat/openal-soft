@@ -8,8 +8,6 @@ module;
 #include <xmmintrin.h>
 #endif
 
-#include <cstddef>
-
 #include "opthelper_macros.hpp"
 
 export module phase_shifter;

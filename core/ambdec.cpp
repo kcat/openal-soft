@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include <cctype>
-#include <cstddef>
 #include <string_view>
 
 #include "ambidefs.h"
@@ -27,6 +26,7 @@ import zudl;
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstddef>
 #include <istream>
 #include <iterator>
 #include <span>

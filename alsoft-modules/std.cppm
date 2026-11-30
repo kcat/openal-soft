@@ -10,6 +10,8 @@ module;
 #include <compare>
 #include <complex>
 #include <condition_variable>
+#include <cstddef>
+#include <cstdint>
 #include <deque>
 #include <exception>
 #include <fstream>
@@ -574,6 +576,44 @@ export namespace std {
     using std::condition_variable_any;
     using std::cv_status;
     using std::notify_all_at_thread_exit;
+
+    /* cstddef */
+    using std::size_t;
+    using std::ptrdiff_t;
+    using std::nullptr_t;
+    using std::max_align_t;
+    using std::byte;
+    using std::to_integer;
+
+    /* cstdint */
+    using std::int8_t;
+    using std::int16_t;
+    using std::int32_t;
+    using std::int64_t;
+    using std::int_fast8_t;
+    using std::int_fast16_t;
+    using std::int_fast32_t;
+    using std::int_fast64_t;
+    using std::int_least8_t;
+    using std::int_least16_t;
+    using std::int_least32_t;
+    using std::int_least64_t;
+    using std::intmax_t;
+    using std::intptr_t;
+    using std::uint8_t;
+    using std::uint16_t;
+    using std::uint32_t;
+    using std::uint64_t;
+    using std::uint_fast8_t;
+    using std::uint_fast16_t;
+    using std::uint_fast32_t;
+    using std::uint_fast64_t;
+    using std::uint_least8_t;
+    using std::uint_least16_t;
+    using std::uint_least32_t;
+    using std::uint_least64_t;
+    using std::uintmax_t;
+    using std::uintptr_t;
 
     /* deque */
     using std::deque;

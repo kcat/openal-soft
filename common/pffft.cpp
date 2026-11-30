@@ -59,7 +59,6 @@
 
 #include "pffft.h"
 
-#include <cstdint>
 #include <cstdlib>
 
 #include "opthelper_macros.hpp"
@@ -118,6 +117,7 @@ import zudl;
 #include <array>
 #include <bit>
 #include <cmath>
+#include <cstdint>
 #include <memory>
 #include <new>
 #include <numbers>

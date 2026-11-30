@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <cstddef>
-
 #if HAVE_CXXMODULES
 import common.std;
 
@@ -12,6 +10,7 @@ import flexarray;
 
 #else
 
+#include <cstddef>
 #include <memory>
 
 #include "core/context.h"

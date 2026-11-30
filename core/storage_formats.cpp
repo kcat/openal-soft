@@ -3,8 +3,13 @@
 
 #include "storage_formats.h"
 
-#include <cstdint>
 #include <string_view>
+
+#if HAVE_CXXMODULES
+import common.std;
+#else
+#include <cstdint>
+#endif
 
 namespace {
 using namespace std::string_view_literals;

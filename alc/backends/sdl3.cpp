@@ -21,8 +21,6 @@
 #include "config.h"
 
 #include <concepts>
-#include <cstddef>
-#include <cstdint>
 #include <cstring>
 #include <string_view>
 
@@ -58,6 +56,7 @@ import zudl;
 #else
 
 #include <algorithm>
+#include <cstddef>
 #include <memory>
 #include <ranges>
 #include <span>

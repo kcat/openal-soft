@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
 #include "core/mixer.h"

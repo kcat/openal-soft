@@ -24,8 +24,6 @@
 #include <mmsystem.h>
 #include <mmreg.h>
 
-#include <cstddef>
-#include <cstdint>
 #include <string_view>
 
 #include "alc/events.h"
@@ -57,6 +55,8 @@ import zudl;
 #include <array>
 #include <atomic>
 #include <bit>
+#include <cstddef>
+#include <cstdint>
 #include <ranges>
 #include <span>
 #include <string>

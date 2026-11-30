@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-
 #include "alc/effects/base.h"
 #include "core/ambidefs.h"
 #include "core/bufferline.h"
@@ -43,6 +41,7 @@ import numeric;
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <numbers>
 #include <ranges>
 #include <span>

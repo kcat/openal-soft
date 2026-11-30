@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <cstddef>
-
 #include "core/bformatdec.h"
 #include "core/mastering.h"
 
@@ -28,6 +26,7 @@ import gsl;
 #else
 
 #include <algorithm>
+#include <cstddef>
 #include <span>
 
 #include "core/bs2b.hpp"

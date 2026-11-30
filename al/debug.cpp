@@ -1,6 +1,5 @@
 #include "config.h"
 
-#include <cstdint>
 #include <string_view>
 #include <unordered_map>
 
@@ -28,6 +27,7 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cstdint>
 #include <deque>
 #include <functional>
 #include <mutex>

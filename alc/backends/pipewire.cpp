@@ -22,7 +22,6 @@
 
 #include <concepts>
 #include <cstdlib>
-#include <cstdint>
 #include <cstring>
 #include <cerrno>
 #include <ctime>
@@ -136,6 +135,7 @@ import zstring_view;
 #include <bit>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <functional>
 #include <iterator>
 #include <memory>

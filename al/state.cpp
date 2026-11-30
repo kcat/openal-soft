@@ -22,8 +22,6 @@
 
 #include "version.h"
 
-#include <cstdint>
-
 #include "alc/inprogext.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"

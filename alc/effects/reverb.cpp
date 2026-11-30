@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
 #include "core/filters/biquad.h"
@@ -52,6 +50,7 @@ import zudl;
 #include <array>
 #include <bit>
 #include <cmath>
+#include <cstdint>
 #include <iterator>
 #include <numbers>
 #include <ranges>

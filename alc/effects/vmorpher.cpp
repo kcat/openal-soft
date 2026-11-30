@@ -32,8 +32,6 @@
 
 #include "config.h"
 
-#include <cstdint>
-
 #include "alc/effects/base.h"
 #include "core/ambidefs.h"
 #include "core/bufferline.h"
@@ -56,6 +54,7 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <functional>
 #include <numbers>
 #include <ranges>

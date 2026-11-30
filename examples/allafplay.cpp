@@ -55,8 +55,6 @@
 
 #include "config.h"
 
-#include <cstddef>
-#include <cstdint>
 #include <string_view>
 
 #ifdef _WIN32
@@ -90,6 +88,8 @@ import zudl;
 #include <bit>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iostream>
 #include <iterator>

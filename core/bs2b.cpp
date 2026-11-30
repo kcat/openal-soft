@@ -23,8 +23,6 @@
 
 #include "config.h"
 
-#include <cstddef>
-
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
@@ -37,6 +35,7 @@ import gsl;
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <functional>
 #include <iterator>
 #include <numbers>

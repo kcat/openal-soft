@@ -26,7 +26,6 @@
 
 #include "config.h"
 
-#include <cstddef>
 #include <type_traits>
 
 #include "sndfile.h"
@@ -49,6 +48,7 @@ import zudl;
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstddef>
 #include <functional>
 #include <iostream>
 #include <memory>

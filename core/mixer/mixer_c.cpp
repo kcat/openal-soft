@@ -1,7 +1,5 @@
 #include "config.h"
 
-#include <cstddef>
-
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
 #include "core/cubic_defs.h"
@@ -22,6 +20,7 @@ import zudl;
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <limits>
 #include <ranges>
 #include <span>

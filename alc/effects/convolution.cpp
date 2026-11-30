@@ -2,9 +2,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include <cstddef>
-#include <cstdint>
-
 #if HAVE_NEON
 #include <arm_neon.h>
 #elif HAVE_SSE_INTRINSICS
@@ -45,6 +42,8 @@ import zudl;
 #include <array>
 #include <cmath>
 #include <complex>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iterator>
 #include <memory>

@@ -27,7 +27,6 @@
 
 #include <cctype>
 #include <cstdarg>
-#include <cstdint>
 #include <cstdlib>
 #include <string_view>
 
@@ -52,6 +51,7 @@ import gsl;
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstdint>
 #include <iostream>
 #include <iterator>
 #include <limits>

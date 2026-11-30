@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <cstdint>
 #include <string_view>
 
 #include "core/hrtf_loader.hpp"
@@ -25,6 +24,7 @@ import zudl;
 
 #include <algorithm>
 #include <bit>
+#include <cstdint>
 #include <istream>
 #include <iterator>
 #include <ranges>

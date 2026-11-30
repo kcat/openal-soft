@@ -28,8 +28,6 @@
 
 #include "config.h"
 
-#include <cstddef>
-
 #include "sndfile.h"
 
 #include "win_main_utf8.h"
@@ -47,6 +45,7 @@ import zstring_view;
 
 #include <algorithm>
 #include <chrono>
+#include <cstddef>
 #include <iostream>
 #include <limits>
 #include <memory>

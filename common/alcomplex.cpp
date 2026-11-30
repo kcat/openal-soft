@@ -3,8 +3,6 @@
 
 #include "alcomplex.h"
 
-#include <cstdint>
-
 #if HAVE_CXXMODULES
 import common.std;
 
@@ -18,6 +16,7 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cstdint>
 #include <numbers>
 #include <ranges>
 

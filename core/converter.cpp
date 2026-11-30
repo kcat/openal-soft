@@ -2,8 +2,6 @@
 #include "config.h"
 
 #include <climits>
-#include <cstddef>
-#include <cstdint>
 
 #include "core/bufferline.h"
 #include "core/devformat.h"
@@ -28,6 +26,8 @@ import zudl;
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <iterator>
 #include <ranges>
 #include <span>

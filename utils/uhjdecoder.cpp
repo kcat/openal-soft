@@ -25,8 +25,6 @@
 #include "config.h"
 
 #include <cerrno>
-#include <cstddef>
-#include <cstdint>
 #include <cstring>
 #include <system_error>
 
@@ -52,6 +50,8 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cstddef>
+#include <cstdint>
 #include <iostream>
 #include <memory>
 #include <numbers>

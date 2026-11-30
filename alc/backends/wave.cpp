@@ -21,8 +21,6 @@
 #include "config.h"
 
 #include <cerrno>
-#include <cstddef>
-#include <cstdint>
 #include <cstring>
 #include <string_view>
 #include <system_error>
@@ -51,6 +49,8 @@ import zudl;
 #include <atomic>
 #include <bit>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <functional>
 #include <ostream>

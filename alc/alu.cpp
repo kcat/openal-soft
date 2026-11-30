@@ -21,8 +21,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include <cstddef>
-#include <cstdint>
 #include <cstdlib>
 #include <string_view>
 
@@ -81,6 +79,8 @@ import zudl;
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iterator>
 #include <limits>

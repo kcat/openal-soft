@@ -29,15 +29,12 @@
 #include <ksmedia.h>
 #endif
 
-#include <string_view>
-
 #include "alc/events.h"
 #include "althrd_setname.h"
 
 /* MinGW-w64 needs this for some unknown reason now. */
 using LPCWAVEFORMATEX = const WAVEFORMATEX*;
 #include <dsound.h>
-
 
 #ifndef DSSPEAKER_5POINT1
 #   define DSSPEAKER_5POINT1          0x00000006
@@ -91,6 +88,7 @@ import zstring_view;
 #include <atomic>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 

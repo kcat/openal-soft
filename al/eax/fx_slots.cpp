@@ -2,8 +2,6 @@
 
 #include "fx_slots.h"
 
-#include <string_view>
-
 #if HAVE_CXXMODULES
 import common.std;
 
@@ -12,6 +10,7 @@ import eax.exception;
 #else
 
 #include <array>
+#include <string_view>
 
 #include "al/eax/exception.hpp"
 #endif

@@ -43,7 +43,6 @@
 
 #include <cstring>
 #include <future>
-#include <string_view>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -108,6 +107,7 @@ import zudl;
 #include <mutex>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <variant>
 #include <vector>

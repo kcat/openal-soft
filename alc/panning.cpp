@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <charconv>
-#include <string_view>
 
 #include "alconfig.h"
 #include "core/bformatdec.h"
@@ -75,6 +74,7 @@ import zudl;
 #include <ranges>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

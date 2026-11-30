@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include <cstring>
-#include <string_view>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -57,6 +56,7 @@ import zstring_view;
 #include <mutex>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <utility>
 #include <vector>

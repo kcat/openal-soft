@@ -1,6 +1,5 @@
 #include "config.h"
 
-#include <string_view>
 #include <unordered_map>
 
 #include "direct_defs.h"
@@ -36,6 +35,7 @@ import zudl;
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "AL/al.h"

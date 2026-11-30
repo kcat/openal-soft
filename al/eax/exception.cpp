@@ -1,7 +1,5 @@
 #include "config.h"
 
-#include <string_view>
-
 #if HAVE_CXXMODULES
 import common.std;
 
@@ -12,6 +10,7 @@ import format;
 
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 #include "al/eax/exception.hpp"
 #include "alformat.hpp"

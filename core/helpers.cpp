@@ -5,7 +5,6 @@
 #include <windows.h>
 #endif
 
-#include <string_view>
 #include <system_error>
 
 #ifdef _WIN32
@@ -68,6 +67,7 @@ import expected;
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

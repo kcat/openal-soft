@@ -36,6 +36,7 @@ module;
 #include <stdexcept>
 #include <streambuf>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <tuple>
 #include <utility>
@@ -1196,6 +1197,19 @@ export namespace std {
         }
     }
 
+    /* string_view */
+    using std::basic_string_view;
+    using std::string_view;
+    using std::u8string_view;
+    using std::u16string_view;
+    using std::u32string_view;
+    using std::wstring_view;
+    inline namespace literals {
+        inline namespace string_view_literals {
+            using std::literals::string_view_literals::operator ""sv;
+        }
+    }
+
     /* thread */
     using std::thread;
     using std::jthread;
@@ -1210,9 +1224,9 @@ export namespace std {
     /* tuple */
     using std::tuple;
     using std::tuple_size;
+    using std::tuple_size_v;
     using std::tuple_element;
-    using std::tuple_size;
-    using std::tuple_element;
+    using std::tuple_element_t;
     using std::uses_allocator;
     using std::ignore;
     using std::make_tuple;

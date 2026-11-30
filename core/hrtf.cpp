@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include <cstring>
-#include <string_view>
 
 #include "core/hrtf_loader.hpp"
 #include "core/hrtf_resource.hpp"
@@ -45,6 +44,7 @@ import zudl;
 #include <optional>
 #include <ranges>
 #include <span>
+#include <string_view>
 #include <tuple>
 #include <utility>
 #include <vector>

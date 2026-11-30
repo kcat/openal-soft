@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <string_view>
-
 #include "alc/events.h"
 
 #if HAVE_CXXMODULES
@@ -32,6 +30,7 @@ import core.device;
 
 #else
 
+#include <string_view>
 #include <vector>
 
 #include "alc/backends/base.hpp"

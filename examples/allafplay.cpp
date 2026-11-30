@@ -55,8 +55,6 @@
 
 #include "config.h"
 
-#include <string_view>
-
 #ifdef _WIN32
 #if defined(_MSVC_STL_UPDATE) && __has_include(<xfilesystem_abi.h>)
 #include <xfilesystem_abi.h> // HACK: For MSVC?
@@ -64,6 +62,8 @@
 #include <io.h>
 #include <fcntl.h>
 #endif
+
+#include <type_traits>
 
 #include "win_main_utf8.h"
 
@@ -100,6 +100,7 @@ import zudl;
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <utility>
 #include <variant>

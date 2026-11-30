@@ -34,8 +34,6 @@
 #include <math.h>
 #include <string.h>
 
-#include <string_view>
-
 #include "alc/alconfig.h"
 #include "alc/events.h"
 #include "althrd_setname.h"
@@ -58,6 +56,7 @@ import gsl;
 #include <functional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 

@@ -6,7 +6,6 @@
 
 #include <cstring>
 #include <future>
-#include <string_view>
 
 #include "pragmadefs.h"
 
@@ -77,6 +76,7 @@ import zudl;
 #include <ratio>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <utility>
 #include <variant>

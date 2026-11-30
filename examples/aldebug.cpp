@@ -26,8 +26,6 @@
 
 #include "config.h"
 
-#include <string_view>
-
 #include "win_main_utf8.h"
 
 #if HAVE_CXXMODULES
@@ -48,6 +46,7 @@ import zstring_view;
 #include <memory>
 #include <ranges>
 #include <span>
+#include <string_view>
 #include <vector>
 
 #include "AL/alc.h"

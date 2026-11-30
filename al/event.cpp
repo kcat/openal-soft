@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <string_view>
-
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
 
@@ -32,6 +30,7 @@ import numeric;
 #include <ranges>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <tuple>
 #include <variant>

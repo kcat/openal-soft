@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include <cstring>
-#include <string_view>
 #if defined(_WIN32)
 #include <guiddef.h>
 #endif
@@ -25,6 +24,7 @@ import gsl;
 
 #include <exception>
 #include <mutex>
+#include <string_view>
 
 #include "AL/al.h"
 #include "AL/alc.h"

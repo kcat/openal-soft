@@ -27,7 +27,6 @@
 
 #include <cctype>
 #include <cstdarg>
-#include <string_view>
 
 #include "makemhr.h"
 #include "polyphase_resampler.h"
@@ -60,6 +59,7 @@ import gsl;
 #include <ranges>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

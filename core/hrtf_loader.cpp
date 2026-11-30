@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <string_view>
-
 #include "core/hrtf_loader.hpp"
 #include "core/mixer/hrtfdefs.h"
 
@@ -30,6 +28,7 @@ import zudl;
 #include <ranges>
 #include <span>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 #include "alformat.hpp"

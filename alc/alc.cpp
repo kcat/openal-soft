@@ -28,8 +28,6 @@
 #include <windows.h>
 #endif
 
-#include <string_view>
-
 #include "alc/effects/base.h"
 #include "alc/events.h"
 #include "alconfig.h"
@@ -119,6 +117,7 @@ import eax.effect;
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <utility>
 #include <vector>

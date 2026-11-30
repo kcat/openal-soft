@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <string_view>
 
 #if ALSOFT_EAX
 #include "al/eax/api.h"
@@ -35,6 +34,7 @@ import opthelpers;
 
 #include <optional>
 #include <stdexcept>
+#include <string_view>
 #include <variant>
 
 #include "AL/al.h"

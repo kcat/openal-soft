@@ -2,7 +2,6 @@
 #include "config.h"
 
 #if defined(_WIN32)
-#include <string_view>
 #include <windows.h>
 
 #if HAVE_CXXMODULES
@@ -14,6 +13,7 @@ import gsl;
 #else
 
 #include <string>
+#include <string_view>
 
 #include "alstring.h"
 #include "gsl/gsl"

@@ -23,7 +23,6 @@
 #include <cinttypes>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string_view>
 #include <string.h>
 #include <unistd.h>
 
@@ -63,6 +62,7 @@ import zudl;
 #include <ranges>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "alc/backends/base.hpp"

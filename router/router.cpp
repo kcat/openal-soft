@@ -5,7 +5,6 @@
 #include <winnt.h>
 
 #include <cstring>
-#include <string_view>
 
 #include "version.h"
 
@@ -28,6 +27,7 @@ import opthelpers;
 #include <memory>
 #include <ranges>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "AL/alc.h"

@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <string_view>
-
 #include "direct_defs.h"
 
 #if HAVE_CXXMODULES
@@ -35,6 +33,7 @@ import alstring;
 #else
 
 #include <algorithm>
+#include <string_view>
 
 #include "AL/al.h"
 #include "AL/alc.h"

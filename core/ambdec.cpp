@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include <cctype>
-#include <string_view>
 
 #include "ambidefs.h"
 
@@ -32,6 +31,7 @@ import zudl;
 #include <span>
 #include <sstream>
 #include <string>
+#include <string_view>
 
 #include "alformat.hpp"
 #include "alstring.h"

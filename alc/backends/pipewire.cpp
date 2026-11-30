@@ -24,7 +24,6 @@
 #include <cstring>
 #include <cerrno>
 #include <ctime>
-#include <string_view>
 
 #include "alc/alconfig.h"
 #include "alc/events.h"
@@ -141,6 +140,7 @@ import zstring_view;
 #include <mutex>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <thread>
 #include <tuple>
 #include <utility>

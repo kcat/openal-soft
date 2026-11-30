@@ -22,7 +22,6 @@
 
 #include <cerrno>
 #include <cstring>
-#include <string_view>
 #include <system_error>
 
 #include "alc/alconfig.h"
@@ -55,6 +54,7 @@ import zudl;
 #include <functional>
 #include <ostream>
 #include <span>
+#include <string_view>
 #include <thread>
 #include <vector>
 

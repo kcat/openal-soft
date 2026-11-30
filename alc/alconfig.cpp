@@ -31,7 +31,6 @@
 #endif
 
 #include <cctype>
-#include <string_view>
 
 #if ALSOFT_UWP
 #include <winrt/Windows.Media.Core.h> // !!This is important!!
@@ -66,6 +65,7 @@ import numeric;
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

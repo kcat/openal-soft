@@ -3,12 +3,14 @@
 
 #include "storage_formats.h"
 
-#include <string_view>
 
 #if HAVE_CXXMODULES
 import common.std;
+
 #else
+
 #include <cstdint>
+#include <string_view>
 #endif
 
 namespace {

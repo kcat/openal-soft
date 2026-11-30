@@ -20,7 +20,6 @@
 
 #include "config.h"
 
-#include <string_view>
 #include <unordered_map>
 
 #include "alc/effects/base.h"
@@ -77,6 +76,7 @@ import zudl;
 #include <ranges>
 #include <span>
 #include <stdexcept>
+#include <string_view>
 #include <tuple>
 #include <vector>
 

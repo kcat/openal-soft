@@ -2,8 +2,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include <string_view>
-
 #include "core/storage_formats.h"
 #include "cpu_caps.h"
 #include "filters/biquad.h"
@@ -46,6 +44,7 @@ import zudl;
 #include <optional>
 #include <ranges>
 #include <span>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>

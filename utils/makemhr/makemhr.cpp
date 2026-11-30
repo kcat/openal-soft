@@ -65,7 +65,6 @@
 #include "makemhr.h"
 
 #include <cstring>
-#include <string_view>
 
 #include "alcomplex.h"
 #include "loaddef.h"
@@ -99,6 +98,7 @@ import zstring_view;
 #include <numbers>
 #include <ranges>
 #include <span>
+#include <string_view>
 #include <thread>
 #include <vector>
 

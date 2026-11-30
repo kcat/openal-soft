@@ -21,8 +21,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include <string_view>
-
 #include "core/bformatdec.h"
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
@@ -88,6 +86,7 @@ import zudl;
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 

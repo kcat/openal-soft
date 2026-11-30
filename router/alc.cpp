@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include <cstring>
-#include <string_view>
 #include <unordered_map>
 
 #if HAVE_CXXMODULES
@@ -25,6 +24,7 @@ import zudl;
 #include <mutex>
 #include <optional>
 #include <ranges>
+#include <string_view>
 #include <tuple>
 
 #include "AL/alc.h"

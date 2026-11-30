@@ -1,7 +1,5 @@
 module;
 
-#include <string_view>
-
 #include "opthelper_macros.hpp"
 
 export module eax.exception;

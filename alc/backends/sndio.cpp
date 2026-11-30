@@ -22,7 +22,6 @@
 
 #include <cstring>
 #include <poll.h>
-#include <string_view>
 #include <system_error>
 
 #include "alc/events.h"
@@ -46,6 +45,7 @@ import ringbuffer;
 #include <cstddef>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 

@@ -24,8 +24,6 @@
 #include <mmsystem.h>
 #include <mmreg.h>
 
-#include <string_view>
-
 #include "alc/events.h"
 #include "althrd_setname.h"
 
@@ -60,6 +58,7 @@ import zudl;
 #include <ranges>
 #include <span>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 

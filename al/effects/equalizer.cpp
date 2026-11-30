@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <string_view>
 
 #if ALSOFT_EAX
 #include "al/eax/api.h"
@@ -32,6 +31,7 @@ import numeric;
 
 #else
 
+#include <string_view>
 #include <variant>
 
 #include "AL/al.h"

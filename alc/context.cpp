@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <string_view>
-
 #include "bitset.hpp"
 #include "core/voice_change.h"
 #include "intrusive_ptr.h"
@@ -46,6 +44,7 @@ import zudl;
 #include <bit>
 #include <functional>
 #include <optional>
+#include <string_view>
 #include <utility>
 #include <variant>
 

@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <cctype>
-
 #include "ambidefs.h"
 
 /* HACK: GCC 16 seems to have an issue with the modules here, complaining about
@@ -24,6 +22,7 @@ import zudl;
 
 #include <algorithm>
 #include <bit>
+#include <cctype>
 #include <cmath>
 #include <cstddef>
 #include <istream>

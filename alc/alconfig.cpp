@@ -28,8 +28,6 @@
 #include <CoreFoundation/CoreFoundation.h>
 #endif
 
-#include <cctype>
-
 #if ALSOFT_UWP
 #include <winrt/Windows.Media.Core.h> // !!This is important!!
 #include <winrt/Windows.Storage.h>
@@ -57,6 +55,7 @@ import numeric;
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cctype>
 #include <cstdint>
 #include <istream>
 #include <limits>

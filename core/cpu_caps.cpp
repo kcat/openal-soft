@@ -17,8 +17,6 @@
 #include <intrin.h>
 #endif
 
-#include <cctype>
-
 /* HACK: MSVC seems to crash here with modules. */
 #if HAVE_CXXMODULES && !defined(_MSVC_STL_UPDATE)
 import common.std;
@@ -28,6 +26,7 @@ import common.std;
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cctype>
 #include <ranges>
 #include <string>
 #endif

@@ -24,7 +24,6 @@
 #include <windows.h>
 #endif
 
-#include <cctype>
 #include <csignal>
 
 #include "direct_defs.h"
@@ -48,6 +47,7 @@ import zudl;
 
 #else
 
+#include <cctype>
 #include <functional>
 #include <optional>
 #include <string>

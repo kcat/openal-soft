@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include <cstring>
 #if defined(_WIN32)
 #include <guiddef.h>
 #else
@@ -24,6 +23,7 @@ import gsl;
 
 #else
 
+#include <cstring>
 #include <exception>
 #include <mutex>
 #include <string_view>

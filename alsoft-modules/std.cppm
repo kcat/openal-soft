@@ -15,6 +15,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <exception>
 #include <fstream>
@@ -692,6 +693,30 @@ export namespace std {
     using std::div;
     using std::ldiv;
     using std::lldiv;
+
+    /* cstring */
+    using std::strcpy;
+    using std::strncpy;
+    using std::strcat;
+    using std::strncat;
+    using std::strxfrm;
+    using std::strlen;
+    using std::strcmp;
+    using std::strncmp;
+    using std::strcoll;
+    using std::strchr;
+    using std::strrchr;
+    using std::strspn;
+    using std::strcspn;
+    using std::strpbrk;
+    using std::strstr;
+    using std::strtok;
+    using std::memchr;
+    using std::memcmp;
+    using std::memset;
+    using std::memcpy;
+    using std::memmove;
+    using std::strerror;
 
     /* cstdint */
     using std::int8_t;

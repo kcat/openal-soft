@@ -276,7 +276,7 @@ auto WaveBackend::reset() -> bool
             WARN("Unsupported wave file format: \"{}\"", *formatopt);
     }
 
-    if(GetConfigValueBool({}, "wave", "bformat", false))
+    if(ConfigValueBool({}, "wave", "bformat").value_or(false))
     {
         mDevice.FmtChans = DevFmtAmbi3D;
         mDevice.mAmbiOrder = std::max(mDevice.mAmbiOrder, 1u);

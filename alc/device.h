@@ -104,11 +104,6 @@ struct Device final : ALCdevice, intrusive_ref<Device,DeviceDeleter>, DeviceBase
 
     void enumerateHrtfs();
 
-    [[nodiscard]]
-    auto getConfigValueBool(std::string_view const block, std::string_view const key,
-        bool const def) const -> bool
-    { return GetConfigValueBool(mDeviceName, block, key, def); }
-
     template<typename T> [[nodiscard]]
     auto configValue(std::string_view const block, std::string_view const key) const
         -> std::optional<T>

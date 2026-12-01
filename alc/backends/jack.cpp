@@ -517,7 +517,7 @@ bool JackPlayback::reset()
     { jack_port_unregister(mClient, port); });
     decltype(mPort){}.swap(mPort);
 
-    mRTMixing = GetConfigValueBool(mDevice.mDeviceName, "jack", "rt-mix", true);
+    mRTMixing = ConfigValueBool(mDevice.mDeviceName, "jack", "rt-mix").value_or(true);
     jack_set_process_callback(mClient,
         mRTMixing ? &JackPlayback::processRtC : &JackPlayback::processC, this);
 
@@ -697,7 +697,7 @@ bool JackBackendFactory::init()
     if(!jack_load())
         return false;
 
-    if(!GetConfigValueBool({}, "jack", "spawn-server", false))
+    if(!ConfigValueBool({}, "jack", "spawn-server").value_or(false))
         ClientOptions = gsl::narrow_cast<jack_options_t>(ClientOptions | JackNoStartServer);
 
     auto&& binname = GetProcBinary().filename().string();

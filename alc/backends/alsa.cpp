@@ -693,7 +693,7 @@ auto AlsaPlayback::reset() -> bool
     case DevFmtFloat: format = SND_PCM_FORMAT_FLOAT; break;
     }
 
-    auto allowmmap = GetConfigValueBool(mDevice.mDeviceName, "alsa"sv, "mmap"sv, true);
+    auto allowmmap = ConfigValueBool(mDevice.mDeviceName, "alsa"sv, "mmap"sv).value_or(true);
     auto periodLen = gsl::narrow<unsigned>(mDevice.mUpdateSize * std::uint64_t{1000000}
         / mDevice.mSampleRate);
     auto bufferLen = gsl::narrow<unsigned>(mDevice.mBufferSize * std::uint64_t{1000000}
@@ -753,7 +753,7 @@ auto AlsaPlayback::reset() -> bool
         else mDevice.FmtChans = DevFmtStereo;
     }
     /* set rate (implicitly constrains period/buffer parameters) */
-    if(!GetConfigValueBool(mDevice.mDeviceName, "alsa", "allow-resampler", false)
+    if(!ConfigValueBool(mDevice.mDeviceName, "alsa", "allow-resampler").value_or(false)
         || !mDevice.mFlags.test(DeviceFlag::FrequencyRequest))
     {
         if(snd_pcm_hw_params_set_rate_resample(mPcmHandle, hp.get(), 0) < 0)

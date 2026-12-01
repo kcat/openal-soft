@@ -1819,7 +1819,7 @@ auto PipeWirePlayback::reset() -> bool
     pw_stream_add_listener(mStream.get(), &mStreamListener, &streamEvents, this);
 
     auto flags = PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_INACTIVE | PW_STREAM_FLAG_MAP_BUFFERS;
-    if(GetConfigValueBool(mDevice.mDeviceName, "pipewire", "rt-mix", false))
+    if(ConfigValueBool(mDevice.mDeviceName, "pipewire", "rt-mix").value_or(false))
         flags |= PW_STREAM_FLAG_RT_PROCESS;
     if(const auto res = pw_stream_connect(mStream.get(), PW_DIRECTION_OUTPUT, PwIdAny, flags,
         &params, 1))
@@ -2317,7 +2317,7 @@ bool PipeWireBackendFactory::init()
     if(!gEventHandler.init())
         return false;
 
-    if(!GetConfigValueBool({}, "pipewire", "assume-audio", false)
+    if(!ConfigValueBool({}, "pipewire", "assume-audio").value_or(false)
         && !gEventHandler.waitForAudio())
     {
         gEventHandler.kill();

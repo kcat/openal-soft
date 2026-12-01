@@ -623,19 +623,3 @@ auto ConfigValueBool(std::string_view const devName, std::string_view const bloc
     }
     return std::nullopt;
 }
-
-auto GetConfigValueBool(const std::string_view devName, const std::string_view blockName,
-    const std::string_view keyName, bool def) -> bool
-{
-    if(auto&& val = GetConfigValue(devName, blockName, keyName); !val.empty()) try {
-        return al::ci_equal(val, "on"sv) or al::ci_equal(val, "yes"sv)
-            or al::ci_equal(val, "true"sv) or std::stoll(val) != 0;
-    }
-    catch(std::out_of_range&) {
-        return true;
-    }
-    catch(std::exception&) {
-        return false;
-    }
-    return def;
-}

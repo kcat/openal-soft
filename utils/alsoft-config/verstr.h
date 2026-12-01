@@ -1,8 +1,7 @@
 #ifndef VERSTR_H
 #define VERSTR_H
 
-#include <QString>
-
-QString GetVersionString();
+[[nodiscard]]
+auto GetVersionString() -> char const*;
 
 #endif /* VERSTR_H */

@@ -3,8 +3,7 @@
 
 #include "version.h"
 
-
-QString GetVersionString()
+auto GetVersionString() -> char const*
 {
-    return QStringLiteral(ALSOFT_VERSION "-" ALSOFT_GIT_COMMIT_HASH " (" ALSOFT_GIT_BRANCH " branch).");
+    return ALSOFT_VERSION "-" ALSOFT_GIT_COMMIT_HASH " (" ALSOFT_GIT_BRANCH " branch).";
 }

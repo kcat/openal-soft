@@ -20,17 +20,11 @@
 
 #include "config.h"
 
-#include <unordered_map>
-
 #include "alc/inprogext.h"
 #include "core/resampler_limits.hpp"
 #include "core/storage_formats.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
-
-#if ALSOFT_EAX
-#include <unordered_set>
-#endif // ALSOFT_EAX
 
 #if HAVE_CXXMODULES
 /* HACK: GCC 16 has an issue with declaring std::array<al::Buffer, 64> after
@@ -63,7 +57,7 @@ import vector;
 import zudl;
 #if ALSOFT_EAX
 import eax.alapi;
-#endif // ALSOFT_EAX
+#endif
 
 #else
 
@@ -84,6 +78,7 @@ import eax.alapi;
 #include <span>
 #include <stdexcept>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -105,9 +100,12 @@ import eax.alapi;
 #include "opthelpers.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"
+
 #if ALSOFT_EAX
+#include <unordered_set>
+
 #include "al/eax/alapi.hpp"
-#endif // ALSOFT_EAX
+#endif
 #endif
 
 namespace {

@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <unordered_map>
-
 #include "direct_defs.h"
 
 #if HAVE_CXXMODULES
@@ -52,6 +50,7 @@ import zudl;
 #include <new>
 #include <ranges>
 #include <string_view>
+#include <unordered_map>
 #include <variant>
 #include <vector>
 

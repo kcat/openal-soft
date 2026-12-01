@@ -43,6 +43,8 @@ module;
 #include <thread>
 #include <tuple>
 #include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -1532,6 +1534,14 @@ export namespace std {
     using std::is_corresponding_member;
 #endif
 
+    /* unordered_map */
+    using std::unordered_map;
+    using std::unordered_multimap;
+
+    /* unordered_set */
+    using std::unordered_set;
+    using std::unordered_multiset;
+
     /* utility */
     using std::cmp_equal;
     using std::cmp_not_equal;
@@ -1555,6 +1565,10 @@ export namespace std {
     using std::tuple_size;
     using std::tuple_element;
     using std::integer_sequence;
+    using std::index_sequence;
+    using std::make_integer_sequence;
+    using std::make_index_sequence;
+    using std::index_sequence_for;
     using std::ignore;
     using std::piecewise_construct;
     using std::piecewise_construct_t;

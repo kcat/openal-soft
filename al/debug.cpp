@@ -1,7 +1,5 @@
 #include "config.h"
 
-#include <unordered_map>
-
 #include "direct_defs.h"
 
 #if HAVE_CXXMODULES
@@ -36,6 +34,7 @@ import zudl;
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 
 #include "AL/al.h"

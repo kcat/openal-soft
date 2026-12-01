@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <unordered_map>
-
 #include "alc/inprogext.h"
 #include "direct_defs.h"
 
@@ -55,6 +53,7 @@ import zudl;
 #include <new>
 #include <ranges>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <variant>
 #include <vector>

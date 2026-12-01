@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include <unordered_map>
-
 #if HAVE_CXXMODULES
 import common.std;
 import openal;
@@ -25,6 +23,7 @@ import zudl;
 #include <ranges>
 #include <string_view>
 #include <tuple>
+#include <unordered_map>
 
 #include "AL/alc.h"
 #include "AL/al.h"

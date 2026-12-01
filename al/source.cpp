@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <unordered_map>
-
 #include "alc/inprogext.h"
 #include "core/storage_formats.h"
 #include "core/voice_change.h"
@@ -91,6 +89,7 @@ import zudl;
 #include <string_view>
 #include <tuple>
 #include <type_traits>
+#include <unordered_map>
 #include <utility>
 #include <variant>
 #include <vector>

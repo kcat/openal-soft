@@ -33,7 +33,6 @@
 #include "config.h"
 
 #include "alc/effects/base.h"
-#include "core/ambidefs.h"
 #include "core/bufferline.h"
 #include "core/mixparams.hpp"
 #include "intrusive_ptr.h"
@@ -42,6 +41,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import core.ambi_utils;
 import core.device;
 import core.effects.base;
 import core.effectslot;
@@ -58,6 +58,7 @@ import zudl;
 #include <span>
 #include <variant>
 
+#include "core/ambidefs.h"
 #include "core/device.h"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"

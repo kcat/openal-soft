@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include "alc/effects/base.h"
-#include "core/ambidefs.h"
 #include "core/bufferline.h"
 #include "core/filters/biquad.h"
 #include "core/mixer.h"
@@ -31,6 +30,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import core.ambi_utils;
 import core.context;
 import core.device;
 import core.effects.base;
@@ -47,6 +47,7 @@ import core.effectslot;
 #include <span>
 #include <variant>
 
+#include "core/ambidefs.h"
 #include "core/context.h"
 #include "core/device.h"
 #include "core/effects/base.hpp"

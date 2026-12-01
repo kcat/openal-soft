@@ -50,6 +50,7 @@ struct AmbDecConf {
 
     NOINLINE ~AmbDecConf() = default;
 
+    [[nodiscard]]
     auto load(std::string_view fname) noexcept -> al::expected<void, std::string>;
 };
 

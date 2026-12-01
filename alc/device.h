@@ -17,7 +17,7 @@
 #include "AL/alc.h"
 #include "AL/alext.h"
 
-#include "alconfig.h"
+#include "alc/alconfig.hpp"
 #include "core/device.h"
 #include "intrusive_ptr.h"
 

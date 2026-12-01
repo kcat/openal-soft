@@ -24,9 +24,9 @@
 #include <windows.h>
 #endif
 
+#include <cctype>
 #include <csignal>
 
-#include "alc/alconfig.h"
 #include "direct_defs.h"
 
 #if HAVE_CXXMODULES
@@ -35,6 +35,7 @@ import openal;
 #include "openal_apientry.h"
 
 import al.iface;
+import alc.alconfig;
 import alc.context;
 import core.except;
 import core.logging;
@@ -58,6 +59,7 @@ import zudl;
 #include "AL/alext.h"
 
 #include "al/debug.h"
+#include "alc/alconfig.hpp"
 #include "alc/context.hpp"
 #include "alformat.hpp"
 #include "core/except.hpp"

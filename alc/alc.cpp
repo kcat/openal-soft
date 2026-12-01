@@ -29,7 +29,6 @@
 #endif
 
 #include "alc/effects/base.h"
-#include "alconfig.h"
 #include "core/ambidefs.h"
 #include "core/bformatdec.h"
 #include "core/cpu_caps.h"
@@ -62,6 +61,7 @@ import common.std;
 import openal;
 
 import al.iface;
+import alc.alconfig;
 import alc.alu;
 import alc.context;
 import alc.device;
@@ -132,6 +132,7 @@ import eax.effect;
 #include "al/effect.h"
 #include "al/filter.h"
 #include "al/source.h"
+#include "alc/alconfig.hpp"
 #include "alc/alu.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"

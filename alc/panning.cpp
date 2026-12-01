@@ -22,7 +22,6 @@
 
 #include <charconv>
 
-#include "alconfig.h"
 #include "core/bformatdec.h"
 #include "core/filters/nfc.h"
 #include "core/filters/splitter.h"
@@ -43,6 +42,7 @@
 import common.std;
 import openal;
 
+import alc.alconfig;
 import alc.alu;
 import alc.context;
 import alc.device;
@@ -80,6 +80,7 @@ import zudl;
 
 #include "AL/alext.h"
 
+#include "alc/alconfig.hpp"
 #include "alc/alu.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"

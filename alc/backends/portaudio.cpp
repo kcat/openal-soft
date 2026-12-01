@@ -20,7 +20,6 @@
 
 #include "config.h"
 
-#include "alc/alconfig.h"
 #include "dlopennote.h"
 
 #include <portaudio.h>
@@ -28,6 +27,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alconfig;
 import alc.events;
 import backends.base;
 import backends.exception;
@@ -49,6 +49,7 @@ import zudl;
 #include <utility>
 #include <vector>
 
+#include "alc/alconfig.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
 #include "alc/events.hpp"

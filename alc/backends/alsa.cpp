@@ -20,7 +20,6 @@
 
 #include "config.h"
 
-#include "alc/alconfig.h"
 #include "althrd_setname.h"
 #include "dlopennote.h"
 
@@ -29,6 +28,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alconfig;
 import alc.events;
 import backends.base;
 import backends.exception;
@@ -59,6 +59,7 @@ import zstring_view;
 #include <utility>
 #include <vector>
 
+#include "alc/alconfig.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
 #include "alc/events.hpp"

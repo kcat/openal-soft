@@ -22,13 +22,13 @@
 
 #include <cerrno>
 
-#include "alc/alconfig.h"
 #include "althrd_setname.h"
 #include "core/ambidefs.h"
 
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alconfig;
 import alc.events;
 import alstring;
 import backends.base;
@@ -57,6 +57,7 @@ import zudl;
 #include <thread>
 #include <vector>
 
+#include "alc/alconfig.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
 #include "alc/events.hpp"

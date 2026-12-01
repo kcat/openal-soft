@@ -23,7 +23,6 @@
 #include <cerrno>
 #include <ctime>
 
-#include "alc/alconfig.h"
 #include "dlopennote.h"
 #include "pragmadefs.h"
 
@@ -105,6 +104,7 @@ DIAGNOSTIC_POP;
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.alconfig;
 import alc.events;
 import alstring;
 import backends.base;
@@ -146,6 +146,7 @@ import zstring_view;
 #include <utility>
 #include <vector>
 
+#include "alc/alconfig.hpp"
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
 #include "alc/events.hpp"

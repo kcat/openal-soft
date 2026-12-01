@@ -24,7 +24,6 @@
 #include <mmsystem.h>
 #include <mmreg.h>
 
-#include "alc/events.h"
 #include "althrd_setname.h"
 
 #ifndef WAVE_FORMAT_IEEE_FLOAT
@@ -34,6 +33,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
@@ -64,6 +64,7 @@ import zudl;
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alstring.h"
 #include "core/device.h"

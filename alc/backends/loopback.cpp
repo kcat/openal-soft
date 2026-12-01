@@ -20,11 +20,10 @@
 
 #include "config.h"
 
-#include "alc/events.h"
-
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.events;
 import backends.base;
 import core.device;
 
@@ -34,6 +33,7 @@ import core.device;
 #include <vector>
 
 #include "alc/backends/base.hpp"
+#include "alc/events.hpp"
 #include "core/device.h"
 #endif
 

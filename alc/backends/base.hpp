@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-#include "alc/events.h"
+#include "alc/events.hpp"
 
 struct DeviceBase;
 

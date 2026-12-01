@@ -24,7 +24,6 @@
 #include <ctime>
 
 #include "alc/alconfig.h"
-#include "alc/events.h"
 #include "dlopennote.h"
 #include "pragmadefs.h"
 
@@ -106,6 +105,7 @@ DIAGNOSTIC_POP;
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
@@ -122,6 +122,7 @@ import opthelpers;
 import ringbuffer;
 import spanstream;
 import zstring_view;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -147,6 +148,7 @@ import zstring_view;
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alformatzsv.hpp"
 #include "alstring.h"

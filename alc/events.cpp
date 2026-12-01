@@ -1,15 +1,15 @@
 
 #include "config.h"
 
-#include "events.h"
-
 #include "bitset.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
 import openal;
+#include "openal_apientry.h"
 
 import alc.device;
+import alc.events;
 import backends.base;
 import core.logging;
 import format;
@@ -30,6 +30,7 @@ import zstring_view;
 
 #include "backends/base.hpp"
 #include "alc/device.h"
+#include "alc/events.hpp"
 #include "alformat.hpp"
 #include "core/logging.h"
 #include "gsl/gsl"

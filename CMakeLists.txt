@@ -1064,14 +1064,15 @@ set(ALC_HDRS
     alc/context.hpp
     alc/device.h
     alc/effects/base.h
-    alc/events.h
+    alc/events.hpp
     alc/export_list.h
     alc/inprogext.h)
 if(HAVE_CXXMODULES)
     list(APPEND CORE_MODS
         alc/alu.cppm
         alc/context.cppm
-        alc/device.cppm)
+        alc/device.cppm
+        alc/events.cppm)
 endif()
 
 if(ALSOFT_EAX)

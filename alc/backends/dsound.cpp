@@ -29,7 +29,6 @@
 #include <ksmedia.h>
 #endif
 
-#include "alc/events.h"
 #include "althrd_setname.h"
 
 /* MinGW-w64 needs this for some unknown reason now. */
@@ -67,6 +66,7 @@ DEFINE_GUID(KSDATAFORMAT_SUBTYPE_IEEE_FLOAT, 0x00000003, 0x0000, 0x0010, 0x80, 0
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
@@ -94,6 +94,7 @@ import zstring_view;
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alformatzsv.hpp"
 #include "alstring.h"

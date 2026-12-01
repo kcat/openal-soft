@@ -29,7 +29,6 @@
 #endif
 
 #include "alc/effects/base.h"
-#include "alc/events.h"
 #include "alconfig.h"
 #include "core/ambidefs.h"
 #include "core/bformatdec.h"

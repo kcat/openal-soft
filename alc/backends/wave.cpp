@@ -23,13 +23,13 @@
 #include <cerrno>
 
 #include "alc/alconfig.h"
-#include "alc/events.h"
 #include "althrd_setname.h"
 #include "core/ambidefs.h"
 
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
@@ -59,6 +59,7 @@ import zudl;
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alstring.h"
 #include "core/device.h"
 #include "core/logging.h"

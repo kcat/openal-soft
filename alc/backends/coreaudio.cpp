@@ -26,7 +26,6 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "alc/events.h"
 
 #include <AudioUnit/AudioUnit.h>
 #include <AudioToolbox/AudioToolbox.h>
@@ -41,6 +40,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
@@ -67,6 +67,7 @@ import zudl;
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alstring.h"
 #include "core/converter.hpp"

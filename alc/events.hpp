@@ -1,5 +1,5 @@
-#ifndef ALC_EVENTS_H
-#define ALC_EVENTS_H
+#ifndef ALC_EVENTS_HPP
+#define ALC_EVENTS_HPP
 
 #include "inprogext.h"
 
@@ -43,4 +43,4 @@ auto Event(EventType const eventType, DeviceType const deviceType, al::zstring_v
 
 } // namespace alc
 
-#endif /* ALC_EVENTS_H */
+#endif /* ALC_EVENTS_HPP */

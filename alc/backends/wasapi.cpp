@@ -44,7 +44,6 @@
 #include <future>
 
 #include "alc/alconfig.h"
-#include "alc/events.h"
 #include "althrd_setname.h"
 
 #if ALSOFT_UWP
@@ -75,6 +74,7 @@ DEFINE_PROPERTYKEY(PKEY_AudioEndpoint_GUID, 0x1da5d803, 0xd492, 0x4edd, 0x8c, 0x
 #if HAVE_CXXMODULES
 import common.std;
 
+import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
@@ -113,6 +113,7 @@ import zudl;
 
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
+#include "alc/events.hpp"
 #include "alstring.h"
 #include "alformat.hpp"
 #include "comptr.hpp"

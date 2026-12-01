@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include "bitset.hpp"
-
 #if HAVE_CXXMODULES
 import common.std;
 import openal;
@@ -11,12 +9,14 @@ import openal;
 import alc.device;
 import alc.events;
 import backends.base;
+import bitset;
 import core.logging;
 import format;
 import gsl;
 import numeric;
 import opthelpers;
 import zstring_view;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -32,6 +32,7 @@ import zstring_view;
 #include "alc/device.h"
 #include "alc/events.hpp"
 #include "alformat.hpp"
+#include "bitset.hpp"
 #include "core/logging.h"
 #include "gsl/gsl"
 #include "numeric.hpp"

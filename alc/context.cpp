@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include "bitset.hpp"
 #include "core/voice_change.h"
 #include "intrusive_ptr.h"
 #include "vecmat.h"
@@ -29,11 +28,13 @@ import alc.alu;
 import alc.context;
 import alc.device;
 import backends.base;
+import bitset;
 import core.async_event;
 import core.logging;
 import fmtlib;
 import gsl;
 import numeric;
+import opthelpers;
 import ringbuffer;
 import zudl;
 
@@ -62,12 +63,14 @@ import zudl;
 #include "alc/backends/base.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"
+#include "bitset.hpp"
 #include "core/async_event.hpp"
 #include "core/logging.h"
 #include "fmt/format.h"
 #include "fmt/ranges.h"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #include "ringbuffer.hpp"
 #include "zudl.hpp"
 #endif

@@ -24,7 +24,6 @@
 
 #include "alc/effects/base.h"
 #include "alc/inprogext.h"
-#include "bitset.hpp"
 #include "core/fpu_ctrl.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
@@ -55,6 +54,7 @@ import alc.context;
 import alc.device;
 import almalloc;
 import atomic;
+import bitset;
 import core.effects.base;
 import core.except;
 import core.logging;
@@ -93,6 +93,7 @@ import zudl;
 #include "alformat.hpp"
 #include "almalloc.hpp"
 #include "atomic.hpp"
+#include "bitset.hpp"
 #include "core/effects/base.hpp"
 #include "core/except.hpp"
 #include "core/logging.h"

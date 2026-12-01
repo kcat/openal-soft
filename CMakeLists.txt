@@ -806,6 +806,7 @@ if(HAVE_CXXMODULES)
         common/alstring.cppm
         common/atomic.cppm
         common/bit.cppm
+        common/bitset.cppm
         common/cemath.cppm
         common/comptr.cppm
         common/dynload.cppm

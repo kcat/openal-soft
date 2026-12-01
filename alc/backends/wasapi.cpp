@@ -88,6 +88,7 @@ import opthelpers;
 import ringbuffer;
 import zudl;
 #include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 

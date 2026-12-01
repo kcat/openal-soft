@@ -32,7 +32,6 @@
 #include <unordered_set>
 
 #include "eax/alapi.hpp"
-#include "eax/globals.h"
 #endif // ALSOFT_EAX
 
 #if HAVE_CXXMODULES

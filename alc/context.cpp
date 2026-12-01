@@ -7,7 +7,6 @@
 
 #if ALSOFT_EAX
 #include "al/eax/api.h"
-#include "al/eax/globals.h"
 #if HAVE_CXXMODULES
 import eax.call;
 import eax.exception;

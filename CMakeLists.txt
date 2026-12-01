@@ -1093,7 +1093,6 @@ if(ALSOFT_EAX)
         al/eax/effect.hpp
         al/eax/fx_slot_index.h
         al/eax/fx_slots.h
-        al/eax/globals.h
         al/eax/presets.hpp
     )
     if(HAVE_CXXMODULES)

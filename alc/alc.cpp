@@ -45,7 +45,6 @@
 
 #if ALSOFT_EAX
 #include "al/eax/api.h"
-#include "al/eax/globals.h"
 #endif
 
 #if HAVE_CXXMODULES

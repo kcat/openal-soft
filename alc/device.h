@@ -29,6 +29,8 @@ struct FilterSubList;
 
 
 #if ALSOFT_EAX
+inline auto eax_g_is_enabled = true;
+
 /* Simulate 64MB of X-RAM. */
 inline auto constexpr eax_x_ram_max_size = ALsizei{64 * 1'024 * 1'024};
 #endif // ALSOFT_EAX

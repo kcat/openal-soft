@@ -25,8 +25,6 @@
 
 #include "loadsofa.h"
 
-#include <future>
-
 #include "makemhr.h"
 #include "polyphase_resampler.h"
 #include "sofa-support.h"
@@ -47,6 +45,7 @@ import gsl;
 #include <chrono>
 #include <cmath>
 #include <functional>
+#include <future>
 #include <iostream>
 #include <iterator>
 #include <memory>

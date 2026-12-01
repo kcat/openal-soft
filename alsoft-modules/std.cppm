@@ -19,6 +19,7 @@ module;
 #include <exception>
 #include <fstream>
 #include <functional>
+#include <future>
 #include <ios>
 #include <iostream>
 #include <istream>
@@ -787,6 +788,19 @@ export namespace std {
     using std::ref;
     using std::cref;
     using std::invoke;
+
+    /* future */
+    using std::promise;
+    using std::packaged_task;
+    using std::future;
+    using std::shared_future;
+    using std::launch;
+    using std::future_status;
+    using std::future_error;
+    using std::future_errc;
+    using std::uses_allocator;
+    using std::async;
+    using std::future_category;
 
     /* ios, iostream, etc... */
     using std::cerr;

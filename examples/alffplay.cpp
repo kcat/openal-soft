@@ -4,8 +4,6 @@
 
 #include "config.h"
 
-#include <future>
-
 #include "pragmadefs.h"
 
 DIAGNOSTIC_PUSH
@@ -67,6 +65,7 @@ import zudl;
 #include <cstdlib>
 #include <deque>
 #include <functional>
+#include <future>
 #include <iostream>
 #include <memory>
 #include <mutex>

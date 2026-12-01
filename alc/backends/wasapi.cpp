@@ -41,8 +41,6 @@
 #include <ksmedia.h>
 #endif
 
-#include <future>
-
 #include "althrd_setname.h"
 
 #if ALSOFT_UWP
@@ -101,6 +99,7 @@ import zudl;
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <future>
 #include <iterator>
 #include <memory>
 #include <mutex>

@@ -30,13 +30,13 @@
 #include "sofa-support.h"
 
 #include "mysofa.h"
-#include "numeric.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
 
 import fmtlib;
 import gsl;
+import numeric;
 
 #else
 
@@ -59,6 +59,7 @@ import gsl;
 #include "fmt/base.h"
 #include "fmt/ostream.h"
 #include "gsl/gsl"
+#include "numeric.hpp"
 #endif
 
 

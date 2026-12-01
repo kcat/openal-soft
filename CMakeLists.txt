@@ -1097,6 +1097,7 @@ if(ALSOFT_EAX)
     )
     if(HAVE_CXXMODULES)
         list(APPEND CORE_MODS
+            al/eax/alapi.cppm
             al/eax/call.cppm
             al/eax/effect.cppm
             al/eax/exception.cppm

@@ -30,8 +30,6 @@
 
 #if ALSOFT_EAX
 #include <unordered_set>
-
-#include "eax/alapi.hpp"
 #endif // ALSOFT_EAX
 
 #if HAVE_CXXMODULES
@@ -63,6 +61,9 @@ import numeric;
 import opthelpers;
 import vector;
 import zudl;
+#if ALSOFT_EAX
+import eax.alapi;
+#endif // ALSOFT_EAX
 
 #else
 
@@ -104,6 +105,9 @@ import zudl;
 #include "opthelpers.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"
+#if ALSOFT_EAX
+#include "al/eax/alapi.hpp"
+#endif // ALSOFT_EAX
 #endif
 
 namespace {

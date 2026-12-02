@@ -44,6 +44,7 @@ module;
 #include <system_error>
 #include <thread>
 #include <tuple>
+#include <typeinfo>
 #include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
@@ -1345,6 +1346,11 @@ export namespace std {
     using std::tuple_cat;
     using std::apply;
     using std::make_from_tuple;
+
+    /* typeinfo */
+    using std::type_info;
+    using std::bad_typeid;
+    using std::bad_cast;
 
     /* type_traits */
     using std::integral_constant;

@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <unordered_map>
-
 #include "alc/effects/base.h"
 #include "alc/inprogext.h"
 #include "core/fpu_ctrl.h"
@@ -78,6 +76,7 @@ import zudl;
 #include <stdexcept>
 #include <string_view>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 #include "AL/al.h"

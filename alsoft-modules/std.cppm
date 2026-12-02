@@ -1596,7 +1596,6 @@ export namespace std {
     using std::declval;
     using std::in_range;
     using std::make_pair;
-    using std::get;
     using std::pair;
     using std::tuple;
     using std::tuple_size;

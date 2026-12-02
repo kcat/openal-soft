@@ -23,8 +23,6 @@
 
 #include <jni.h>
 
-#include <cstdlib>
-
 #include "althrd_setname.h"
 #include "dlopennote.h"
 
@@ -52,6 +50,7 @@ import zudl;
 
 #include <array>
 #include <bit>
+#include <cstdlib>
 #include <functional>
 #include <iterator>
 #include <memory>

@@ -14,6 +14,7 @@ import alsoft.router;
 import alstring;
 import envutils;
 import filesystem;
+import format;
 import gsl;
 import opthelpers;
 
@@ -30,6 +31,7 @@ import opthelpers;
 
 #include "AL/alc.h"
 
+#include "alformat.hpp"
 #include "alstring.h"
 #include "envutils.hpp"
 #include "filesystem.h"
@@ -63,6 +65,10 @@ struct contains_fn_ {
     }
 };
 inline constexpr auto contains =  contains_fn_{};
+
+[[nodiscard]] constexpr
+auto get_strview(std::ranges::contiguous_range auto&& str) noexcept
+{ return std::basic_string_view{std::ranges::begin(str), std::ranges::find(str, '\0')}; }
 
 
 auto gAcceptList = std::vector<std::wstring>{};
@@ -284,21 +290,19 @@ void AddModule(HMODULE const module, std::wstring_view const name)
 void SearchDrivers(std::wstring_view const path)
 {
     TRACE("Searching for drivers in {}...", wstr_to_utf8(path));
-    auto srchPath = std::wstring{path};
-    srchPath += L"\\*oal.dll";
 
     auto fdata = WIN32_FIND_DATAW{};
-    auto const srchHdl = FindFirstFileW(srchPath.c_str(), &fdata);
+    auto const srchHdl = FindFirstFileW(al::format(L"{}\\*oal.dll", path).c_str(), &fdata);
     if(srchHdl == INVALID_HANDLE_VALUE) return;
 
     do {
-        srchPath = path;
-        srchPath += L"\\";
-        srchPath += std::data(fdata.cFileName);
+        auto const fnameview = get_strview(fdata.cFileName);
+
+        auto const srchPath = al::format(L"{}\\{}", path, fnameview);
         TRACE("Found {}", wstr_to_utf8(srchPath));
 
         if(auto const mod = LoadLibraryW(srchPath.c_str()))
-            AddModule(mod, std::data(fdata.cFileName));
+            AddModule(mod, fnameview);
         else
             WARN("Could not load {}", wstr_to_utf8(srchPath));
     } while(FindNextFileW(srchHdl, &fdata));

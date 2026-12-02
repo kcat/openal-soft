@@ -654,16 +654,16 @@ export namespace std {
     /*using std::size_t;*/
     using std::abort;
     using std::exit;
-    using std::quick_exit;
     using std::_Exit; /* NOLINT(bugprone-reserved-identifier) */
     using std::atexit;
-    using std::at_quick_exit;
     using std::system;
     using std::getenv;
-    using std::malloc;
-#if !defined(_MSVC_STL_UPDATE)
+#if !defined(_WIN32)
+    using std::quick_exit;
+    using std::at_quick_exit;
     using std::aligned_alloc;
 #endif
+    using std::malloc;
     using std::calloc;
     using std::realloc;
     using std::free;

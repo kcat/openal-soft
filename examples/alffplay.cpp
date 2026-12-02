@@ -6,6 +6,21 @@
 
 #include "pragmadefs.h"
 
+/* HACK: Thank ffmpeg for still not properly wrapping their function
+ * declarations with extern "C", requiring us to do it around the whole
+ * headers. Those headers include system headers, that may then include C++
+ * headers, giving C linkage to certain C++ functions. Since we can now use
+ * modules, they get a copy of std::__is_constant_evaluated with normal C++
+ * linkage, while the ffmpeg headers cause a copy to be defined with C linkage.
+ * Clang is somehow okay with this, but GCC complains about the function having
+ * conflicting language linkage. We can work around this by including some C++
+ * header to get std::__is_constant_evaluated defined normally first, so it
+ * won't get the wrong linkage with ffmpeg.
+ */
+#if defined(__GNUC__) && !defined(__clang__) && __has_include(<bits/c++config.h>)
+#include <bits/c++config.h>
+#endif
+
 DIAGNOSTIC_PUSH
 std_pragma("GCC diagnostic ignored \"-Wconversion\"")
 std_pragma("GCC diagnostic ignored \"-Wold-style-cast\"")

@@ -2125,8 +2125,21 @@ set(UNICODE_FLAG )
 if(MINGW)
     set(UNICODE_FLAG ${UNICODE_FLAG} -municode)
 endif()
+
+macro(add_utf8_main target)
+    if(CMAKE_VERSION GREATER_EQUAL 3.23)
+        target_sources(${target}
+            PRIVATE FILE_SET internal_headers TYPE HEADERS
+            FILES common/win_main_utf8.h
+        )
+    else()
+        target_sources(${target} PRIVATE common/win_main_utf8.h)
+    endif()
+endmacro()
+
 if(ALSOFT_UTILS)
     add_executable(openal-info utils/openal-info.c)
+    add_utf8_main(openal-info)
     target_include_directories(openal-info
         PRIVATE ${OpenAL_BINARY_DIR} ${OpenAL_SOURCE_DIR}/common)
     target_compile_options(openal-info PRIVATE ${C_FLAGS})
@@ -2140,11 +2153,13 @@ if(ALSOFT_UTILS)
 
     if(SNDFILE_FOUND)
         add_executable(uhjdecoder utils/uhjdecoder.cpp)
+        add_utf8_main(uhjdecoder)
         target_link_libraries(uhjdecoder PRIVATE alsoft::common SndFile::SndFile ${UNICODE_FLAG})
         set_target_properties(uhjdecoder PROPERTIES ${ALSOFT_STD_VERSION_PROPS})
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/uhjdecoder.cpp")
 
         add_executable(uhjencoder utils/uhjencoder.cpp)
+        add_utf8_main(uhjencoder)
         target_link_libraries(uhjencoder PRIVATE alsoft::common SndFile::SndFile ${UNICODE_FLAG})
         set_target_properties(uhjencoder PROPERTIES ${ALSOFT_STD_VERSION_PROPS})
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/uhjencoder.cpp")
@@ -2159,9 +2174,20 @@ if(ALSOFT_UTILS)
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/sofa-support.cpp"
             "${OpenAL_SOURCE_DIR}/utils/sofa-support.h")
 
-        add_executable(makemhr utils/makemhr/loaddef.cpp utils/makemhr/loaddef.h
-            utils/makemhr/loadsofa.cpp utils/makemhr/loadsofa.h
-            utils/makemhr/makemhr.cpp utils/makemhr/makemhr.h)
+        add_executable(makemhr)
+        if(CMAKE_VERSION GREATER_EQUAL 3.23)
+            target_sources(makemhr
+                PRIVATE utils/makemhr/loaddef.cpp utils/makemhr/loadsofa.cpp
+                    utils/makemhr/makemhr.cpp
+                PRIVATE FILE_SET internal_headers TYPE HEADERS
+                FILES utils/makemhr/loaddef.h utils/makemhr/loadsofa.h
+                    utils/makemhr/makemhr.h common/win_main_utf8.h
+            )
+        else()
+            target_sources(${target} PRIVATE utils/makemhr/loaddef.cpp utils/makemhr/loadsofa.cpp
+                utils/makemhr/makemhr.cpp utils/makemhr/loaddef.h utils/makemhr/loadsofa.h
+                utils/makemhr/makemhr.h common/win_main_utf8.h)
+        endif()
         target_link_libraries(makemhr PRIVATE alsoft::common alsoft.sofa-support ${UNICODE_FLAG})
         set_target_properties(makemhr PROPERTIES ${ALSOFT_STD_VERSION_PROPS})
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/makemhr/loaddef.cpp"
@@ -2175,6 +2201,7 @@ if(ALSOFT_UTILS)
         endif()
 
         add_executable(sofa-info utils/sofa-info.cpp)
+        add_utf8_main(sofa-info)
         target_link_libraries(sofa-info PRIVATE alsoft::common alsoft.sofa-support ${UNICODE_FLAG})
         set_target_properties(sofa-info PROPERTIES ${ALSOFT_STD_VERSION_PROPS})
         list(APPEND NEED_ANALYZE_SOURCE_FILES "${OpenAL_SOURCE_DIR}/utils/sofa-info.cpp")
@@ -2184,6 +2211,7 @@ if(ALSOFT_UTILS)
     if(NOT ALSOFT_NO_CONFIG_UTIL)
         add_subdirectory(utils/alsoft-config)
         if(TARGET alsoft-config)
+            add_utf8_main(alsoft-config)
             target_compile_definitions(alsoft-config PRIVATE ${CPP_DEFS})
             target_compile_options(alsoft-config PRIVATE ${C_FLAGS})
             # Don't include LINKER_FLAGS, which can unnecessarily static link
@@ -2207,14 +2235,15 @@ endif()
 add_library(alsoft.excommon STATIC EXCLUDE_FROM_ALL)
 if(CMAKE_VERSION GREATER_EQUAL 3.23)
     target_sources(alsoft.excommon PRIVATE examples/common/alhelpers.c
-        PUBLIC FILE_SET HEADERS FILES examples/common/alhelpers.h examples/common/alhelpers.hpp)
+        PUBLIC FILE_SET HEADERS FILES examples/common/alhelpers.h examples/common/alhelpers.hpp
+            common/win_main_utf8.h)
     if(HAVE_CXXMODULES)
         target_sources(alsoft.excommon
             PUBLIC FILE_SET CXX_MODULES FILES examples/common/alhelpers.cppm)
     endif()
 else()
     target_sources(alsoft.excommon PRIVATE examples/common/alhelpers.c
-        PUBLIC examples/common/alhelpers.h examples/common/alhelpers.hpp)
+        PUBLIC examples/common/alhelpers.h examples/common/alhelpers.hpp common/win_main_utf8.h)
 endif()
 target_compile_definitions(alsoft.excommon PUBLIC ${CPP_DEFS})
 target_include_directories(alsoft.excommon PUBLIC ${OpenAL_BINARY_DIR} ${OpenAL_SOURCE_DIR}/common)

@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include "althrd_setname.h"
-#include "dlopennote.h"
 
 #include <alsa/asoundlib.h>
 
@@ -35,6 +34,7 @@ import backends.exception;
 import core.device;
 import core.helpers;
 import core.logging;
+import dlopennote;
 import dynload;
 import format;
 import gsl;
@@ -42,6 +42,7 @@ import inout_ptr;
 import numeric;
 import ringbuffer;
 import zstring_view;
+#include "dlopennote_macros.hpp"
 
 #else
 
@@ -68,6 +69,7 @@ import zstring_view;
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "gsl/gsl"
 #include "inout_ptr.hpp"

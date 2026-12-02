@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include "dlopennote.h"
-
 #include <portaudio.h>
 
 #if HAVE_CXXMODULES
@@ -33,12 +31,14 @@ import backends.base;
 import backends.exception;
 import core.device;
 import core.logging;
+import dlopennote;
 import dynload;
 import gsl;
 import numeric;
 import ringbuffer;
 import zstring_view;
 import zudl;
+#include "dlopennote_macros.hpp"
 
 #else
 
@@ -56,6 +56,7 @@ import zudl;
 #include "alformatzsv.hpp"
 #include "core/device.h"
 #include "core/logging.h"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"

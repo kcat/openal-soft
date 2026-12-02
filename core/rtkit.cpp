@@ -42,18 +42,17 @@
 #include <sys/thr.h>
 #endif
 
-#include "dlopennote.h"
-
-
 #if HAVE_CXXMODULES
 import common.std;
 
 import core.logging;
 import core.rtkit;
+import dlopennote;
 import dynload;
 import expected;
 import gsl;
 import zstring_view;
+#include "dlopennote_macros.hpp"
 
 #else
 
@@ -64,6 +63,7 @@ import zstring_view;
 #include "alformatzsv.hpp"
 #include "core/logging.h"
 #include "core/rtkit.hpp"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "expected.hpp"
 #include "gsl/gsl"

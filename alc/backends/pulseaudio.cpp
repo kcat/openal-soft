@@ -21,8 +21,6 @@
 
 #include "config.h"
 
-#include "dlopennote.h"
-
 #include <pulse/pulseaudio.h>
 
 #if HAVE_CXXMODULES
@@ -34,6 +32,7 @@ import backends.base;
 import backends.exception;
 import core.device;
 import core.logging;
+import dlopennote;
 import dynload;
 import envutils;
 import format;
@@ -42,6 +41,7 @@ import numeric;
 import opthelpers;
 import zstring_view;
 import zudl;
+#include "dlopennote_macros.hpp"
 
 #else
 
@@ -69,6 +69,7 @@ import zudl;
 #include "alformatzsv.hpp"
 #include "core/device.h"
 #include "core/logging.h"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "envutils.hpp"
 #include "gsl/gsl"

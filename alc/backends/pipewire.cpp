@@ -23,7 +23,6 @@
 #include <cerrno>
 #include <ctime>
 
-#include "dlopennote.h"
 #include "pragmadefs.h"
 
 /* Ignore warnings caused by PipeWire headers (lots in standard C++ mode). GCC
@@ -33,16 +32,8 @@
 DIAGNOSTIC_PUSH
 std_pragma("GCC diagnostic ignored \"-Wpedantic\"")
 std_pragma("GCC diagnostic ignored \"-Wconversion\"")
-std_pragma("GCC diagnostic ignored \"-Wfloat-conversion\"")
-std_pragma("GCC diagnostic ignored \"-Wmissing-field-initializers\"")
-std_pragma("GCC diagnostic ignored \"-Wunused-parameter\"")
 std_pragma("GCC diagnostic ignored \"-Wold-style-cast\"")
-std_pragma("GCC diagnostic ignored \"-Wsign-compare\"")
-std_pragma("GCC diagnostic ignored \"-Winline\"")
-std_pragma("GCC diagnostic ignored \"-Wpragmas\"")
 std_pragma("GCC diagnostic ignored \"-Wvla\"")
-std_pragma("GCC diagnostic ignored \"-Winvalid-constexpr\"")
-std_pragma("GCC diagnostic ignored \"-Weverything\"")
 #include "pipewire/pipewire.h"
 #include "pipewire/extensions/metadata.h"
 #include "spa/buffer/buffer.h"
@@ -52,53 +43,6 @@ std_pragma("GCC diagnostic ignored \"-Weverything\"")
 #include "spa/param/param.h"
 #include "spa/pod/builder.h"
 #include "spa/utils/json.h"
-
-/* NOLINTBEGIN : All kinds of unsafe C stuff here from PipeWire headers
- * (function-like macros, C style casts in macros, etc), which we can't do
- * anything about except wrap into inline functions.
- */
-namespace {
-/* Wrap some nasty macros here too... */
-template<typename ...Args>
-auto ppw_core_add_listener(pw_core *core, Args&& ...args)
-{ return pw_core_add_listener(core, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_core_sync(pw_core *core, Args&& ...args)
-{ return pw_core_sync(core, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_registry_add_listener(pw_registry *reg, Args&& ...args)
-{ return pw_registry_add_listener(reg, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_node_add_listener(pw_node *node, Args&& ...args)
-{ return pw_node_add_listener(node, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_node_subscribe_params(pw_node *node, Args&& ...args)
-{ return pw_node_subscribe_params(node, std::forward<Args>(args)...); }
-template<typename ...Args>
-auto ppw_metadata_add_listener(pw_metadata *mdata, Args&& ...args)
-{ return pw_metadata_add_listener(mdata, std::forward<Args>(args)...); }
-
-
-constexpr auto get_pod_type(const spa_pod *pod) noexcept
-{ return SPA_POD_TYPE(pod); }
-
-template<typename T>
-constexpr auto get_pod_body(spa_pod const *const pod, std::size_t const count) noexcept
-{ return std::span<T>{static_cast<T*>(SPA_POD_BODY(pod)), count}; }
-template<typename T, std::size_t N>
-constexpr auto get_pod_body(spa_pod const *const pod) noexcept
-{ return std::span<T,N>{static_cast<T*>(SPA_POD_BODY(pod)), N}; }
-
-constexpr auto get_array_value_type(spa_pod const *const pod) noexcept
-{ return SPA_POD_ARRAY_VALUE_TYPE(pod); }
-
-constexpr auto make_pod_builder(void *const data, uint32_t const size) noexcept
-{ return SPA_POD_BUILDER_INIT(data, size); }
-
-constexpr auto PwIdAny = PW_ID_ANY;
-
-} // namespace
-/* NOLINTEND */
 DIAGNOSTIC_POP;
 
 #if HAVE_CXXMODULES
@@ -112,6 +56,7 @@ import backends.exception;
 import core.device;
 import core.helpers;
 import core.logging;
+import dlopennote;
 import dynload;
 import filesystem;
 import fmtlib;
@@ -122,6 +67,7 @@ import opthelpers;
 import ringbuffer;
 import spanstream;
 import zstring_view;
+#include "dlopennote_macros.hpp"
 #include "opthelper_macros.hpp"
 
 #else
@@ -156,6 +102,7 @@ import zstring_view;
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "filesystem.h"
 #include "fmt/format.h"
@@ -170,8 +117,38 @@ import zstring_view;
 
 namespace {
 
+/* NOLINTBEGIN : All kinds of unsafe C stuff here from PipeWire headers
+ * (function-like macros, C style casts in macros, etc), which we can't do
+ * anything about except wrap into inline functions.
+ */
+DIAGNOSTIC_PUSH
+std_pragma("GCC diagnostic ignored \"-Wpedantic\"")
+std_pragma("GCC diagnostic ignored \"-Wold-style-cast\"")
+[[nodiscard]]
+auto get_pod_type(const spa_pod *pod) noexcept
+{ return SPA_POD_TYPE(pod); }
+
+template<typename T> [[nodiscard]]
+auto get_pod_body(spa_pod const *const pod, std::size_t const count) noexcept
+{ return std::span<T>{static_cast<T*>(SPA_POD_BODY(pod)), count}; }
+template<typename T, std::size_t N> [[nodiscard]]
+auto get_pod_body(spa_pod const *const pod) noexcept
+{ return std::span<T,N>{static_cast<T*>(SPA_POD_BODY(pod)), N}; }
+
+[[nodiscard]]
+auto get_array_value_type(spa_pod const *const pod) noexcept
+{ return SPA_POD_ARRAY_VALUE_TYPE(pod); }
+
+[[nodiscard]]
+auto make_pod_builder(void *const data, uint32_t const size) noexcept
+{ return SPA_POD_BUILDER_INIT(data, size); }
+
+constexpr auto PwIdAny = PW_ID_ANY;
+DIAGNOSTIC_POP
+/* NOLINTEND */
+
 template<typename T> [[nodiscard]] constexpr
-auto as_const_ptr(T *ptr) noexcept -> std::add_const_t<T>* { return ptr; }
+auto as_const_ptr(T* ptr) noexcept -> std::add_const_t<T>* { return ptr; }
 
 struct SpaHook : spa_hook {
     SpaHook() : spa_hook{} { }
@@ -676,13 +653,13 @@ struct NodeProxy {
             { static_cast<NodeProxy*>(object_)->paramCallback(seq_, id_, index_, next_, param_); };
             return ret;
         });
-        ppw_node_add_listener(mNode.get(), &mListener, &nodeEvents, this);
+        pw_node_add_listener(mNode.get(), &mListener, &nodeEvents, this);
 
         /* Track changes to the enumerable and current formats (indicates the
          * default and active format, which is what we're interested in).
          */
         auto fmtids = std::to_array<uint32_t>({SPA_PARAM_EnumFormat, SPA_PARAM_Format});
-        ppw_node_subscribe_params(mNode.get(), fmtids.data(), fmtids.size());
+        pw_node_subscribe_params(mNode.get(), fmtids.data(), fmtids.size());
     }
 
     static void infoCallback(void *object, const pw_node_info *info) noexcept;
@@ -705,7 +682,7 @@ struct MetadataProxy {
             ret.property = propertyCallback;
             return ret;
         });
-        ppw_metadata_add_listener(mMetadata.get(), &mListener, &metadataEvents, this);
+        pw_metadata_add_listener(mMetadata.get(), &mListener, &metadataEvents, this);
     }
 
     static auto propertyCallback(void *object, uint32_t id, gsl::czstring key, gsl::czstring type,
@@ -796,7 +773,7 @@ struct EventManager {
          * complete until after currently scheduled events.
          */
         if(!initIsDone(std::memory_order_relaxed))
-            mInitSeq = ppw_core_sync(mCore.get(), PW_ID_CORE, mInitSeq);
+            mInitSeq = pw_core_sync(mCore.get(), PW_ID_CORE, mInitSeq);
     }
 
     void addCallback(uint32_t id, uint32_t permissions, gsl::czstring type, uint32_t version,
@@ -1323,7 +1300,7 @@ auto EventManager::init() -> bool
         { static_cast<EventManager*>(object)->coreCallback(id, seq); };
         return ret;
     });
-    ppw_core_add_listener(mCore.get(), &mCoreListener, &coreEvents, this);
+    pw_core_add_listener(mCore.get(), &mCoreListener, &coreEvents, this);
 
     mRegistry = PwRegistryPtr{pw_core_get_registry(mCore.get(), PW_VERSION_REGISTRY, 0)};
     if(!mRegistry)
@@ -1344,12 +1321,12 @@ auto EventManager::init() -> bool
         { static_cast<EventManager*>(object)->removeCallback(id); };
         return ret;
     });
-    ppw_registry_add_listener(mRegistry.get(), &mRegistryListener, &registryEvents, this);
+    pw_registry_add_listener(mRegistry.get(), &mRegistryListener, &registryEvents, this);
 
     /* Set an initial sequence ID for initialization, to trigger after the
      * registry is first populated.
      */
-    mInitSeq = ppw_core_sync(mCore.get(), PW_ID_CORE, 0);
+    mInitSeq = pw_core_sync(mCore.get(), PW_ID_CORE, 0);
 
     if(const auto res = mLoop.start())
     {

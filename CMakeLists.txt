@@ -762,7 +762,8 @@ set(COMMON_HDRS
     common/comptr.hpp
     common/disable_alloc.hpp
     common/dynload.hpp
-    common/dlopennote.h
+    common/dlopennote.hpp
+    common/dlopennote_macros.hpp
     common/expected.hpp
     common/filesystem.h
     common/flexarray.hpp
@@ -809,6 +810,7 @@ if(HAVE_CXXMODULES)
         common/bitset.cppm
         common/cemath.cppm
         common/comptr.cppm
+        common/dlopennote.cppm
         common/dynload.cppm
         common/envutils.cppm
         common/expected.cppm

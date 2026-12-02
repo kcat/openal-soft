@@ -19,12 +19,10 @@
   3. This notice may not be removed or altered from any source distribution.
 */
 
-#ifndef OAL_dynapi_dlopennote_h
-#define OAL_dynapi_dlopennote_h
+#ifndef OAL_dynapi_dlopennote_hpp
+#define OAL_dynapi_dlopennote_hpp
 
-#define OAL_ELF_NOTE_DLOPEN_PRIORITY_REQUIRED    "required"
-#define OAL_ELF_NOTE_DLOPEN_PRIORITY_RECOMMENDED "recommended"
-#define OAL_ELF_NOTE_DLOPEN_PRIORITY_SUGGESTED   "suggested"
+#include "config.h"
 
 #if defined(__ELF__) && defined(HAVE_DLOPEN_NOTES)
 
@@ -103,8 +101,9 @@ auto Concat(Args&& ...args) noexcept
  * commas. e.g. calling QuotedList("foo", "bar") will return an array
  * containing the string "[\"foo\",\"bar\"]".
  */
-template<std::ranges::contiguous_range S1, std::ranges::contiguous_range ...Args>
-[[nodiscard]] consteval auto QuotedList(S1&& s1, Args&& ...more) noexcept
+template<std::ranges::contiguous_range S1, std::ranges::contiguous_range ...Args> [[nodiscard]]
+    consteval
+auto QuotedList(S1&& s1, Args&& ...more) noexcept
 {
     using namespace std::string_view_literals;
     constexpr auto tmplen = ((detail_::array_size_v<S1>-1) + ... + (detail_::array_size_v<Args>-1))
@@ -133,26 +132,10 @@ auto MakeNote(FT&& feature, DT&& description, PT&& priority, Args&& ...sonames) 
     return Structure{json};
 }
 
-} // namespace DlOpen
-
-/* Create "unique" variable name using __LINE__,
- * so creating elf notes on the same line is not supported
- * C++26 would allow using _ as an anonymous variable without needing to
- * generate a unique name, since it's not accessed after being defined.
- */
-#define OAL_ELF_NOTE_JOIN2(A,B) A##B
-#define OAL_ELF_NOTE_JOIN(A,B) OAL_ELF_NOTE_JOIN2(A,B)
-#define OAL_ELF_NOTE_UNIQUE_NAME OAL_ELF_NOTE_JOIN(s_dlopen_note_, __LINE__)
-
-#define OAL_ELF_NOTE_DLOPEN(feature, description, priority, ...)    \
-    [[gnu::used, gnu::section(".note.dlopen")]]                     \
-    constexpr auto OAL_ELF_NOTE_UNIQUE_NAME = NoteDlOpen::MakeNote( \
-        feature, description, priority, __VA_ARGS__)
-
-#else
-
-#define OAL_ELF_NOTE_DLOPEN(...)
+}
 
 #endif
+
+#include "dlopennote_macros.hpp"
 
 #endif

@@ -24,7 +24,6 @@
 #include <jni.h>
 
 #include "althrd_setname.h"
-#include "dlopennote.h"
 
 #include <SLES/OpenSLES.h>
 #include <SLES/OpenSLES_Android.h>
@@ -39,12 +38,14 @@ import backends.exception;
 import core.device;
 import core.helpers;
 import core.logging;
+import dlopennote;
 import dynload;
 import gsl;
 import opthelpers;
 import ringbuffer;
 import zstring_view;
 import zudl;
+#include "dlopennote_macros.hpp"
 
 #else
 
@@ -70,6 +71,7 @@ import zudl;
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "gsl/gsl"
 #include "opthelpers.hpp"

@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include "althrd_setname.h"
-#include "dlopennote.h"
 
 #include <jack/jack.h>
 
@@ -35,6 +34,7 @@ import backends.exception;
 import core.device;
 import core.helpers;
 import core.logging;
+import dlopennote;
 import dynload;
 import filesystem;
 import format;
@@ -44,6 +44,7 @@ import opthelpers;
 import ringbuffer;
 import zstring_view;
 import zudl;
+#include "dlopennote_macros.hpp"
 #include "opthelper_macros.hpp"
 
 #else
@@ -69,6 +70,7 @@ import zudl;
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"
+#include "dlopennote.hpp"
 #include "dynload.hpp"
 #include "filesystem.h"
 #include "gsl/gsl"

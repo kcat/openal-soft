@@ -3,10 +3,10 @@
 
 #if defined(_WIN32)
 #include <windows.h>
-#endif
-
-#ifdef _WIN32
 #include <shlobj.h>
+#if defined(ALSOFT_UWP)
+#include <stdlib.h> /* For the __argc and __wargv macros only. */
+#endif
 
 #else
 
@@ -154,19 +154,21 @@ auto GetProcBinary() -> fs::path const&
 
 #else
 
-        if(__argc < 1 || !__wargv)
+        if(auto const [argc, wargv] = std::pair{__argc, __wargv}; argc < 1 || !wargv)
         {
-            ERR("Failed to get process name: __argc = {}, __wargv = {}", __argc,
-                static_cast<void*>(__wargv));
+            ERR("Failed to get process name: __argc = {}, __wargv = {}", argc,
+                static_cast<void*>(wargv));
             return resultpath;
         }
-        const auto *exePath = __wargv[0];
-        if(!exePath)
+        else
         {
-            ERR("Failed to get process name: __wargv[0] == nullptr");
-            return resultpath;
+            if(!wargv[0])
+            {
+                ERR("Failed to get process name: __wargv[0] == nullptr");
+                return resultpath;
+            }
+            resultpath = std::wstring_view{wargv[0]};
         }
-        resultpath = std::wstring_view{exePath};
 #endif
 
 #else

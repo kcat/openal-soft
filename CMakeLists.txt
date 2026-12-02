@@ -384,7 +384,7 @@ if(MSVC)
     # C4373 - virtual function overrides 'base_function', previous versions of
     #         the compiler did not override when parameters only differed by
     #         const/volatile qualifiers
-    list(APPEND C_FLAGS /W4 $<$<COMPILE_LANGUAGE:C>:/wd4116> /wd4127 /wd4324 /wd4373 /utf-8
+    list(APPEND C_FLAGS /W4 /wd4116 /wd4127 /wd4324 /wd4373 /utf-8
         $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
 
     if(NOT DXSDK_DIR)

@@ -61,9 +61,9 @@ struct MixParams {
 
 
 struct InputRemixMap {
-    struct TargetMix { Channel channel; float mix; };
+    struct TargetMix { ChannelLabel channel; float mix; };
 
-    Channel channel;
+    ChannelLabel channel;
     std::span<TargetMix const> targets;
 };
 

@@ -168,7 +168,7 @@ constexpr auto sin110 =  0.939692620786f;
 constexpr auto cos110 = -0.342020143326f;
 
 struct ChanPosMap {
-    Channel channel;
+    ChannelLabel channel;
     std::array<float,3> pos;
 };
 

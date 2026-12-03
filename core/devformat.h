@@ -5,7 +5,7 @@
 #include <string_view>
 
 
-enum Channel : std::uint8_t {
+enum ChannelLabel : std::uint8_t {
     FrontLeft = 0,
     FrontRight,
     FrontCenter,

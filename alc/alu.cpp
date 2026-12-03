@@ -945,7 +945,7 @@ constexpr auto sin110 =  0.939692620786f;
 constexpr auto cos110 = -0.342020143326f;
 
 struct ChanPosMap {
-    Channel channel;
+    ChannelLabel channel;
     std::array<float, 3> pos;
 };
 
@@ -1129,7 +1129,7 @@ auto GetPanGainSelector(VoiceProps const &props) noexcept NONBLOCKING
     auto const lgain = std::min(1.0f - props.Panning, 1.0f);
     auto const rgain = std::min(1.0f + props.Panning, 1.0f);
     auto const mingain = std::min(lgain, rgain);
-    return [lgain,rgain,mingain](Channel const chan) noexcept NONBLOCKING -> float
+    return [lgain,rgain,mingain](ChannelLabel const chan) noexcept NONBLOCKING -> float
     {
         switch(chan)
         {

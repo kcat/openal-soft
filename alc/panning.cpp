@@ -107,7 +107,7 @@ using std::chrono::seconds;
 using std::chrono::nanoseconds;
 
 [[nodiscard]]
-auto GetLabelFromChannel(Channel const channel) -> std::string_view
+auto GetLabelFromChannel(ChannelLabel const channel) -> std::string_view
 {
     switch(channel)
     {
@@ -230,7 +230,7 @@ template<std::size_t N>
 struct DecoderConfig<SingleBand, N> {
     std::uint8_t mOrder{};
     SpatialMode m3DMode{};
-    std::array<Channel, N> mChannels{};
+    std::array<ChannelLabel, N> mChannels{};
     DevAmbiScaling mScaling{};
     std::array<float, MaxAmbiOrder+1> mOrderGain{};
     std::array<ChannelCoeffs, N> mCoeffs{};
@@ -240,7 +240,7 @@ template<std::size_t N>
 struct DecoderConfig<DualBand, N> {
     std::uint8_t mOrder{};
     SpatialMode m3DMode{};
-    std::array<Channel, N> mChannels{};
+    std::array<ChannelLabel, N> mChannels{};
     DevAmbiScaling mScaling{};
     std::array<float, MaxAmbiOrder+1> mOrderGainHF{};
     std::array<ChannelCoeffs, N> mCoeffsHF{};
@@ -252,7 +252,7 @@ template<>
 struct DecoderConfig<DualBand, 0> {
     std::uint8_t mOrder{};
     SpatialMode m3DMode{};
-    std::span<Channel const> mChannels{};
+    std::span<ChannelLabel const> mChannels{};
     DevAmbiScaling mScaling{};
     std::span<float const> mOrderGain{};
     std::span<ChannelCoeffs const> mCoeffs{};
@@ -317,7 +317,7 @@ void InitNearFieldCtrl(al::Device& device, float const ctrl_dist, unsigned const
         | std::views::take(order+1u), device.NumChannelsPerOrder.begin());
 }
 
-void InitDistanceComp(al::Device& device, std::span<Channel const> const channels,
+void InitDistanceComp(al::Device& device, std::span<ChannelLabel const> const channels,
     const std::span<float const, MaxOutputChannels> dists)
 {
     const auto maxdist = std::ranges::max(dists);
@@ -471,7 +471,7 @@ auto MakeDecoderView(al::Device const& device, AmbDecConf const *const conf,
          * channels, to avoid issues with an ambdec expecting 5.1 to use the
          * back channels.
          */
-        auto ch = Channel{};
+        auto ch = ChannelLabel{};
         if(speaker.Name == "LF"sv)
             ch = FrontLeft;
         else if(speaker.Name == "RF"sv)
@@ -520,7 +520,7 @@ auto MakeDecoderView(al::Device const& device, AmbDecConf const *const conf,
                 ERR("AmbDec speaker label \"{}\" not recognized", speaker.Name);
                 continue;
             }
-            ch = gsl::narrow_cast<Channel>(Aux0+idx);
+            ch = gsl::narrow_cast<ChannelLabel>(Aux0+idx);
         }
 
         decoder.mChannels[chan_count] = ch;

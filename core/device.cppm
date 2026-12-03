@@ -38,7 +38,7 @@ export {
     using ::GetMixerThreadName;
     using ::GetRecordThreadName;
 
-    using ::Channel;
+    using ::ChannelLabel;
 
     using ::DevFmtType;
     using ::DevFmtChannels;

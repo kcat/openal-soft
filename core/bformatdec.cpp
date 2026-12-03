@@ -5,12 +5,12 @@
 
 #include "bufferline.h"
 #include "filters/splitter.h"
-#include "mixer.h"
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
 
+import core.mixer;
 import zudl;
 
 #else
@@ -19,6 +19,7 @@ import zudl;
 #include <array>
 #include <ranges>
 
+#include "core/mixer.hpp"
 #include "zudl.hpp"
 #endif
 

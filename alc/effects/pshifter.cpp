@@ -23,7 +23,6 @@
 
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
-#include "core/mixer.h"
 #include "intrusive_ptr.h"
 #include "pffft.h"
 
@@ -34,6 +33,7 @@ import core.ambi_utils;
 import core.device;
 import core.effects.base;
 import core.effectslot;
+import core.mixer;
 import core.mixer.defs;
 import core.mixparams;
 import numeric;
@@ -59,6 +59,7 @@ import zudl;
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
 #include "core/mixer/defs.hpp"
+#include "core/mixer.hpp"
 #include "core/mixparams.hpp"
 #include "hann_window.hpp"
 #include "numeric.hpp"

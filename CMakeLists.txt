@@ -901,7 +901,7 @@ set(CORE_HDRS
     core/hrtf_loader.hpp
     core/hrtf_resource.hpp
     core/mastering.h
-    core/mixer.h
+    core/mixer.hpp
     core/mixparams.hpp
     core/resampler_limits.hpp
     core/storage_formats.hpp
@@ -931,6 +931,7 @@ if(HAVE_CXXMODULES)
         core/hrtf.cppm
         core/hrtfstore.cppm
         core/logging.cppm
+        core/mixer.cppm
         core/mixparams.cppm
         core/storage_formats.cppm
         core/voice.cppm)

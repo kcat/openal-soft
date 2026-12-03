@@ -10,18 +10,18 @@
 #include <span>
 #include <string>
 
-#include "ambidefs.h"
 #include "bitset.hpp"
-#include "bufferline.h"
-#include "buffer_storage.h"
-#include "decoderbase.hpp"
-#include "devformat.h"
-#include "filters/biquad.h"
-#include "filters/nfc.h"
-#include "filters/splitter.h"
-#include "mixer/defs.hpp"
-#include "mixer/hrtfdefs.h"
-#include "resampler_limits.hpp"
+#include "core/ambidefs.h"
+#include "core/bufferline.h"
+#include "core/buffer_storage.h"
+#include "core/decoderbase.hpp"
+#include "core/devformat.hpp"
+#include "core/filters/biquad.h"
+#include "core/filters/nfc.h"
+#include "core/filters/splitter.h"
+#include "core/mixer/defs.hpp"
+#include "core/mixer/hrtfdefs.h"
+#include "core/resampler_limits.hpp"
 #include "vector.hpp"
 
 struct ContextBase;

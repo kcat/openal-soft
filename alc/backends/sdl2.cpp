@@ -33,6 +33,7 @@ import common.std;
 import alc.events;
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import gsl;
 import numeric;
@@ -47,6 +48,7 @@ import zudl;
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
 #include "alc/events.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "gsl/gsl"
 #include "numeric.hpp"

@@ -19,6 +19,7 @@ import core.ambi_utils;
 import core.async_event;
 import core.buffer_storage;
 import core.context;
+import core.devformat;
 import core.device;
 import core.fmt_traits;
 import core.logging;
@@ -54,6 +55,7 @@ import zudl;
 #include "core/async_event.hpp"
 #include "core/buffer_storage.h"
 #include "core/context.h"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/fmt_traits.hpp"
 #include "core/logging.h"

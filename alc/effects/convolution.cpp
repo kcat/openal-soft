@@ -24,6 +24,7 @@ import common.std;
 import core.ambi_utils;
 import core.buffer_storage;
 import core.context;
+import core.devformat;
 import core.device;
 import core.effects.base;
 import core.effectslot;
@@ -56,6 +57,7 @@ import zudl;
 #include "core/ambi_utils.hpp"
 #include "core/buffer_storage.h"
 #include "core/context.h"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"

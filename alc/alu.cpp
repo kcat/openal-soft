@@ -50,6 +50,7 @@ import core.bsinc_tables;
 import core.buffer_storage;
 import core.context;
 import core.cubic_tables;
+import core.devformat;
 import core.device;
 import core.effects.base;
 import core.effectslot;
@@ -102,8 +103,8 @@ import zudl;
 #include "core/context.h"
 #include "core/cubic_tables.hpp"
 #include "core/buffer_storage.h"
+#include "core/devformat.hpp"
 #include "core/device.h"
-#include "core/devfmttraits.hpp"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
 #include "core/front_stablizer.hpp"

@@ -9,9 +9,9 @@
 #include <ranges>
 #include <span>
 
-#include "ambidefs.h"
-#include "bufferline.h"
-#include "devformat.h"
+#include "core/ambidefs.h"
+#include "core/bufferline.h"
+#include "core/devformat.hpp"
 
 
 inline constexpr auto InvalidChannelIndex = static_cast<std::uint8_t>(~0u);

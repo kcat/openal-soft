@@ -4,7 +4,6 @@
 #include <climits>
 
 #include "core/bufferline.h"
-#include "core/devformat.h"
 #include "core/resampler_limits.hpp"
 #include "fpu_ctrl.h"
 
@@ -12,6 +11,7 @@
 import common.std;
 
 import core.converter;
+import core.devformat;
 import core.device;
 import core.mixer.defs;
 import flexarray;
@@ -33,7 +33,7 @@ import zudl;
 #include <span>
 
 #include "core/converter.hpp"
-#include "core/devfmttraits.hpp"
+#include "core/devformat.hpp"
 #include "core/mixer/defs.hpp"
 #include "flexarray.hpp"
 #include "gsl/gsl"

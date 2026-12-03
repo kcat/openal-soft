@@ -29,6 +29,7 @@ import alc.alconfig;
 import alc.events;
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import core.logging;
 import dlopennote;
@@ -54,6 +55,7 @@ import zudl;
 #include "alc/backends/exception.hpp"
 #include "alc/events.hpp"
 #include "alformatzsv.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/logging.h"
 #include "dlopennote.hpp"

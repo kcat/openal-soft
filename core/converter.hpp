@@ -6,7 +6,7 @@
 #include <chrono>
 #include <memory>
 
-#include "devformat.h"
+#include "core/devformat.hpp"
 #include "flexarray.hpp"
 #include "mixer/defs.hpp"
 #include "resampler_limits.hpp"

@@ -78,6 +78,7 @@ import backends.base;
 import backends.exception;
 import comptr;
 import core.converter;
+import core.devformat;
 import core.device;
 import core.logging;
 import format;
@@ -119,6 +120,7 @@ import zudl;
 #include "alformat.hpp"
 #include "comptr.hpp"
 #include "core/converter.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/logging.h"
 #include "gsl/gsl"

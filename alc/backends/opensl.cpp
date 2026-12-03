@@ -35,6 +35,7 @@ import common.std;
 import alc.events;
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import core.helpers;
 import core.logging;
@@ -68,6 +69,7 @@ import zudl;
 #include "alc/backends/exception.hpp"
 #include "alc/events.hpp"
 #include "alformatzsv.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"

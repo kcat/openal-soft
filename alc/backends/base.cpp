@@ -1,18 +1,12 @@
 
 #include "config.h"
 
-/* HACK: MSVC isn't recognizing the Channel enums from the core.device module
- * here anymore? Why?
- */
-#if defined(_MSC_VER)
-#include "core/devformat.h"
-#endif
-
 #if HAVE_CXXMODULES
 import common.std;
 
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import core.mixparams;
 import format;
@@ -28,6 +22,7 @@ import format;
 #include "alc/backends/base.hpp"
 #include "alc/backends/exception.hpp"
 #include "alformat.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/mixparams.hpp"
 #endif

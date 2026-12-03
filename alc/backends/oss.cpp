@@ -62,6 +62,7 @@ import alc.alconfig;
 import alc.events;
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import core.helpers;
 import core.logging;
@@ -92,6 +93,7 @@ import ringbuffer;
 #include "alc/backends/exception.hpp"
 #include "alc/events.hpp"
 #include "alformat.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"

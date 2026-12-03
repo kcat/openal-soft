@@ -29,6 +29,7 @@ import alc.device;
 import backends.base;
 import bitset;
 import core.async_event;
+import core.devformat;
 import core.logging;
 import fmtlib;
 import gsl;
@@ -64,6 +65,7 @@ import zudl;
 #include "alc/device.h"
 #include "bitset.hpp"
 #include "core/async_event.hpp"
+#include "core/devformat.hpp"
 #include "core/logging.h"
 #include "fmt/format.h"
 #include "fmt/ranges.h"

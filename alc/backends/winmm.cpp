@@ -37,6 +37,7 @@ import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import core.helpers;
 import core.logging;
@@ -67,6 +68,7 @@ import zudl;
 #include "alc/events.hpp"
 #include "alformat.hpp"
 #include "alstring.h"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/helpers.hpp"
 #include "core/logging.h"

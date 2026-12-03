@@ -1,12 +1,10 @@
 module;
 
 #include "core/device.h"
-#include "core/devfmttraits.hpp"
 
 export module core.device;
 
 export {
-
     using ::MinOutputRate;
     using ::MaxOutputRate;
     using ::DefaultOutputRate;
@@ -37,23 +35,4 @@ export {
 
     using ::GetMixerThreadName;
     using ::GetRecordThreadName;
-
-    using ::ChannelLabel;
-
-    using ::DevFmtType;
-    using ::DevFmtChannels;
-    using ::MaxOutputChannels;
-
-    using ::DevFmtType_t;
-
-    using ::BytesFromDevFmt;
-    using ::ChannelsFromDevFmt;
-    using ::FrameSizeFromDevFmt;
-
-    using ::DevFmtTypeString;
-    using ::DevFmtChannelsString;
-
-    using ::DevAmbiLayout;
-    using ::DevAmbiScaling;
-
 }

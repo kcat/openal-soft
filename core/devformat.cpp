@@ -1,12 +1,16 @@
 
 #include "config.h"
 
-#include "devformat.h"
-
 #if HAVE_CXXMODULES
 import common.std;
+
+import core.devformat;
+
 #else
+
 #include <string_view>
+
+#include "core/devformat.hpp"
 #endif
 
 namespace {
@@ -17,12 +21,12 @@ auto BytesFromDevFmt(DevFmtType const type) noexcept -> unsigned
 {
     switch(type)
     {
-    case DevFmtByte: return sizeof(int8_t);
-    case DevFmtUByte: return sizeof(uint8_t);
-    case DevFmtShort: return sizeof(int16_t);
-    case DevFmtUShort: return sizeof(uint16_t);
-    case DevFmtInt: return sizeof(int32_t);
-    case DevFmtUInt: return sizeof(uint32_t);
+    case DevFmtByte: return sizeof(std::int8_t);
+    case DevFmtUByte: return sizeof(std::uint8_t);
+    case DevFmtShort: return sizeof(std::int16_t);
+    case DevFmtUShort: return sizeof(std::uint16_t);
+    case DevFmtInt: return sizeof(std::int32_t);
+    case DevFmtUInt: return sizeof(std::uint32_t);
     case DevFmtFloat: return sizeof(float);
     }
     return 0;

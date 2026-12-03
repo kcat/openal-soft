@@ -17,6 +17,7 @@ import openal;
 import al.iface;
 import alc.device;
 import backends.base;
+import core.devformat;
 import core.hrtf;
 import core.logging;
 import gsl;
@@ -36,6 +37,7 @@ import zudl;
 #include "al/filter.h"
 #include "alc/backends/base.hpp"
 #include "alc/device.h"
+#include "core/devformat.hpp"
 #include "core/hrtf.hpp"
 #include "core/logging.h"
 #include "gsl/gsl"

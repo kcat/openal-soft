@@ -24,17 +24,12 @@
 #include "core/bufferline.h"
 #include "intrusive_ptr.h"
 #include "opthelper_macros.hpp"
-/* HACK: MSVC isn't recognizing the Channel enums from the core.device module
- * here? Why?
- */
-#if defined(_MSC_VER)
-#include "core/devformat.h"
-#endif
 
 #if HAVE_CXXMODULES
 import common.std;
 
 import core.ambi_utils;
+import core.devformat;
 import core.device;
 import core.effects.base;
 import core.effectslot;
@@ -48,6 +43,7 @@ import core.mixparams;
 #include <variant>
 
 #include "core/ambi_utils.hpp"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"

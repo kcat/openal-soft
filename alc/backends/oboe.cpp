@@ -10,6 +10,7 @@ import alc.events;
 import alstring;
 import backends.base;
 import backends.exception;
+import core.devformat;
 import core.device;
 import core.logging;
 import gsl;
@@ -27,6 +28,7 @@ import ringbuffer;
 #include "alc/backends/exception.hpp"
 #include "alc/events.hpp"
 #include "alstring.h"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/logging.h"
 #include "gsl/gsl"

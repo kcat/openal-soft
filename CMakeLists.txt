@@ -885,8 +885,7 @@ set(CORE_HDRS
     core/cubic_defs.h
     core/cubic_tables.hpp
     core/decoderbase.hpp
-    core/devfmttraits.hpp
-    core/devformat.h
+    core/devformat.hpp
     core/device.h
     core/effects/base.hpp
     core/effectslot.h
@@ -921,6 +920,7 @@ if(HAVE_CXXMODULES)
         core/context.cppm
         core/converter.cppm
         core/cubic_tables.cppm
+        core/devformat.cppm
         core/device.cppm
         core/effects/base.cppm
         core/effectslot.cppm

@@ -33,6 +33,7 @@ import alstring;
 import backends.base;
 import backends.exception;
 import core.ambi_utils;
+import core.devformat;
 import core.device;
 import core.logging;
 import filesystem;
@@ -63,6 +64,7 @@ import zudl;
 #include "alc/events.hpp"
 #include "alstring.h"
 #include "core/ambidefs.h"
+#include "core/devformat.hpp"
 #include "core/device.h"
 #include "core/logging.h"
 #include "filesystem.h"

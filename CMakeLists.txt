@@ -931,6 +931,7 @@ if(HAVE_CXXMODULES)
         core/hrtf.cppm
         core/hrtfstore.cppm
         core/logging.cppm
+        core/mixparams.cppm
         core/storage_formats.cppm
         core/voice.cppm)
 else()

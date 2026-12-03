@@ -26,7 +26,6 @@
 #include "core/filters/nfc.h"
 #include "core/filters/splitter.h"
 #include "core/mixer/hrtfdefs.h"
-#include "core/mixparams.hpp"
 #include "core/tsmefilter.hpp"
 #include "core/uhjfilter.h"
 #include "intrusive_ptr.h"
@@ -55,6 +54,7 @@ import core.front_stablizer;
 import core.hrtf;
 import core.hrtfstore;
 import core.logging;
+import core.mixparams;
 import gsl;
 import numeric;
 import zudl;
@@ -93,6 +93,7 @@ import zudl;
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"
 #include "core/logging.h"
+#include "core/mixparams.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "zudl.hpp"

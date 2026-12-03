@@ -1,14 +1,13 @@
 
 #include "config.h"
 
-#include "core/mixparams.hpp"
-
 #if HAVE_CXXMODULES
 import common.std;
 
 import backends.base;
 import backends.exception;
 import core.device;
+import core.mixparams;
 import format;
 
 #else
@@ -23,6 +22,7 @@ import format;
 #include "alc/backends/exception.hpp"
 #include "alformat.hpp"
 #include "core/device.h"
+#include "core/mixparams.hpp"
 #endif
 
 

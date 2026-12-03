@@ -34,7 +34,6 @@
 
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
-#include "core/mixparams.hpp"
 #include "intrusive_ptr.h"
 #include "opthelper_macros.hpp"
 
@@ -46,6 +45,7 @@ import core.device;
 import core.effects.base;
 import core.effectslot;
 import core.mixer.defs;
+import core.mixparams;
 import zudl;
 
 #else
@@ -63,6 +63,7 @@ import zudl;
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
 #include "core/mixer/defs.hpp"
+#include "core/mixparams.hpp"
 #include "zudl.hpp"
 #endif
 

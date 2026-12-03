@@ -13,7 +13,6 @@
 #include "core/bufferline.h"
 #include "core/filters/splitter.h"
 #include "core/mixer.h"
-#include "core/storage_formats.h"
 #include "core/uhjfilter.h"
 #include "intrusive_ptr.h"
 #include "pffft.h"
@@ -30,6 +29,7 @@ import core.device;
 import core.effects.base;
 import core.effectslot;
 import core.fmt_traits;
+import core.storage_formats;
 import gsl;
 import numeric;
 import vector;
@@ -60,6 +60,7 @@ import zudl;
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
 #include "core/fmt_traits.hpp"
+#include "core/storage_formats.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "vector.hpp"

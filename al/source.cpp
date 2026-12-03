@@ -21,7 +21,6 @@
 #include "config.h"
 
 #include "alc/inprogext.h"
-#include "core/storage_formats.h"
 #include "core/voice_change.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
@@ -53,6 +52,7 @@ import backends.base;
 import core.except;
 import core.logging;
 import core.mixer.defs;
+import core.storage_formats;
 import core.voice;
 import format;
 import gsl;
@@ -112,6 +112,7 @@ import zudl;
 #include "core/except.hpp"
 #include "core/logging.h"
 #include "core/mixer/defs.hpp"
+#include "core/storage_formats.hpp"
 #include "core/voice.h"
 #include "gsl/gsl"
 #include "numeric.hpp"

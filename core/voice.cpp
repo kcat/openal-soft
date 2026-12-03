@@ -2,7 +2,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include "core/storage_formats.h"
 #include "cpu_caps.h"
 #include "filters/biquad.h"
 #include "filters/nfc.h"
@@ -25,6 +24,7 @@ import core.device;
 import core.fmt_traits;
 import core.logging;
 import core.mixer.defs;
+import core.storage_formats;
 import core.voice;
 import gsl;
 import numeric;
@@ -58,6 +58,7 @@ import zudl;
 #include "core/fmt_traits.hpp"
 #include "core/logging.h"
 #include "core/mixer/defs.hpp"
+#include "core/storage_formats.hpp"
 #include "core/voice.h"
 #include "gsl/gsl"
 #include "numeric.hpp"

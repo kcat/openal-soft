@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "storage_formats.h"
+#include "storage_formats.hpp"
 
 
 inline constexpr auto muLawDecompressionTable = std::array<std::int16_t, 256>{{

@@ -22,7 +22,6 @@
 
 #include "alc/inprogext.h"
 #include "core/resampler_limits.hpp"
-#include "core/storage_formats.h"
 #include "direct_defs.h"
 #include "intrusive_ptr.h"
 
@@ -48,6 +47,7 @@ import almalloc;
 import core.except;
 import core.fmt_traits;
 import core.logging;
+import core.storage_formats;
 import core.voice;
 import format;
 import gsl;
@@ -94,6 +94,7 @@ import eax.alapi;
 #include "core/except.hpp"
 #include "core/fmt_traits.hpp"
 #include "core/logging.h"
+#include "core/storage_formats.hpp"
 #include "core/voice.h"
 #include "gsl/gsl"
 #include "numeric.hpp"

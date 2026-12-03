@@ -6,7 +6,7 @@
 #include <variant>
 
 #include "core/fmt_traits.hpp"
-#include "core/storage_formats.h"
+#include "core/storage_formats.hpp"
 #include "opthelper_macros.hpp"
 
 

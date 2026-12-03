@@ -1,5 +1,5 @@
-#ifndef CORE_STORAGE_FORMATS_H
-#define CORE_STORAGE_FORMATS_H
+#ifndef CORE_STORAGE_FORMATS_HPP
+#define CORE_STORAGE_FORMATS_HPP
 
 #include <cstdint>
 #include <string_view>
@@ -54,4 +54,4 @@ inline auto FrameSizeFromFmt(FmtChannels const chans, FmtType const type, unsign
     noexcept -> unsigned
 { return ChannelsFromFmt(chans, ambiorder) * BytesFromFmt(type); }
 
-#endif /* CORE_STORAGE_FORMATS_H */
+#endif /* CORE_STORAGE_FORMATS_HPP */

@@ -33,7 +33,6 @@
 #include "core/mixer/hrtfdefs.h"
 #include "core/mixparams.hpp"
 #include "core/resampler_limits.hpp"
-#include "core/storage_formats.h"
 #include "core/uhjfilter.h"
 #include "core/voice_change.h"
 #include "intrusive_ptr.h"
@@ -60,6 +59,7 @@ import core.front_stablizer;
 import core.hrtf;
 import core.hrtfstore;
 import core.mixer.defs;
+import core.storage_formats;
 import core.voice;
 import envutils;
 import format;
@@ -110,6 +110,7 @@ import zudl;
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"
 #include "core/mixer/defs.hpp"
+#include "core/storage_formats.hpp"
 #include "core/voice.h"
 #include "envutils.hpp"
 #include "gsl/gsl"

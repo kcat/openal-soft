@@ -904,7 +904,7 @@ set(CORE_HDRS
     core/mixer.h
     core/mixparams.hpp
     core/resampler_limits.hpp
-    core/storage_formats.h
+    core/storage_formats.hpp
     core/tsmefilter.hpp
     core/uhjfilter.h
     core/voice.h
@@ -931,6 +931,7 @@ if(HAVE_CXXMODULES)
         core/hrtf.cppm
         core/hrtfstore.cppm
         core/logging.cppm
+        core/storage_formats.cppm
         core/voice.cppm)
 else()
     list(APPEND CORE_HDRS

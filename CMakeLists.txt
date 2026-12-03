@@ -2211,7 +2211,6 @@ if(ALSOFT_UTILS)
     if(NOT ALSOFT_NO_CONFIG_UTIL)
         add_subdirectory(utils/alsoft-config)
         if(TARGET alsoft-config)
-            add_utf8_main(alsoft-config)
             target_compile_definitions(alsoft-config PRIVATE ${CPP_DEFS})
             target_compile_options(alsoft-config PRIVATE ${C_FLAGS})
             # Don't include LINKER_FLAGS, which can unnecessarily static link

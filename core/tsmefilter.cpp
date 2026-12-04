@@ -1,7 +1,7 @@
 
 #include "config.h"
 
-#include "pffft.h"
+#include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -9,6 +9,7 @@ import common.std;
 import core.allpass_conv;
 import core.allpass_iir;
 import core.tsmefilter;
+import pffft;
 import phase_shifter;
 import zudl;
 
@@ -20,6 +21,7 @@ import zudl;
 #include "core/allpass_conv.hpp"
 #include "core/allpass_iir.hpp"
 #include "core/tsmefilter.hpp"
+#include "pffft.hpp"
 #include "phase_shifter.hpp"
 #include "zudl.hpp"
 #endif

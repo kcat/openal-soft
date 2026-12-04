@@ -776,7 +776,7 @@ set(COMMON_HDRS
     common/openal_apientry.h
     common/opthelper_macros.hpp
     common/opthelpers.hpp
-    common/pffft.h
+    common/pffft.hpp
     common/polyphase_resampler.h
     common/pragmadefs.h
     common/ringbuffer.hpp
@@ -821,6 +821,7 @@ if(HAVE_CXXMODULES)
         common/intrusive_ptr.cppm
         common/numeric.cppm
         common/opthelpers.cppm
+        common/pffft.cppm
         common/phase_shifter.cppm
         common/ringbuffer.cppm
         common/spanstream.cppm

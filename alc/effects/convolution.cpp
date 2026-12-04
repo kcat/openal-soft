@@ -12,7 +12,6 @@
 #include "base.h"
 #include "core/bufferline.h"
 #include "core/filters/splitter.h"
-#include "pffft.h"
 #include "polyphase_resampler.h"
 #include "vecmat.h"
 
@@ -33,6 +32,7 @@ import core.uhjfilter;
 import gsl;
 import intrusive_ptr;
 import numeric;
+import pffft;
 import vector;
 import zudl;
 #include "gsl_macros.hpp"
@@ -68,6 +68,7 @@ import zudl;
 #include "gsl/gsl"
 #include "intrusive_ptr.hpp"
 #include "numeric.hpp"
+#include "pffft.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"
 #endif

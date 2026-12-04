@@ -76,8 +76,8 @@
  * arrays instead.
  */
 
-#ifndef PFFFT_H
-#define PFFFT_H
+#ifndef PFFFT_HPP
+#define PFFFT_HPP
 
 #include <cstddef>
 #include <iterator>
@@ -98,7 +98,7 @@ enum pffft_direction_t : bool { PFFFT_FORWARD, PFFFT_BACKWARD };
 enum pffft_transform_t : bool { PFFFT_REAL, PFFFT_COMPLEX };
 
 struct PFFFTSetupDeleter {
-    void operator()(PFFFT_Setup* setup) const noexcept;
+    auto operator()(PFFFT_Setup* setup) const noexcept -> void;
 };
 using PFFFTSetupPtr = std::unique_ptr<PFFFT_Setup, PFFFTSetupDeleter>;
 
@@ -107,7 +107,8 @@ using PFFFTSetupPtr = std::unique_ptr<PFFFT_Setup, PFFFTSetupDeleter>;
  * structure is read-only so it can safely be shared by multiple concurrent
  * threads.
  */
-PFFFTSetupPtr pffft_new_setup(unsigned int N, pffft_transform_t transform);
+[[nodiscard]]
+auto pffft_new_setup(unsigned int N, pffft_transform_t transform) -> PFFFTSetupPtr;
 
 /**
  * Perform a Fourier transform. The z-domain data is stored in the most
@@ -125,8 +126,8 @@ PFFFTSetupPtr pffft_new_setup(unsigned int N, pffft_transform_t transform);
  *
  * The input and output parameters may alias.
  */
-void pffft_transform(const PFFFT_Setup *setup, const float *input, float *output, float *work,
-    pffft_direction_t direction) noexcept NONBLOCKING;
+auto pffft_transform(PFFFT_Setup const* setup, float const* input, float* output, float* work,
+    pffft_direction_t direction) noexcept NONBLOCKING -> void;
 
 /**
  * Similar to pffft_transform, but handles the complex values in the usual form
@@ -138,8 +139,8 @@ void pffft_transform(const PFFFT_Setup *setup, const float *input, float *output
  *
  * The input and output parameters may alias.
  */
-void pffft_transform_ordered(const PFFFT_Setup *setup, const float *input, float *output,
-    float *work, pffft_direction_t direction) noexcept NONBLOCKING;
+auto pffft_transform_ordered(PFFFT_Setup const* setup, float const* input, float* output,
+    float* work, pffft_direction_t direction) noexcept NONBLOCKING -> void;
 
 /**
  * Reorder the z-domain data. For PFFFT_FORWARD, it reorders from the internal
@@ -150,8 +151,8 @@ void pffft_transform_ordered(const PFFFT_Setup *setup, const float *input, float
  *
  * The input and output parameters should not alias.
  */
-void pffft_zreorder(const PFFFT_Setup *setup, const float *input, float *output,
-    pffft_direction_t direction) noexcept NONBLOCKING;
+auto pffft_zreorder(PFFFT_Setup const* setup, float const* input, float* output,
+    pffft_direction_t direction) noexcept NONBLOCKING -> void;
 
 /**
  * Perform a multiplication of the z-domain data in dft_a and dft_b, and scale
@@ -164,8 +165,8 @@ void pffft_zreorder(const PFFFT_Setup *setup, const float *input, float *output,
  *
  * The dft_a, dft_b, and dft_ab parameters may alias.
  */
-void pffft_zconvolve_scale_accumulate(const PFFFT_Setup *setup, const float *dft_a,
-    const float *dft_b, float *dft_ab, float scaling) noexcept NONBLOCKING;
+auto pffft_zconvolve_scale_accumulate(PFFFT_Setup const* setup, float const* dft_a,
+    float const* dft_b, float* dft_ab, float scaling) noexcept NONBLOCKING -> void;
 
 /**
  * Perform a multiplication of the z-domain data in dft_a and dft_b, and
@@ -175,8 +176,8 @@ void pffft_zconvolve_scale_accumulate(const PFFFT_Setup *setup, const float *dft
  *
  * The dft_a, dft_b, and dft_ab parameters may alias.
  */
-void pffft_zconvolve_accumulate(const PFFFT_Setup *setup, const float *dft_a, const float *dft_b,
-    float *dft_ab) noexcept NONBLOCKING;
+auto pffft_zconvolve_accumulate(PFFFT_Setup const* setup, float const* dft_a, float const* dft_b,
+    float* dft_ab) noexcept NONBLOCKING -> void;
 
 
 struct PFFFTSetup {
@@ -186,7 +187,7 @@ struct PFFFTSetup {
     PFFFTSetup(const PFFFTSetup&) = delete;
     PFFFTSetup(PFFFTSetup&& rhs) noexcept = default;
     explicit PFFFTSetup(std::nullptr_t) noexcept { }
-    explicit PFFFTSetup(unsigned int n, pffft_transform_t transform)
+    explicit PFFFTSetup(unsigned const n, pffft_transform_t const transform)
         : mSetup{pffft_new_setup(n, transform)}
     { }
     ~PFFFTSetup() = default;
@@ -196,41 +197,41 @@ struct PFFFTSetup {
 
     [[nodiscard]] explicit operator bool() const noexcept { return mSetup != nullptr; }
 
-    void transform(std::contiguous_iterator auto input, std::contiguous_iterator auto output,
-        std::contiguous_iterator auto work, pffft_direction_t direction) const
+    auto transform(std::contiguous_iterator auto input, std::contiguous_iterator auto output,
+        std::contiguous_iterator auto work, pffft_direction_t const direction) const -> void
     {
         pffft_transform(mSetup.get(), std::to_address(input), std::to_address(output),
             std::to_address(work), direction);
     }
 
-    void transform_ordered(std::contiguous_iterator auto input,
+    auto transform_ordered(std::contiguous_iterator auto input,
         std::contiguous_iterator auto output, std::contiguous_iterator auto work,
-        pffft_direction_t direction) const
+        pffft_direction_t const direction) const -> void
     {
         pffft_transform_ordered(mSetup.get(), std::to_address(input), std::to_address(output),
             std::to_address(work), direction);
     }
 
-    void zreorder(std::contiguous_iterator auto input, std::contiguous_iterator auto output,
-        pffft_direction_t direction) const
+    auto zreorder(std::contiguous_iterator auto input, std::contiguous_iterator auto output,
+        pffft_direction_t const direction) const -> void
     {
         pffft_zreorder(mSetup.get(), std::to_address(input), std::to_address(output), direction);
     }
 
-    void zconvolve_scale_accumulate(std::contiguous_iterator auto dft_a,
+    auto zconvolve_scale_accumulate(std::contiguous_iterator auto dft_a,
         std::contiguous_iterator auto dft_b, std::contiguous_iterator auto dft_ab,
-        std::floating_point auto scaling) const
+        float const scaling) const -> void
     {
         pffft_zconvolve_scale_accumulate(mSetup.get(), std::to_address(dft_a),
             std::to_address(dft_b), std::to_address(dft_ab), scaling);
     }
 
-    void zconvolve_accumulate(std::contiguous_iterator auto dft_a,
-        std::contiguous_iterator auto dft_b, std::contiguous_iterator auto dft_ab) const
+    auto zconvolve_accumulate(std::contiguous_iterator auto dft_a,
+        std::contiguous_iterator auto dft_b, std::contiguous_iterator auto dft_ab) const -> void
     {
         pffft_zconvolve_accumulate(mSetup.get(), std::to_address(dft_a), std::to_address(dft_b),
             std::to_address(dft_ab));
     }
 };
 
-#endif // PFFFT_H
+#endif /* PFFFT_HPP */

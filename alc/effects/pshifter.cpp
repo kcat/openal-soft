@@ -20,10 +20,9 @@
 
 #include "config.h"
 
-
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
-#include "pffft.h"
+#include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -37,6 +36,7 @@ import core.mixer.defs;
 import core.mixparams;
 import intrusive_ptr;
 import numeric;
+import pffft;
 import vector;
 import window.hann;
 import zudl;
@@ -64,6 +64,7 @@ import zudl;
 #include "hann_window.hpp"
 #include "intrusive_ptr.hpp"
 #include "numeric.hpp"
+#include "pffft.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"
 #endif

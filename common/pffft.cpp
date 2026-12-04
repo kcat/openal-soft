@@ -57,8 +57,6 @@
 
 #include "config.h"
 
-#include "pffft.h"
-
 #include "opthelper_macros.hpp"
 #include "pragmadefs.h"
 
@@ -106,6 +104,7 @@ import common.std;
 
 import fmtlib;
 import gsl;
+import pffft;
 import zudl;
 #include "gsl_macros.hpp"
 
@@ -126,6 +125,7 @@ import zudl;
 #include "fmt/format.h"
 #include "fmt/ranges.h"
 #include "gsl/gsl"
+#include "pffft.hpp"
 #include "zudl.hpp"
 #endif
 

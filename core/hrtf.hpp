@@ -11,11 +11,11 @@
 #include <string_view>
 #include <vector>
 
-#include "ambidefs.h"
-#include "bufferline.h"
+#include "core/ambidefs.h"
+#include "core/bufferline.h"
+#include "core/mixer/hrtfdefs.h"
 #include "flexarray.hpp"
-#include "intrusive_ptr.h"
-#include "mixer/hrtfdefs.h"
+#include "intrusive_ptr.hpp"
 
 struct HrtfStore;
 

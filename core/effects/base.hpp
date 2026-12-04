@@ -8,7 +8,7 @@
 #include <variant>
 
 #include "core/bufferline.h"
-#include "intrusive_ptr.h"
+#include "intrusive_ptr.hpp"
 #include "opthelper_macros.hpp"
 
 struct BufferStorage;
@@ -204,7 +204,7 @@ struct EffectState : al::intrusive_ref<EffectState> {
     virtual void deviceUpdate(const DeviceBase *device, const BufferStorage *buffer) = 0;
     virtual void update(const ContextBase *context, const EffectSlotBase *slot,
         const EffectProps *props, EffectTarget target) noexcept NONBLOCKING = 0;
-    virtual void process(size_t samplesToDo,
+    virtual void process(std::size_t samplesToDo,
         std::span<const FloatBufferLine> samplesIn,
         std::span<FloatBufferLine> samplesOut) noexcept NONBLOCKING = 0;
 };

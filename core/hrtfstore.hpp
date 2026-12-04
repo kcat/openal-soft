@@ -6,10 +6,10 @@
 #include <cstdint>
 #include <span>
 
+#include "core/mixer/hrtfdefs.h"
 #include "filesystem.h"
 #include "gsl/pointers"
-#include "intrusive_ptr.h"
-#include "mixer/hrtfdefs.h"
+#include "intrusive_ptr.hpp"
 #include "opthelper_macros.hpp"
 
 

@@ -24,7 +24,6 @@
 #include "core/bufferline.h"
 #include "core/filters/biquad.h"
 #include "core/filters/splitter.h"
-#include "intrusive_ptr.h"
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
@@ -40,6 +39,7 @@ import core.mixer;
 import core.mixer.defs;
 import core.mixparams;
 import gsl;
+import intrusive_ptr;
 import numeric;
 import vector;
 import zudl;
@@ -67,6 +67,7 @@ import zudl;
 #include "core/mixer/defs.hpp"
 #include "core/mixer.hpp"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"

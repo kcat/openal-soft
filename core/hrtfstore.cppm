@@ -1,6 +1,5 @@
 module;
 
-#include "intrusive_ptr.h"
 #include "mixer/hrtfdefs.h"
 #include "opthelper_macros.hpp"
 
@@ -9,6 +8,7 @@ export module core.hrtfstore;
 import common.std;
 import filesystem;
 import gsl;
+import intrusive_ptr;
 
 export extern "C++" {
 

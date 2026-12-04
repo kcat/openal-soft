@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include "core/voice_change.h"
-#include "intrusive_ptr.h"
 #include "vecmat.h"
 
 #if ALSOFT_EAX
@@ -33,6 +32,7 @@ import core.devformat;
 import core.logging;
 import fmtlib;
 import gsl;
+import intrusive_ptr;
 import numeric;
 import opthelpers;
 import ringbuffer;
@@ -70,6 +70,7 @@ import zudl;
 #include "fmt/format.h"
 #include "fmt/ranges.h"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
 #include "ringbuffer.hpp"

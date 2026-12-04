@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include "direct_defs.h"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -18,6 +17,7 @@ import core.except;
 import core.logging;
 import format;
 import gsl;
+import intrusive_ptr;
 import numeric;
 
 #else
@@ -47,6 +47,7 @@ import numeric;
 #include "core/except.hpp"
 #include "core/logging.h"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #endif
 

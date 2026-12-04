@@ -32,7 +32,6 @@
 #include "core/resampler_limits.hpp"
 #include "core/uhjfilter.h"
 #include "core/voice_change.h"
-#include "intrusive_ptr.h"
 #include "vecmat.h"
 
 #if HAVE_CXXMODULES

@@ -15,7 +15,7 @@
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
 #include "gsl/pointers"
-#include "intrusive_ptr.h"
+#include "intrusive_ptr.hpp"
 
 #if ALSOFT_EAX
 #include <memory>

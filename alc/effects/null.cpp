@@ -3,19 +3,20 @@
 
 #include "base.h"
 #include "core/bufferline.h"
-#include "intrusive_ptr.h"
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
 
 import core.effects.base;
+import intrusive_ptr;
 
 #else
 
 #include <span>
 
 #include "core/effects/base.hpp"
+#include "intrusive_ptr.hpp"
 #endif
 
 struct BufferStorage;

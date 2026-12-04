@@ -24,7 +24,6 @@
 #include "alc/inprogext.h"
 #include "core/fpu_ctrl.h"
 #include "direct_defs.h"
-#include "intrusive_ptr.h"
 
 #if ALSOFT_EAX
 #include "eax/api.h"
@@ -58,6 +57,7 @@ import core.except;
 import core.logging;
 import format;
 import gsl;
+import intrusive_ptr;
 import numeric;
 import opthelpers;
 import zudl;
@@ -97,6 +97,7 @@ import zudl;
 #include "core/except.hpp"
 #include "core/logging.h"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
 #include "zudl.hpp"

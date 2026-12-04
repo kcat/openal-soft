@@ -19,7 +19,7 @@
 
 #include "alc/alconfig.hpp"
 #include "core/device.h"
-#include "intrusive_ptr.h"
+#include "intrusive_ptr.hpp"
 
 struct BackendBase;
 struct BackendFactory;

@@ -123,8 +123,8 @@ public:
 };
 
 template<typename T>
-void swap(intrusive_ptr<T> &lhs, intrusive_ptr<T> &rhs) noexcept { lhs.swap(rhs); }
+void swap(intrusive_ptr<T>& lhs, intrusive_ptr<T>& rhs) noexcept { lhs.swap(rhs); }
 
-} // namespace al
+} /* namespace al */
 
-#endif /* INTRUSIVE_PTR_H */
+#endif /* INTRUSIVE_PTR_HPP */

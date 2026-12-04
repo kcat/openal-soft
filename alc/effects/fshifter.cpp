@@ -24,7 +24,6 @@
 #include "alcomplex.h"
 #include "core/bufferline.h"
 #include "core/filters/splitter.h"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -37,6 +36,7 @@ import core.effectslot;
 import core.mixer;
 import core.mixer.defs;
 import core.mixparams;
+import intrusive_ptr;
 import numeric;
 import window.hann;
 import zudl;
@@ -63,6 +63,7 @@ import zudl;
 #include "core/mixer.hpp"
 #include "core/mixparams.hpp"
 #include "hann_window.hpp"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "zudl.hpp"
 #endif

@@ -26,7 +26,7 @@
 #include "alformat.hpp"
 #include "core/context.h"
 #include "gsl/gsl"
-#include "intrusive_ptr.h"
+#include "intrusive_ptr.hpp"
 #include "opthelper_macros.hpp"
 #include "tss.hpp"
 #include "zstring_view.hpp"

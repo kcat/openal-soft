@@ -23,7 +23,6 @@
 #include "alc/inprogext.h"
 #include "core/resampler_limits.hpp"
 #include "direct_defs.h"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 /* HACK: GCC 16 has an issue with declaring std::array<al::Buffer, 64> after

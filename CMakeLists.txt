@@ -771,7 +771,7 @@ set(COMMON_HDRS
     common/gsl_macros.hpp
     common/inout_ptr.hpp
     common/instance_of.hpp
-    common/intrusive_ptr.h
+    common/intrusive_ptr.hpp
     common/numeric.hpp
     common/openal_apientry.h
     common/opthelper_macros.hpp
@@ -818,6 +818,7 @@ if(HAVE_CXXMODULES)
         common/flexarray.cppm
         common/hann_window.cppm
         common/inout_ptr.cppm
+        common/intrusive_ptr.cppm
         common/numeric.cppm
         common/opthelpers.cppm
         common/phase_shifter.cppm

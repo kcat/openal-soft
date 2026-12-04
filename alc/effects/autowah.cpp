@@ -22,7 +22,6 @@
 
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
-#include "intrusive_ptr.h"
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
@@ -35,6 +34,7 @@ import core.effects.base;
 import core.effectslot;
 import core.mixer;
 import core.mixparams;
+import intrusive_ptr;
 import numeric;
 
 #else
@@ -55,6 +55,7 @@ import numeric;
 #include "core/effectslot.h"
 #include "core/mixer.hpp"
 #include "core/mixparams.hpp"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #endif
 

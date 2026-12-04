@@ -24,7 +24,6 @@
 
 #include "alc/inprogext.h"
 #include "direct_defs.h"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 import common.std;

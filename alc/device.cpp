@@ -8,7 +8,6 @@
 #include <csignal>
 
 #include "core/mastering.h"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -21,6 +20,7 @@ import core.devformat;
 import core.hrtf;
 import core.logging;
 import gsl;
+import intrusive_ptr;
 import numeric;
 import zudl;
 
@@ -41,6 +41,7 @@ import zudl;
 #include "core/hrtf.hpp"
 #include "core/logging.h"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "zudl.hpp"
 #endif

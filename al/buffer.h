@@ -15,7 +15,7 @@
 #include "core/buffer_storage.h"
 #include "disable_alloc.hpp"
 #include "gsl/gsl"
-#include "intrusive_ptr.h"
+#include "intrusive_ptr.hpp"
 #include "vector.hpp"
 
 #if ALSOFT_EAX

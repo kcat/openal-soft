@@ -24,7 +24,6 @@
 #include "core/bufferline.h"
 #include "core/filters/biquad.h"
 #include "core/filters/splitter.h"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -36,6 +35,7 @@ import core.effects.base;
 import core.effectslot;
 import core.mixer;
 import core.mixparams;
+import intrusive_ptr;
 import zudl;
 
 #else
@@ -58,6 +58,7 @@ import zudl;
 #include "core/effectslot.h"
 #include "core/mixer.hpp"
 #include "core/mixparams.hpp"
+#include "intrusive_ptr.hpp"
 #include "zudl.hpp"
 #endif
 

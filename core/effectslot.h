@@ -7,7 +7,7 @@
 #include "core/effects/base.hpp"
 #include "core/mixparams.hpp"
 #include "flexarray.hpp"
-#include "intrusive_ptr.h"
+#include "intrusive_ptr.hpp"
 #include "vector.hpp"
 
 struct EffectSlotBase;

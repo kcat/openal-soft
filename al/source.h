@@ -23,7 +23,7 @@
 #include "core/voice.h"
 #include "disable_alloc.hpp"
 #include "gsl/pointers"
-#include "intrusive_ptr.h"
+#include "intrusive_ptr.hpp"
 
 #if ALSOFT_EAX
 #include "eax/api.h"

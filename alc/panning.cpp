@@ -27,7 +27,6 @@
 #include "core/mixer/hrtfdefs.h"
 #include "core/tsmefilter.hpp"
 #include "core/uhjfilter.h"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 /* HACK: GCC 16 seems to have an issue when trying to use the StereoEncoding

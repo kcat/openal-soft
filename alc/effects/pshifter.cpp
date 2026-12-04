@@ -23,7 +23,6 @@
 
 #include "alc/effects/base.h"
 #include "core/bufferline.h"
-#include "intrusive_ptr.h"
 #include "pffft.h"
 
 #if HAVE_CXXMODULES
@@ -36,6 +35,7 @@ import core.effectslot;
 import core.mixer;
 import core.mixer.defs;
 import core.mixparams;
+import intrusive_ptr;
 import numeric;
 import vector;
 import window.hann;
@@ -62,6 +62,7 @@ import zudl;
 #include "core/mixer.hpp"
 #include "core/mixparams.hpp"
 #include "hann_window.hpp"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"

@@ -25,7 +25,7 @@
 #include "core/resampler_limits.hpp"
 #include "flexarray.hpp"
 #include "gsl/gsl"
-#include "intrusive_ptr.h"
+#include "intrusive_ptr.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"
 

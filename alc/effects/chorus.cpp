@@ -24,7 +24,6 @@
 #include "core/bufferline.h"
 #include "core/filters/splitter.h"
 #include "core/resampler_limits.hpp"
-#include "intrusive_ptr.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -39,6 +38,7 @@ import core.mixer;
 import core.mixer.defs;
 import core.mixparams;
 import gsl;
+import intrusive_ptr;
 import numeric;
 import opthelpers;
 import zudl;
@@ -68,6 +68,7 @@ import zudl;
 #include "core/mixer.hpp"
 #include "core/mixparams.hpp"
 #include "gsl/gsl"
+#include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
 #include "zudl.hpp"

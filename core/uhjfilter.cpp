@@ -1,13 +1,13 @@
 
 #include "config.h"
 
-#include "core/allpass_iir.hpp"
 #include "pffft.h"
 
 #if HAVE_CXXMODULES
 import common.std;
 
 import core.allpass_conv;
+import core.allpass_iir;
 import core.uhjfilter;
 import gsl;
 import phase_shifter;
@@ -24,6 +24,7 @@ import zudl;
 #include <span>
 
 #include "core/allpass_conv.hpp"
+#include "core/allpass_iir.hpp"
 #include "core/uhjfilter.hpp"
 #include "gsl/gsl"
 #include "phase_shifter.hpp"
@@ -248,17 +249,17 @@ void UhjEncoderIIR::encode(const std::span<float> LeftOut, const std::span<float
     /* S = 0.4698463*W + 0.0757602682546*X */
     std::ranges::transform(winput, xinput, mTemp.begin(),
         [](const float w, const float x) noexcept { return 0.4698463f*w + 0.0757602682546f*x; });
-    process(mFilter1WX, Filter1Coeff, std::span{mTemp}.first(samplesToDo), true,
+    mFilter1WX.process(Filter1Coeff, std::span{mTemp}.first(samplesToDo), true,
         std::span{mS}.subspan(1));
     mS[0] = mDelayWX; mDelayWX = mS[samplesToDo];
 
     /* Precompute j(-0.17101005*W + 0.208149636675*X) and store in mWX. */
     std::ranges::transform(winput, xinput, mTemp.begin(),
         [](const float w, const float x) noexcept { return -0.17101005f*w + 0.208149636675f*x; });
-    process(mFilter2WX, Filter2Coeff, std::span{mTemp}.first(samplesToDo), true, mWX);
+    mFilter2WX.process(Filter2Coeff, std::span{mTemp}.first(samplesToDo), true, mWX);
 
     /* Apply filter1 to Y and store in mD. */
-    process(mFilter1Y, Filter1Coeff, yinput, true, std::span{mD}.subspan(1));
+    mFilter1Y.process(Filter1Coeff, yinput, true, std::span{mD}.subspan(1));
     mD[0] = mDelayY; mDelayY = mD[samplesToDo];
 
     /* D = j(-0.17101005*W + 0.208149636675*X) + 0.267586995182*Y */
@@ -269,7 +270,7 @@ void UhjEncoderIIR::encode(const std::span<float> LeftOut, const std::span<float
      * signal.
      */
     const auto left = assume_aligned_span<16>(LeftOut.first(samplesToDo));
-    process(mFilter1Direct[0], Filter1Coeff, left, true, std::span{mTemp}.subspan(1));
+    mFilter1Direct[0].process(Filter1Coeff, left, true, std::span{mTemp}.subspan(1));
     mTemp[0] = mDirectDelay[0]; mDirectDelay[0] = mTemp[samplesToDo];
 
     /* Left = S + D */
@@ -277,7 +278,7 @@ void UhjEncoderIIR::encode(const std::span<float> LeftOut, const std::span<float
         left[i] = mS[i] + mD[i] + mTemp[i];
 
     const auto right = assume_aligned_span<16>(RightOut.first(samplesToDo));
-    process(mFilter1Direct[1], Filter1Coeff, right, true, std::span{mTemp}.subspan(1));
+    mFilter1Direct[1].process(Filter1Coeff, right, true, std::span{mTemp}.subspan(1));
     mTemp[0] = mDirectDelay[1]; mDirectDelay[1] = mTemp[samplesToDo];
 
     /* Right = S - D */
@@ -394,12 +395,12 @@ void UhjDecoderIIR::decode(const std::span<std::span<float>> samples, const bool
     std::ranges::transform(mD, assume_aligned_span<16>(samples[2]), mTemp.begin(),
         [](const float d, const float t) noexcept
     { return 1.01449414406f*d + 0.940383607152f*t; });
-    if(mFirstRun) processOne(mFilter2DT, Filter2Coeff, mTemp[0]);
-    process(mFilter2DT, Filter2Coeff, std::span{mTemp}.subspan(1, samplesToDo), updateState,
+    if(mFirstRun) mFilter2DT.processOne(Filter2Coeff, mTemp[0]);
+    mFilter2DT.process(Filter2Coeff, std::span{mTemp}.subspan(1, samplesToDo), updateState,
         xoutput);
 
     /* Apply filter1 to S and store in mTemp. */
-    process(mFilter1S, Filter1Coeff, std::span{mS}.first(samplesToDo), updateState, mTemp);
+    mFilter1S.process(Filter1Coeff, std::span{mS}.first(samplesToDo), updateState, mTemp);
 
     /* W = 0.981532*S + 0.161245010788*j(1.01449414406*D + 0.940383607152*T) */
     std::ranges::transform(mTemp, xoutput, woutput.begin(),
@@ -411,11 +412,11 @@ void UhjDecoderIIR::decode(const std::span<std::span<float>> samples, const bool
     /* Apply filter1 to (0.974857725791*D - 0.82840763305*T) and store in mTemp. */
     std::ranges::transform(mD | std::views::take(samplesToDo), youtput, youtput.begin(),
         [](const float d, const float t) { return 0.974857725791f*d - 0.82840763305f*t; });
-    process(mFilter1DT, Filter1Coeff, youtput, updateState, mTemp);
+    mFilter1DT.process(Filter1Coeff, youtput, updateState, mTemp);
 
     /* Precompute j*S and store in youtput. */
-    if(mFirstRun) processOne(mFilter2S, Filter2Coeff, mS[0]);
-    process(mFilter2S, Filter2Coeff, std::span{mS}.subspan(1, samplesToDo), updateState, youtput);
+    if(mFirstRun) mFilter2S.processOne(Filter2Coeff, mS[0]);
+    mFilter2S.process(Filter2Coeff, std::span{mS}.subspan(1, samplesToDo), updateState, youtput);
 
     /* Y = 0.974857725791*D - 0.82840763305*T + j(0.228577809582*S) */
     std::ranges::transform(mTemp | std::views::take(samplesToDo), youtput, youtput.begin(),
@@ -426,7 +427,7 @@ void UhjDecoderIIR::decode(const std::span<std::span<float>> samples, const bool
         const auto zoutput = assume_aligned_span<16>(samples[3].first(samplesToDo));
 
         /* Apply filter1 to Q and store in mTemp. */
-        process(mFilter1Q, Filter1Coeff, zoutput, updateState, mTemp);
+        mFilter1Q.process(Filter1Coeff, zoutput, updateState, mTemp);
 
         /* Z = 1.25332058063*Q */
         std::ranges::transform(mTemp | std::views::take(samplesToDo), zoutput.begin(),
@@ -585,11 +586,11 @@ void UhjStereoDecoderIIR::decode(const std::span<std::span<float>> samples, cons
     const auto youtput = assume_aligned_span<16>(samples[2].first(samplesToDo));
 
     /* Apply filter1 to S and store in mTemp. */
-    process(mFilter1S, Filter1Coeff, std::span{mS}.first(samplesToDo), updateState, mTemp);
+    mFilter1S.process(Filter1Coeff, std::span{mS}.first(samplesToDo), updateState, mTemp);
 
     /* Precompute j*D and store in xoutput. */
-    if(mFirstRun) processOne(mFilter2D, Filter2Coeff, mD[0]);
-    process(mFilter2D, Filter2Coeff, std::span{mD}.subspan(1, samplesToDo), updateState, xoutput);
+    if(mFirstRun) mFilter2D.processOne(Filter2Coeff, mD[0]);
+    mFilter2D.process(Filter2Coeff, std::span{mD}.subspan(1, samplesToDo), updateState, xoutput);
 
     /* W = 0.6098637*S + j(0.6896511*w*D) */
     std::ranges::transform(mTemp, xoutput, woutput.begin(), [](float s, float jd) noexcept
@@ -599,11 +600,11 @@ void UhjStereoDecoderIIR::decode(const std::span<std::span<float>> samples, cons
     { return 1.05631501729f*s - 0.934107402059f*jd; });
 
     /* Precompute j*S and store in youtput. */
-    if(mFirstRun) processOne(mFilter2S, Filter2Coeff, mS[0]);
-    process(mFilter2S, Filter2Coeff, std::span{mS}.subspan(1, samplesToDo), updateState, youtput);
+    if(mFirstRun) mFilter2S.processOne(Filter2Coeff, mS[0]);
+    mFilter2S.process(Filter2Coeff, std::span{mS}.subspan(1, samplesToDo), updateState, youtput);
 
     /* Apply filter1 to D and store in mTemp. */
-    process(mFilter1D, Filter1Coeff, std::span{mD}.first(samplesToDo), updateState, mTemp);
+    mFilter1D.process(Filter1Coeff, std::span{mD}.first(samplesToDo), updateState, mTemp);
 
     /* Y = 2.06031664957*w*D + j(0.264078754323*S) */
     std::ranges::transform(mTemp, youtput, youtput.begin(), [](float d, float js) noexcept

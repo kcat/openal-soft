@@ -1,13 +1,13 @@
 
 #include "config.h"
 
-#include "core/allpass_iir.hpp"
 #include "pffft.h"
 
 #if HAVE_CXXMODULES
 import common.std;
 
 import core.allpass_conv;
+import core.allpass_iir;
 import core.tsmefilter;
 import phase_shifter;
 import zudl;
@@ -18,6 +18,7 @@ import zudl;
 #include <memory>
 
 #include "core/allpass_conv.hpp"
+#include "core/allpass_iir.hpp"
 #include "core/tsmefilter.hpp"
 #include "phase_shifter.hpp"
 #include "zudl.hpp"
@@ -302,17 +303,17 @@ void TsmeEncoderIIR::encode(const std::span<float> LeftOut, const std::span<floa
         [](const float w, const float x) { return 0.288397341271f*w + 0.166565447888f*x; });
     std::ranges::transform(mTemp, zinput, mTemp.begin(),
         [](const float wx, const float z) { return wx + 0.187684284734f*z; });
-    process(mFilter1WXZ, Filter1Coeff, std::span{mTemp}.first(samplesToDo), true,
+    mFilter1WXZ.process(Filter1Coeff, std::span{mTemp}.first(samplesToDo), true,
         std::span{mS}.subspan(1));
     mS[0] = mDelayWXZ; mDelayWXZ = mS[samplesToDo];
 
     /* Precompute j(-0.444008050325*W + 0.256439256487*X) and store in mWX. */
     std::ranges::transform(winput, xinput, mTemp.begin(),
         [](const float w, const float x) { return -0.444008050325f*w + 0.256439256487f*x; });
-    process(mFilter2WX, Filter2Coeff, std::span{mTemp}.first(samplesToDo), true, mWX);
+    mFilter2WX.process(Filter2Coeff, std::span{mTemp}.first(samplesToDo), true, mWX);
 
     /* Apply filter1 to Y and store in mD. */
-    process(mFilter1Y, Filter1Coeff, yinput, true, std::span{mD}.subspan(1));
+    mFilter1Y.process(Filter1Coeff, yinput, true, std::span{mD}.subspan(1));
     mD[0] = mDelayY; mDelayY = mD[samplesToDo];
 
     /* D = j(-0.444008050325*W + 0.256439256487*X) + 0.333238912931*Y */
@@ -323,7 +324,7 @@ void TsmeEncoderIIR::encode(const std::span<float> LeftOut, const std::span<floa
      * signal.
      */
     const auto left = assume_aligned_span<16>(LeftOut.first(samplesToDo));
-    process(mFilter1Direct[0], Filter1Coeff, left, true, std::span{mTemp}.subspan(1));
+    mFilter1Direct[0].process(Filter1Coeff, left, true, std::span{mTemp}.subspan(1));
     mTemp[0] = mDirectDelay[0]; mDirectDelay[0] = mTemp[samplesToDo];
 
     /* Left = S + D */
@@ -331,7 +332,7 @@ void TsmeEncoderIIR::encode(const std::span<float> LeftOut, const std::span<floa
         left[i] = mS[i] + mD[i] + mTemp[i];
 
     const auto right = assume_aligned_span<16>(RightOut.first(samplesToDo));
-    process(mFilter1Direct[1], Filter1Coeff, right, true, std::span{mTemp}.subspan(1));
+    mFilter1Direct[1].process(Filter1Coeff, right, true, std::span{mTemp}.subspan(1));
     mTemp[0] = mDirectDelay[1]; mDirectDelay[1] = mTemp[samplesToDo];
 
     /* Right = S - D */

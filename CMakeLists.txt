@@ -912,6 +912,7 @@ set(CORE_HDRS
 if(HAVE_CXXMODULES)
     list(APPEND CORE_MODS
         core/allpass_conv.cppm
+        core/allpass_iir.cppm
         core/ambdec.cppm
         core/ambi_utils.cppm
         core/async_event.cppm

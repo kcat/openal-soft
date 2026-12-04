@@ -2,14 +2,14 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include "cpu_caps.h"
-#include "filters/biquad.h"
-#include "filters/nfc.h"
-#include "filters/splitter.h"
-#include "mixer/hrtfdefs.h"
+#include "core/bufferline.h"
+#include "core/cpu_caps.h"
+#include "core/filters/biquad.h"
+#include "core/filters/nfc.h"
+#include "core/filters/splitter.h"
+#include "core/mixer/hrtfdefs.h"
+#include "core/resampler_limits.hpp"
 #include "opthelper_macros.hpp"
-#include "resampler_limits.hpp"
-#include "uhjfilter.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -26,6 +26,7 @@ import core.logging;
 import core.mixer;
 import core.mixer.defs;
 import core.storage_formats;
+import core.uhjfilter;
 import core.voice;
 import gsl;
 import numeric;
@@ -62,6 +63,7 @@ import zudl;
 #include "core/mixer/defs.hpp"
 #include "core/mixer.hpp"
 #include "core/storage_formats.hpp"
+#include "core/uhjfilter.hpp"
 #include "core/voice.h"
 #include "gsl/gsl"
 #include "numeric.hpp"

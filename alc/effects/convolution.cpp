@@ -12,7 +12,6 @@
 #include "base.h"
 #include "core/bufferline.h"
 #include "core/filters/splitter.h"
-#include "core/uhjfilter.h"
 #include "pffft.h"
 #include "polyphase_resampler.h"
 #include "vecmat.h"
@@ -30,6 +29,7 @@ import core.effectslot;
 import core.fmt_traits;
 import core.mixer;
 import core.storage_formats;
+import core.uhjfilter;
 import gsl;
 import intrusive_ptr;
 import numeric;
@@ -64,6 +64,7 @@ import zudl;
 #include "core/fmt_traits.hpp"
 #include "core/mixer.hpp"
 #include "core/storage_formats.hpp"
+#include "core/uhjfilter.hpp"
 #include "gsl/gsl"
 #include "intrusive_ptr.hpp"
 #include "numeric.hpp"

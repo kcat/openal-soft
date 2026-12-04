@@ -34,8 +34,6 @@
 #include "core/fpu_ctrl.h"
 #include "core/mastering.h"
 #include "core/mixer/hrtfdefs.h"
-#include "core/tsmefilter.hpp"
-#include "core/uhjfilter.h"
 #include "core/voice_change.h"
 #include "export_list.h"
 #include "inprogext.h"
@@ -75,6 +73,8 @@ import core.helpers;
 import core.hrtf;
 import core.logging;
 import core.mixparams;
+import core.tsmefilter;
+import core.uhjfilter;
 import core.voice;
 import envutils;
 import flexarray;
@@ -152,6 +152,8 @@ import eax.effect;
 #include "core/hrtf.hpp"
 #include "core/logging.h"
 #include "core/mixparams.hpp"
+#include "core/tsmefilter.hpp"
+#include "core/uhjfilter.hpp"
 #include "core/voice.h"
 #include "envutils.hpp"
 #include "flexarray.hpp"

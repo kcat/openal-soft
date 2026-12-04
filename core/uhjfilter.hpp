@@ -1,15 +1,16 @@
-#ifndef CORE_UHJFILTER_H
-#define CORE_UHJFILTER_H
+#ifndef CORE_UHJFILTER_HPP
+#define CORE_UHJFILTER_HPP
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <string_view>
 
-#include "allpass_iir.hpp"
-#include "bufferline.h"
-#include "decoderbase.hpp"
-#include "encoderbase.hpp"
+#include "core/allpass_iir.hpp"
+#include "core/bufferline.h"
+#include "core/decoderbase.hpp"
+#include "core/encoderbase.hpp"
 #include "opthelper_macros.hpp"
 
 
@@ -204,4 +205,4 @@ struct UhjStereoDecoderIIR final : DecoderBase {
     void decode(std::span<std::span<float>> samples, bool updateState) noexcept NONBLOCKING final;
 };
 
-#endif /* CORE_UHJFILTER_H */
+#endif /* CORE_UHJFILTER_HPP */

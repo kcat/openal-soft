@@ -1,14 +1,14 @@
 
 #include "config.h"
 
-#include "uhjfilter.h"
-
+#include "core/allpass_iir.hpp"
 #include "pffft.h"
 
 #if HAVE_CXXMODULES
 import common.std;
 
 import core.allpass_conv;
+import core.uhjfilter;
 import gsl;
 import phase_shifter;
 import zudl;
@@ -24,6 +24,7 @@ import zudl;
 #include <span>
 
 #include "core/allpass_conv.hpp"
+#include "core/uhjfilter.hpp"
 #include "gsl/gsl"
 #include "phase_shifter.hpp"
 #include "zudl.hpp"

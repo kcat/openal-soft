@@ -1,14 +1,14 @@
 
 #include "config.h"
 
-#include "tsmefilter.hpp"
-
+#include "core/allpass_iir.hpp"
 #include "pffft.h"
 
 #if HAVE_CXXMODULES
 import common.std;
 
 import core.allpass_conv;
+import core.tsmefilter;
 import phase_shifter;
 import zudl;
 
@@ -18,6 +18,7 @@ import zudl;
 #include <memory>
 
 #include "core/allpass_conv.hpp"
+#include "core/tsmefilter.hpp"
 #include "phase_shifter.hpp"
 #include "zudl.hpp"
 #endif

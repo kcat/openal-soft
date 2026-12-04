@@ -30,7 +30,6 @@
 #include "core/mastering.h"
 #include "core/mixer/hrtfdefs.h"
 #include "core/resampler_limits.hpp"
-#include "core/uhjfilter.h"
 #include "core/voice_change.h"
 #include "vecmat.h"
 
@@ -60,6 +59,7 @@ import core.mixer;
 import core.mixer.defs;
 import core.mixparams;
 import core.storage_formats;
+import core.uhjfilter;
 import core.voice;
 import envutils;
 import format;
@@ -114,6 +114,7 @@ import zudl;
 #include "core/mixer.hpp"
 #include "core/mixparams.hpp"
 #include "core/storage_formats.hpp"
+#include "core/uhjfilter.hpp"
 #include "core/voice.h"
 #include "envutils.hpp"
 #include "gsl/gsl"

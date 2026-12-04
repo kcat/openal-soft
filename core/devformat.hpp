@@ -46,7 +46,7 @@ enum class Channel : std::uint8_t {
     Aux14,
     Aux15,
 
-    Count
+    Max = Aux15
 };
 
 /* Device formats */

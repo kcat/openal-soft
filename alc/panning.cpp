@@ -156,8 +156,6 @@ auto GetLabelFromChannel(Channel const channel) -> std::string_view
     case Channel::Aux13: return "Aux13"sv;
     case Channel::Aux14: return "Aux14"sv;
     case Channel::Aux15: return "Aux15"sv;
-
-    case Channel::Count: break;
     }
     return "(unknown)"sv;
 }
@@ -521,7 +519,7 @@ auto MakeDecoderView(al::Device const& device, AmbDecConf const *const conf,
                     idx = std::numeric_limits<unsigned>::max();
             }
 
-            if(idx >= al::to_underlying(Channel::Count)-unsigned{al::to_underlying(Channel::Aux0)})
+            if(idx >= al::countof<Channel>() - unsigned{al::to_underlying(Channel::Aux0)})
             {
                 ERR("AmbDec speaker label \"{}\" not recognized", speaker.Name);
                 continue;

@@ -1159,7 +1159,7 @@ auto GetPanGainSelector(VoiceProps const &props) noexcept NONBLOCKING
         case Channel::Aux4: case Channel::Aux5: case Channel::Aux6: case Channel::Aux7:
         case Channel::Aux8: case Channel::Aux9: case Channel::Aux10: case Channel::Aux11:
         case Channel::Aux12: case Channel::Aux13: case Channel::Aux14: case Channel::Aux15:
-        case Channel::Count: break;
+            break;
         }
         return mingain;
     };

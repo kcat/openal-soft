@@ -71,7 +71,7 @@ struct InputRemixMap {
 
 struct RealMixParams {
     std::span<InputRemixMap const> RemixMap;
-    std::array<std::uint8_t, al::to_underlying(Channel::Count)> ChannelIndex{};
+    std::array<std::uint8_t, al::countof<Channel>()> ChannelIndex{};
 
     std::span<FloatBufferLine> Buffer;
 

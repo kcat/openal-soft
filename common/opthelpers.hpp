@@ -20,6 +20,25 @@ template<typename T> requires(std::is_enum_v<T>) [[nodiscard]] constexpr
 auto to_underlying(T const& e) noexcept -> std::underlying_type_t<T>
 { return static_cast<std::underlying_type_t<T>>(e); }
 
+template<typename T> requires(std::is_enum_v<T>) [[nodiscard]] consteval
+auto countof() noexcept -> std::size_t
+{
+    if constexpr(requires { T::Max; })
+    {
+        static_assert(not requires { T::Count; }, "Ambiguous enum type count");
+        auto constexpr maxval = to_underlying(T::Max);
+        static_assert(std::size_t{maxval} < std::numeric_limits<std::size_t>::max());
+        return std::size_t{maxval+1};
+    }
+    else if constexpr(requires { T::Count; })
+        return std::size_t{to_underlying(T::Count)};
+    else
+    {
+        static_assert(dependent_false<T>, "Missing Max or Count enumeration");
+        return 1;
+    }
+}
+
 template<typename T>
 concept dereferenceable = requires(T& p) { *p; };
 

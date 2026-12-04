@@ -5,7 +5,7 @@
 #include <string_view>
 
 
-enum ChannelLabel : std::uint8_t {
+enum class Channel : std::uint8_t {
     FrontLeft = 0,
     FrontRight,
     FrontCenter,
@@ -46,7 +46,7 @@ enum ChannelLabel : std::uint8_t {
     Aux14,
     Aux15,
 
-    NumChannels
+    Count
 };
 
 /* Device formats */

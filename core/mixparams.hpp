@@ -12,6 +12,7 @@
 #include "core/ambidefs.h"
 #include "core/bufferline.h"
 #include "core/devformat.hpp"
+#include "opthelpers.hpp"
 
 
 inline constexpr auto InvalidChannelIndex = static_cast<std::uint8_t>(~0u);
@@ -61,18 +62,26 @@ struct MixParams {
 
 
 struct InputRemixMap {
-    struct TargetMix { ChannelLabel channel; float mix; };
+    struct TargetMix { Channel channel; float mix; };
 
-    ChannelLabel channel;
+    Channel channel;
     std::span<TargetMix const> targets;
 };
 
 
 struct RealMixParams {
     std::span<InputRemixMap const> RemixMap;
-    std::array<std::uint8_t, NumChannels> ChannelIndex{};
+    std::array<std::uint8_t, al::to_underlying(Channel::Count)> ChannelIndex{};
 
     std::span<FloatBufferLine> Buffer;
+
+    [[nodiscard]] constexpr
+    auto IndexFor(Channel const channel) noexcept -> std::uint8_t&
+    { return ChannelIndex[al::to_underlying(channel)]; }
+
+    [[nodiscard]] constexpr
+    auto IndexFor(Channel const channel) const noexcept -> std::uint8_t const&
+    { return ChannelIndex[al::to_underlying(channel)]; }
 };
 
 #endif /* CORE_MIXPARAMS_HPP */

@@ -5,7 +5,7 @@ module;
 export module core.devformat;
 
 export {
-    using ::ChannelLabel;
+    using ::Channel;
     using ::DevFmtType;
     using ::DevFmtChannels;
     using ::MaxOutputChannels;

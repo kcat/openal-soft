@@ -331,8 +331,8 @@ void DeviceBase::Process(AmbiDecPostProcess const &proc, std::size_t const Sampl
 void DeviceBase::Process(HrtfPostProcess const &proc, std::size_t const SamplesToDo)
 {
     /* HRTF is stereo output only. */
-    auto const lidx = RealOut.ChannelIndex[FrontLeft];
-    auto const ridx = RealOut.ChannelIndex[FrontRight];
+    auto const lidx = RealOut.IndexFor(Channel::FrontLeft);
+    auto const ridx = RealOut.IndexFor(Channel::FrontRight);
 
     MixDirectHrtf(RealOut.Buffer[lidx], RealOut.Buffer[ridx], Dry.Buffer,
         HrtfAccumData, proc.mHrtfState->mTemp, proc.mHrtfState->mChannels,
@@ -342,8 +342,8 @@ void DeviceBase::Process(HrtfPostProcess const &proc, std::size_t const SamplesT
 void DeviceBase::Process(UhjPostProcess const &proc, std::size_t const SamplesToDo)
 {
     /* UHJ is stereo output only. */
-    auto const lidx = RealOut.ChannelIndex[FrontLeft];
-    auto const ridx = RealOut.ChannelIndex[FrontRight];
+    auto const lidx = RealOut.IndexFor(Channel::FrontLeft);
+    auto const ridx = RealOut.IndexFor(Channel::FrontRight);
 
     /* Encode to stereo-compatible 2-channel UHJ output. */
     proc.mUhjEncoder->encode(std::span{RealOut.Buffer[lidx]}.first(SamplesToDo),
@@ -356,8 +356,8 @@ void DeviceBase::Process(UhjPostProcess const &proc, std::size_t const SamplesTo
 void DeviceBase::Process(TsmePostProcess const &proc, std::size_t const SamplesToDo)
 {
     /* TSME is stereo output only. */
-    auto const lidx = RealOut.ChannelIndex[FrontLeft];
-    auto const ridx = RealOut.ChannelIndex[FrontRight];
+    auto const lidx = RealOut.IndexFor(Channel::FrontLeft);
+    auto const ridx = RealOut.IndexFor(Channel::FrontRight);
 
     /* Encode to stereo-compatible 2-channel output. */
     proc.mTsmeEncoder->encode(std::span{RealOut.Buffer[lidx]}.first(SamplesToDo),
@@ -371,9 +371,9 @@ void DeviceBase::Process(TsmePostProcess const &proc, std::size_t const SamplesT
 void DeviceBase::Process(StablizerPostProcess const &proc, std::size_t const SamplesToDo)
 {
     /* Decode with front image stabilization. */
-    auto const lidx = std::size_t{RealOut.ChannelIndex[FrontLeft]};
-    auto const ridx = std::size_t{RealOut.ChannelIndex[FrontRight]};
-    auto const cidx = std::size_t{RealOut.ChannelIndex[FrontCenter]};
+    auto const lidx = std::size_t{RealOut.IndexFor(Channel::FrontLeft)};
+    auto const ridx = std::size_t{RealOut.IndexFor(Channel::FrontRight)};
+    auto const cidx = std::size_t{RealOut.IndexFor(Channel::FrontCenter)};
 
     /* Move the existing direct L/R signal out so it doesn't get processed by
      * the stabilizer.
@@ -449,8 +449,8 @@ void DeviceBase::Process(StablizerPostProcess const &proc, std::size_t const Sam
 void DeviceBase::Process(Bs2bPostProcess const &proc, std::size_t const SamplesToDo)
 {
     /* BS2B is stereo output only. */
-    auto const lidx = RealOut.ChannelIndex[FrontLeft];
-    auto const ridx = RealOut.ChannelIndex[FrontRight];
+    auto const lidx = RealOut.IndexFor(Channel::FrontLeft);
+    auto const ridx = RealOut.IndexFor(Channel::FrontRight);
 
     /* First, copy out the existing direct stereo signal so it doesn't get
      * processed by the BS2B filter.
@@ -947,7 +947,7 @@ constexpr auto sin110 =  0.939692620786f;
 constexpr auto cos110 = -0.342020143326f;
 
 struct ChanPosMap {
-    ChannelLabel channel;
+    Channel channel;
     std::array<float, 3> pos;
 };
 
@@ -1131,33 +1131,35 @@ auto GetPanGainSelector(VoiceProps const &props) noexcept NONBLOCKING
     auto const lgain = std::min(1.0f - props.Panning, 1.0f);
     auto const rgain = std::min(1.0f + props.Panning, 1.0f);
     auto const mingain = std::min(lgain, rgain);
-    return [lgain,rgain,mingain](ChannelLabel const chan) noexcept NONBLOCKING -> float
+    return [lgain,rgain,mingain](Channel const chan) noexcept NONBLOCKING -> float
     {
         switch(chan)
         {
-        case FrontLeft: return lgain;
-        case FrontRight: return rgain;
-        case FrontCenter: break;
-        case LFE: break;
-        case BackLeft: return lgain;
-        case BackRight: return rgain;
-        case BackCenter: break;
-        case SideLeft: return lgain;
-        case SideRight: return rgain;
-        case TopCenter: break;
-        case TopFrontLeft: return lgain;
-        case TopFrontCenter: break;
-        case TopFrontRight: return rgain;
-        case TopBackLeft: return lgain;
-        case TopBackCenter: break;
-        case TopBackRight: return rgain;
-        case BottomFrontLeft: return lgain;
-        case BottomFrontRight: return rgain;
-        case BottomBackLeft: return lgain;
-        case BottomBackRight: return rgain;
-        case Aux0: case Aux1: case Aux2: case Aux3: case Aux4: case Aux5: case Aux6: case Aux7:
-        case Aux8: case Aux9: case Aux10: case Aux11: case Aux12: case Aux13: case Aux14:
-        case Aux15: case NumChannels: break;
+        case Channel::FrontLeft: return lgain;
+        case Channel::FrontRight: return rgain;
+        case Channel::FrontCenter: break;
+        case Channel::LFE: break;
+        case Channel::BackLeft: return lgain;
+        case Channel::BackRight: return rgain;
+        case Channel::BackCenter: break;
+        case Channel::SideLeft: return lgain;
+        case Channel::SideRight: return rgain;
+        case Channel::TopCenter: break;
+        case Channel::TopFrontLeft: return lgain;
+        case Channel::TopFrontCenter: break;
+        case Channel::TopFrontRight: return rgain;
+        case Channel::TopBackLeft: return lgain;
+        case Channel::TopBackCenter: break;
+        case Channel::TopBackRight: return rgain;
+        case Channel::BottomFrontLeft: return lgain;
+        case Channel::BottomFrontRight: return rgain;
+        case Channel::BottomBackLeft: return lgain;
+        case Channel::BottomBackRight: return rgain;
+        case Channel::Aux0: case Channel::Aux1: case Channel::Aux2: case Channel::Aux3:
+        case Channel::Aux4: case Channel::Aux5: case Channel::Aux6: case Channel::Aux7:
+        case Channel::Aux8: case Channel::Aux9: case Channel::Aux10: case Channel::Aux11:
+        case Channel::Aux12: case Channel::Aux13: case Channel::Aux14: case Channel::Aux15:
+        case Channel::Count: break;
         }
         return mingain;
     };
@@ -1201,7 +1203,7 @@ void CalcDirectPanning(Voice *const voice, DirectMode const directmode,
     for(auto const c : std::views::iota(0_uz, chans.size()))
     {
         auto const pangain = ChannelPanGain(chans[c].channel);
-        if(auto idx = device.RealOut.ChannelIndex[chans[c].channel]; idx != InvalidChannelIndex)
+        if(auto idx = device.RealOut.IndexFor(chans[c].channel); idx != InvalidChannelIndex)
             voice->mChans[c].mDryParams.Gains.Target[idx] = drygain.Base * pangain;
         else if(directmode == DirectMode::RemixMismatch)
         {
@@ -1210,9 +1212,9 @@ void CalcDirectPanning(Voice *const voice, DirectMode const directmode,
             if(remap == device.RealOut.RemixMap.end())
                 continue;
 
-            for(auto const &target : remap->targets)
+            for(auto const& target : remap->targets)
             {
-                idx = device.RealOut.ChannelIndex[target.channel];
+                idx = device.RealOut.IndexFor(target.channel);
                 if(idx != InvalidChannelIndex)
                     voice->mChans[c].mDryParams.Gains.Target[idx] = drygain.Base * pangain
                         * target.mix;
@@ -1226,7 +1228,7 @@ void CalcDirectPanning(Voice *const voice, DirectMode const directmode,
     for(auto const c : std::views::iota(0_uz, chans.size()))
     {
         /* Skip LFE */
-        if(chans[c].channel == LFE)
+        if(chans[c].channel == Channel::LFE)
             continue;
 
         auto const pangain = ChannelPanGain(chans[c].channel);
@@ -1279,7 +1281,7 @@ void CalcHrtfPanning(Voice *const voice, float const xpos, float const ypos, flo
         for(auto const c : std::views::iota(0_uz, chans.size()))
         {
             /* Skip LFE */
-            if(chans[c].channel == LFE) continue;
+            if(chans[c].channel == Channel::LFE) continue;
             auto const pangain = ChannelPanGain(chans[c].channel);
 
             /* Warp the channel position toward the source position as the
@@ -1331,7 +1333,7 @@ void CalcHrtfPanning(Voice *const voice, float const xpos, float const ypos, flo
     for(auto const c : std::views::iota(0_uz, chans.size()))
     {
         /* Skip LFE */
-        if(chans[c].channel == LFE)
+        if(chans[c].channel == Channel::LFE)
             continue;
         auto const pangain = ChannelPanGain(chans[c].channel);
 
@@ -1417,11 +1419,11 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
             auto const pangain = ChannelPanGain(chans[c].channel);
 
             /* Special-case LFE */
-            if(chans[c].channel == LFE)
+            if(chans[c].channel == Channel::LFE)
             {
                 if(device.Dry.Buffer.data() == device.RealOut.Buffer.data())
                 {
-                    if(auto const idx = device.RealOut.ChannelIndex[chans[c].channel];
+                    if(auto const idx = device.RealOut.IndexFor(chans[c].channel);
                         idx != InvalidChannelIndex)
                         voice->mChans[c].mDryParams.Gains.Target[idx] = drygain.Base*pangain;
                 }
@@ -1489,11 +1491,11 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
             auto const pangain = ChannelPanGain(chans[c].channel);
 
             /* Special-case LFE */
-            if(chans[c].channel == LFE)
+            if(chans[c].channel == Channel::LFE)
             {
                 if(device.Dry.Buffer.data() == device.RealOut.Buffer.data())
                 {
-                    if(auto const idx = device.RealOut.ChannelIndex[chans[c].channel];
+                    if(auto const idx = device.RealOut.IndexFor(chans[c].channel);
                         idx != InvalidChannelIndex)
                         voice->mChans[c].mDryParams.Gains.Target[idx] = drygain.Base*pangain;
                 }
@@ -1518,46 +1520,46 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
         MergePannedMono(voice, sendslots, device);
 }
 
-constexpr auto MonoMap = std::array{
-    ChanPosMap{FrontCenter, std::array{0.0f, 0.0f, -1.0f}}
-};
-constexpr auto RearMap = std::array{
-    ChanPosMap{BackLeft,  std::array{-sin30, 0.0f, cos30}},
-    ChanPosMap{BackRight, std::array{ sin30, 0.0f, cos30}},
-};
-constexpr auto QuadMap = std::array{
-    ChanPosMap{FrontLeft,  std::array{-sin45, 0.0f, -cos45}},
-    ChanPosMap{FrontRight, std::array{ sin45, 0.0f, -cos45}},
-    ChanPosMap{BackLeft,   std::array{-sin45, 0.0f,  cos45}},
-    ChanPosMap{BackRight,  std::array{ sin45, 0.0f,  cos45}},
-};
-constexpr auto X51Map = std::array{
-    ChanPosMap{FrontLeft,   std::array{-sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontRight,  std::array{ sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontCenter, std::array{  0.0f, 0.0f, -1.0f}},
-    ChanPosMap{LFE, {}},
-    ChanPosMap{SideLeft,    std::array{-sin110, 0.0f, -cos110}},
-    ChanPosMap{SideRight,   std::array{ sin110, 0.0f, -cos110}},
-};
-constexpr auto X61Map = std::array{
-    ChanPosMap{FrontLeft,   std::array{-sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontRight,  std::array{ sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontCenter, std::array{  0.0f, 0.0f, -1.0f}},
-    ChanPosMap{LFE, {}},
-    ChanPosMap{BackCenter,  std::array{ 0.0f, 0.0f, 1.0f}},
-    ChanPosMap{SideLeft,    std::array{-1.0f, 0.0f, 0.0f}},
-    ChanPosMap{SideRight,   std::array{ 1.0f, 0.0f, 0.0f}},
-};
-constexpr auto X71Map = std::array{
-    ChanPosMap{FrontLeft,   std::array{-sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontRight,  std::array{ sin30, 0.0f, -cos30}},
-    ChanPosMap{FrontCenter, std::array{  0.0f, 0.0f, -1.0f}},
-    ChanPosMap{LFE, {}},
-    ChanPosMap{BackLeft,    std::array{-sin30, 0.0f, cos30}},
-    ChanPosMap{BackRight,   std::array{ sin30, 0.0f, cos30}},
-    ChanPosMap{SideLeft,    std::array{ -1.0f, 0.0f, 0.0f}},
-    ChanPosMap{SideRight,   std::array{  1.0f, 0.0f, 0.0f}},
-};
+constexpr auto MonoMap = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontCenter, .pos=std::array{0.0f, 0.0f, -1.0f}}
+});
+constexpr auto RearMap = std::to_array<ChanPosMap>({
+    {.channel=Channel::BackLeft,  .pos=std::array{-sin30, 0.0f, cos30}},
+    {.channel=Channel::BackRight, .pos=std::array{ sin30, 0.0f, cos30}},
+});
+constexpr auto QuadMap = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontLeft,  .pos=std::array{-sin45, 0.0f, -cos45}},
+    {.channel=Channel::FrontRight, .pos=std::array{ sin45, 0.0f, -cos45}},
+    {.channel=Channel::BackLeft,   .pos=std::array{-sin45, 0.0f,  cos45}},
+    {.channel=Channel::BackRight,  .pos=std::array{ sin45, 0.0f,  cos45}},
+});
+constexpr auto X51Map = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontLeft,   .pos=std::array{-sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontRight,  .pos=std::array{ sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontCenter, .pos=std::array{  0.0f, 0.0f, -1.0f}},
+    {.channel=Channel::LFE, .pos={}},
+    {.channel=Channel::SideLeft,    .pos=std::array{-sin110, 0.0f, -cos110}},
+    {.channel=Channel::SideRight,   .pos=std::array{ sin110, 0.0f, -cos110}},
+});
+constexpr auto X61Map = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontLeft,   .pos=std::array{-sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontRight,  .pos=std::array{ sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontCenter, .pos=std::array{  0.0f, 0.0f, -1.0f}},
+    {.channel=Channel::LFE, .pos={}},
+    {.channel=Channel::BackCenter,  .pos=std::array{ 0.0f, 0.0f, 1.0f}},
+    {.channel=Channel::SideLeft,    .pos=std::array{-1.0f, 0.0f, 0.0f}},
+    {.channel=Channel::SideRight,   .pos=std::array{ 1.0f, 0.0f, 0.0f}},
+});
+constexpr auto X71Map = std::to_array<ChanPosMap>({
+    {.channel=Channel::FrontLeft,   .pos=std::array{-sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontRight,  .pos=std::array{ sin30, 0.0f, -cos30}},
+    {.channel=Channel::FrontCenter, .pos=std::array{  0.0f, 0.0f, -1.0f}},
+    {.channel=Channel::LFE, .pos={}},
+    {.channel=Channel::BackLeft,    .pos=std::array{-sin30, 0.0f, cos30}},
+    {.channel=Channel::BackRight,   .pos=std::array{ sin30, 0.0f, cos30}},
+    {.channel=Channel::SideLeft,    .pos=std::array{ -1.0f, 0.0f, 0.0f}},
+    {.channel=Channel::SideRight,   .pos=std::array{  1.0f, 0.0f, 0.0f}},
+});
 
 void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypos,
     float const zpos, float const distance, float const spread, GainTriplet const &drygain,
@@ -1566,8 +1568,8 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
     DeviceBase &device) noexcept NONBLOCKING
 {
     auto StereoMap = std::array{
-        ChanPosMap{FrontLeft,   std::array{-sin30, 0.0f, -cos30}},
-        ChanPosMap{FrontRight,  std::array{ sin30, 0.0f, -cos30}},
+        ChanPosMap{.channel=Channel::FrontLeft,   .pos=std::array{-sin30, 0.0f, -cos30}},
+        ChanPosMap{.channel=Channel::FrontRight,  .pos=std::array{ sin30, 0.0f, -cos30}},
     };
 
     auto const numsends = device.NumAuxSends;

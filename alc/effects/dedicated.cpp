@@ -94,7 +94,7 @@ void DedicatedState::update(const ContextBase*, const EffectSlotBase *slot,
         /* Dialog goes to the front-center speaker if it exists, otherwise it
          * plays from the front-center location.
          */
-        if(auto const idx = target.RealOut ? target.RealOut->ChannelIndex[FrontCenter]
+        if(auto const idx = target.RealOut ? target.RealOut->IndexFor(Channel::FrontCenter)
             : InvalidChannelIndex; idx != InvalidChannelIndex)
         {
             mOutTarget = target.RealOut->Buffer;
@@ -109,8 +109,8 @@ void DedicatedState::update(const ContextBase*, const EffectSlotBase *slot,
     }
     else if(props.Target == DedicatedProps::Lfe)
     {
-        if(const auto idx = target.RealOut ? target.RealOut->ChannelIndex[LFE]:InvalidChannelIndex;
-            idx != InvalidChannelIndex)
+        if(const auto idx = target.RealOut ? target.RealOut->IndexFor(Channel::LFE)
+            : InvalidChannelIndex; idx != InvalidChannelIndex)
         {
             mOutTarget = target.RealOut->Buffer;
             mTargetGains[idx] = Gain;

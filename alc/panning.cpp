@@ -57,6 +57,7 @@ import core.tsmefilter;
 import core.uhjfilter;
 import gsl;
 import numeric;
+import opthelpers;
 import zudl;
 #include "gsl_macros.hpp"
 
@@ -100,6 +101,7 @@ import zudl;
 #include "core/uhjfilter.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #include "zudl.hpp"
 #endif
 
@@ -111,51 +113,51 @@ using std::chrono::seconds;
 using std::chrono::nanoseconds;
 
 [[nodiscard]]
-auto GetLabelFromChannel(ChannelLabel const channel) -> std::string_view
+auto GetLabelFromChannel(Channel const channel) -> std::string_view
 {
     switch(channel)
     {
-    case FrontLeft: return "front-left"sv;
-    case FrontRight: return "front-right"sv;
-    case FrontCenter: return "front-center"sv;
-    case LFE: return "lfe"sv;
-    case BackLeft: return "back-left"sv;
-    case BackRight: return "back-right"sv;
-    case BackCenter: return "back-center"sv;
-    case SideLeft: return "side-left"sv;
-    case SideRight: return "side-right"sv;
+    case Channel::FrontLeft: return "front-left"sv;
+    case Channel::FrontRight: return "front-right"sv;
+    case Channel::FrontCenter: return "front-center"sv;
+    case Channel::LFE: return "lfe"sv;
+    case Channel::BackLeft: return "back-left"sv;
+    case Channel::BackRight: return "back-right"sv;
+    case Channel::BackCenter: return "back-center"sv;
+    case Channel::SideLeft: return "side-left"sv;
+    case Channel::SideRight: return "side-right"sv;
 
-    case TopFrontLeft: return "top-front-left"sv;
-    case TopFrontCenter: return "top-front-center"sv;
-    case TopFrontRight: return "top-front-right"sv;
-    case TopCenter: return "top-center"sv;
-    case TopBackLeft: return "top-back-left"sv;
-    case TopBackCenter: return "top-back-center"sv;
-    case TopBackRight: return "top-back-right"sv;
+    case Channel::TopFrontLeft: return "top-front-left"sv;
+    case Channel::TopFrontCenter: return "top-front-center"sv;
+    case Channel::TopFrontRight: return "top-front-right"sv;
+    case Channel::TopCenter: return "top-center"sv;
+    case Channel::TopBackLeft: return "top-back-left"sv;
+    case Channel::TopBackCenter: return "top-back-center"sv;
+    case Channel::TopBackRight: return "top-back-right"sv;
 
-    case BottomFrontLeft: return "bottom-front-left"sv;
-    case BottomFrontRight: return "bottom-front-right"sv;
-    case BottomBackLeft: return "bottom-back-left"sv;
-    case BottomBackRight: return "bottom-back-right"sv;
+    case Channel::BottomFrontLeft: return "bottom-front-left"sv;
+    case Channel::BottomFrontRight: return "bottom-front-right"sv;
+    case Channel::BottomBackLeft: return "bottom-back-left"sv;
+    case Channel::BottomBackRight: return "bottom-back-right"sv;
 
-    case Aux0: return "Aux0"sv;
-    case Aux1: return "Aux1"sv;
-    case Aux2: return "Aux2"sv;
-    case Aux3: return "Aux3"sv;
-    case Aux4: return "Aux4"sv;
-    case Aux5: return "Aux5"sv;
-    case Aux6: return "Aux6"sv;
-    case Aux7: return "Aux7"sv;
-    case Aux8: return "Aux8"sv;
-    case Aux9: return "Aux9"sv;
-    case Aux10: return "Aux10"sv;
-    case Aux11: return "Aux11"sv;
-    case Aux12: return "Aux12"sv;
-    case Aux13: return "Aux13"sv;
-    case Aux14: return "Aux14"sv;
-    case Aux15: return "Aux15"sv;
+    case Channel::Aux0: return "Aux0"sv;
+    case Channel::Aux1: return "Aux1"sv;
+    case Channel::Aux2: return "Aux2"sv;
+    case Channel::Aux3: return "Aux3"sv;
+    case Channel::Aux4: return "Aux4"sv;
+    case Channel::Aux5: return "Aux5"sv;
+    case Channel::Aux6: return "Aux6"sv;
+    case Channel::Aux7: return "Aux7"sv;
+    case Channel::Aux8: return "Aux8"sv;
+    case Channel::Aux9: return "Aux9"sv;
+    case Channel::Aux10: return "Aux10"sv;
+    case Channel::Aux11: return "Aux11"sv;
+    case Channel::Aux12: return "Aux12"sv;
+    case Channel::Aux13: return "Aux13"sv;
+    case Channel::Aux14: return "Aux14"sv;
+    case Channel::Aux15: return "Aux15"sv;
 
-    case NumChannels: break;
+    case Channel::Count: break;
     }
     return "(unknown)"sv;
 }
@@ -234,7 +236,7 @@ template<std::size_t N>
 struct DecoderConfig<SingleBand, N> {
     std::uint8_t mOrder{};
     SpatialMode m3DMode{};
-    std::array<ChannelLabel, N> mChannels{};
+    std::array<Channel, N> mChannels{};
     DevAmbiScaling mScaling{};
     std::array<float, MaxAmbiOrder+1> mOrderGain{};
     std::array<ChannelCoeffs, N> mCoeffs{};
@@ -244,7 +246,7 @@ template<std::size_t N>
 struct DecoderConfig<DualBand, N> {
     std::uint8_t mOrder{};
     SpatialMode m3DMode{};
-    std::array<ChannelLabel, N> mChannels{};
+    std::array<Channel, N> mChannels{};
     DevAmbiScaling mScaling{};
     std::array<float, MaxAmbiOrder+1> mOrderGainHF{};
     std::array<ChannelCoeffs, N> mCoeffsHF{};
@@ -256,7 +258,7 @@ template<>
 struct DecoderConfig<DualBand, 0> {
     std::uint8_t mOrder{};
     SpatialMode m3DMode{};
-    std::span<ChannelLabel const> mChannels{};
+    std::span<Channel const> mChannels{};
     DevAmbiScaling mScaling{};
     std::span<float const> mOrderGain{};
     std::span<ChannelCoeffs const> mCoeffs{};
@@ -321,7 +323,7 @@ void InitNearFieldCtrl(al::Device& device, float const ctrl_dist, unsigned const
         | std::views::take(order+1u), device.NumChannelsPerOrder.begin());
 }
 
-void InitDistanceComp(al::Device& device, std::span<ChannelLabel const> const channels,
+void InitDistanceComp(al::Device& device, std::span<Channel const> const channels,
     const std::span<float const, MaxOutputChannels> dists)
 {
     const auto maxdist = std::ranges::max(dists);
@@ -340,7 +342,7 @@ void InitDistanceComp(al::Device& device, std::span<ChannelLabel const> const ch
     for(auto chidx = 0_uz;chidx < channels.size();++chidx)
     {
         const auto ch = channels[chidx];
-        const auto idx = std::size_t{device.RealOut.ChannelIndex[ch]};
+        const auto idx = std::size_t{device.RealOut.IndexFor(ch)};
         if(idx == InvalidChannelIndex)
             continue;
 
@@ -475,39 +477,39 @@ auto MakeDecoderView(al::Device const& device, AmbDecConf const *const conf,
          * channels, to avoid issues with an ambdec expecting 5.1 to use the
          * back channels.
          */
-        auto ch = ChannelLabel{};
+        auto ch = Channel{};
         if(speaker.Name == "LF"sv)
-            ch = FrontLeft;
+            ch = Channel::FrontLeft;
         else if(speaker.Name == "RF"sv)
-            ch = FrontRight;
+            ch = Channel::FrontRight;
         else if(speaker.Name == "CE"sv)
-            ch = FrontCenter;
+            ch = Channel::FrontCenter;
         else if(speaker.Name == "LS"sv)
-            ch = SideLeft;
+            ch = Channel::SideLeft;
         else if(speaker.Name == "RS"sv)
-            ch = SideRight;
+            ch = Channel::SideRight;
         else if(speaker.Name == "LB"sv)
-            ch = (device.FmtChans == DevFmtX51) ? SideLeft : BackLeft;
+            ch = (device.FmtChans == DevFmtX51) ? Channel::SideLeft : Channel::BackLeft;
         else if(speaker.Name == "RB"sv)
-            ch = (device.FmtChans == DevFmtX51) ? SideRight : BackRight;
+            ch = (device.FmtChans == DevFmtX51) ? Channel::SideRight : Channel::BackRight;
         else if(speaker.Name == "CB"sv)
-            ch = BackCenter;
+            ch = Channel::BackCenter;
         else if(speaker.Name == "LFT"sv)
-            ch = TopFrontLeft;
+            ch = Channel::TopFrontLeft;
         else if(speaker.Name == "RFT"sv)
-            ch = TopFrontRight;
+            ch = Channel::TopFrontRight;
         else if(speaker.Name == "LBT"sv)
-            ch = TopBackLeft;
+            ch = Channel::TopBackLeft;
         else if(speaker.Name == "RBT"sv)
-            ch = TopBackRight;
+            ch = Channel::TopBackRight;
         else if(speaker.Name == "LFB"sv)
-            ch = BottomFrontLeft;
+            ch = Channel::BottomFrontLeft;
         else if(speaker.Name == "RFB"sv)
-            ch = BottomFrontRight;
+            ch = Channel::BottomFrontRight;
         else if(speaker.Name == "LBB"sv)
-            ch = BottomBackLeft;
+            ch = Channel::BottomBackLeft;
         else if(speaker.Name == "RBB"sv)
-            ch = BottomBackRight;
+            ch = Channel::BottomBackRight;
         else
         {
             auto idx = std::numeric_limits<unsigned>::max();
@@ -519,12 +521,12 @@ auto MakeDecoderView(al::Device const& device, AmbDecConf const *const conf,
                     idx = std::numeric_limits<unsigned>::max();
             }
 
-            if(idx >= unsigned{NumChannels-Aux0})
+            if(idx >= al::to_underlying(Channel::Count)-unsigned{al::to_underlying(Channel::Aux0)})
             {
                 ERR("AmbDec speaker label \"{}\" not recognized", speaker.Name);
                 continue;
             }
-            ch = gsl::narrow_cast<ChannelLabel>(Aux0+idx);
+            ch = static_cast<Channel>(unsigned{al::to_underlying(Channel::Aux0)} + idx);
         }
 
         decoder.mChannels[chan_count] = ch;
@@ -558,7 +560,7 @@ auto MakeDecoderView(al::Device const& device, AmbDecConf const *const conf,
 constexpr auto MonoConfig = DecoderConfig<SingleBand, 1>{
     .mOrder = 0,
     .m3DMode = Pantaphonic,
-    .mChannels = {FrontCenter},
+    .mChannels = {Channel::FrontCenter},
     .mScaling = DevAmbiScaling::N3D,
     .mOrderGain = {1.0f},
     .mCoeffs = std::to_array<ChannelCoeffs>({{1.0f}})
@@ -566,7 +568,7 @@ constexpr auto MonoConfig = DecoderConfig<SingleBand, 1>{
 constexpr auto StereoConfig = DecoderConfig<SingleBand, 2>{
     .mOrder = 1,
     .m3DMode = Pantaphonic,
-    .mChannels = {FrontLeft, FrontRight},
+    .mChannels = {Channel::FrontLeft, Channel::FrontRight},
     .mScaling = DevAmbiScaling::N3D,
     .mOrderGain = {1.0f, 1.0f},
     .mCoeffs = std::to_array<ChannelCoeffs>({
@@ -577,7 +579,7 @@ constexpr auto StereoConfig = DecoderConfig<SingleBand, 2>{
 constexpr auto QuadConfig = DecoderConfig<DualBand, 4>{
     .mOrder = 1,
     .m3DMode = Pantaphonic,
-    .mChannels = {BackLeft, FrontLeft, FrontRight, BackRight},
+    .mChannels = {Channel::BackLeft, Channel::FrontLeft, Channel::FrontRight, Channel::BackRight},
     .mScaling = DevAmbiScaling::N3D,
     .mOrderGainHF = {1.41421356e+0f, 1.00000000e+0f},
     .mCoeffsHF = std::to_array<ChannelCoeffs>({
@@ -597,7 +599,8 @@ constexpr auto QuadConfig = DecoderConfig<DualBand, 4>{
 constexpr auto X51Config = DecoderConfig<DualBand, 5>{
     .mOrder = 2,
     .m3DMode = Pantaphonic,
-    .mChannels = {SideLeft, FrontLeft, FrontCenter, FrontRight, SideRight},
+    .mChannels = {Channel::SideLeft, Channel::FrontLeft, Channel::FrontCenter, Channel::FrontRight,
+        Channel::SideRight},
     .mScaling = DevAmbiScaling::FuMa,
     .mOrderGainHF = {1.00000000e+0f, 1.00000000e+0f, 1.00000000e+0f},
     .mCoeffsHF = std::to_array<ChannelCoeffs>({
@@ -619,7 +622,8 @@ constexpr auto X51Config = DecoderConfig<DualBand, 5>{
 constexpr auto X61Config = DecoderConfig<SingleBand, 5>{
     .mOrder = 2,
     .m3DMode = Pantaphonic,
-    .mChannels = {SideLeft, FrontLeft, FrontRight, SideRight, BackCenter},
+    .mChannels = {Channel::SideLeft, Channel::FrontLeft, Channel::FrontRight, Channel::SideRight,
+        Channel::BackCenter},
     .mScaling = DevAmbiScaling::N3D,
     .mOrderGain = {1.0f, 1.0f, 1.0f},
     .mCoeffs = std::to_array<ChannelCoeffs>({
@@ -633,7 +637,8 @@ constexpr auto X61Config = DecoderConfig<SingleBand, 5>{
 constexpr auto X71Config = DecoderConfig<DualBand, 6>{
     .mOrder = 2,
     .m3DMode = Pantaphonic,
-    .mChannels = {BackLeft, SideLeft, FrontLeft, FrontRight, SideRight, BackRight},
+    .mChannels = {Channel::BackLeft, Channel::SideLeft, Channel::FrontLeft, Channel::FrontRight,
+        Channel::SideRight, Channel::BackRight},
     .mScaling = DevAmbiScaling::N3D,
     .mOrderGainHF = {1.41421356e+0f, 1.22474487e+0f, 7.07106781e-1f},
     .mCoeffsHF = std::to_array<ChannelCoeffs>({
@@ -657,7 +662,8 @@ constexpr auto X71Config = DecoderConfig<DualBand, 6>{
 constexpr auto X3D71Config = DecoderConfig<DualBand, 6>{
     .mOrder = 1,
     .m3DMode = Periphonic,
-    .mChannels = {Aux0, SideLeft, FrontLeft, FrontRight, SideRight, Aux1},
+    .mChannels = {Channel::Aux0, Channel::SideLeft, Channel::FrontLeft, Channel::FrontRight,
+        Channel::SideRight, Channel::Aux1},
     .mScaling = DevAmbiScaling::N3D,
     .mOrderGainHF = {1.73205081e+0f, 1.00000000e+0f},
     .mCoeffsHF = std::to_array<ChannelCoeffs>({
@@ -681,8 +687,9 @@ constexpr auto X3D71Config = DecoderConfig<DualBand, 6>{
 constexpr auto X714Config = DecoderConfig<SingleBand, 10>{
     .mOrder = 1,
     .m3DMode = Periphonic,
-    .mChannels = {FrontLeft, FrontRight, SideLeft, SideRight, BackLeft, BackRight,
-        TopFrontLeft, TopFrontRight, TopBackLeft, TopBackRight },
+    .mChannels = {Channel::FrontLeft, Channel::FrontRight, Channel::SideLeft, Channel::SideRight,
+        Channel::BackLeft, Channel::BackRight, Channel::TopFrontLeft, Channel::TopFrontRight,
+        Channel::TopBackLeft, Channel::TopBackRight },
     .mScaling = DevAmbiScaling::N3D,
     .mOrderGain = {1.00000000e+0f, 1.00000000e+0f, 1.00000000e+0f},
     .mCoeffs = std::to_array<ChannelCoeffs>({
@@ -701,9 +708,10 @@ constexpr auto X714Config = DecoderConfig<SingleBand, 10>{
 constexpr auto X7144Config = DecoderConfig<DualBand, 14>{
     .mOrder = 1,
     .m3DMode = Periphonic,
-    .mChannels = {BackLeft, SideLeft, FrontLeft, FrontRight, SideRight, BackRight,
-        TopBackLeft, TopFrontLeft, TopFrontRight, TopBackRight,
-        BottomBackLeft, BottomFrontLeft, BottomFrontRight, BottomBackRight},
+    .mChannels = {Channel::BackLeft, Channel::SideLeft, Channel::FrontLeft, Channel::FrontRight,
+        Channel::SideRight, Channel::BackRight, Channel::TopBackLeft, Channel::TopFrontLeft,
+        Channel::TopFrontRight, Channel::TopBackRight, Channel::BottomBackLeft,
+        Channel::BottomFrontLeft, Channel::BottomFrontRight, Channel::BottomBackRight},
     .mScaling = DevAmbiScaling::N3D,
     .mOrderGainHF = {2.64575131e+0f, 1.52752523e+0f},
     .mCoeffsHF = std::to_array<ChannelCoeffs>({
@@ -801,7 +809,7 @@ auto InitPanning(al::Device& device, bool const hqdec=false, bool const stablize
     auto chancoeffslf = std::vector<ChannelDec>{};
     for(const auto i : std::views::iota(0_uz, decoder.mChannels.size()))
     {
-        const auto idx = std::size_t{device.RealOut.ChannelIndex[decoder.mChannels[i]]};
+        const auto idx = std::size_t{device.RealOut.IndexFor(decoder.mChannels[i])};
         if(idx == InvalidChannelIndex)
         {
             ERR("Failed to find {} channel in device",
@@ -848,7 +856,7 @@ auto InitPanning(al::Device& device, bool const hqdec=false, bool const stablize
         /* Only enable the stablizer if the decoder does not output to the
          * front-center channel.
          */
-        const auto cidx = std::size_t{device.RealOut.ChannelIndex[FrontCenter]};
+        const auto cidx = std::size_t{device.RealOut.IndexFor(Channel::FrontCenter)};
         auto hasfc = false;
         if(cidx < chancoeffs.size())
         {
@@ -1304,9 +1312,9 @@ void aluInitRenderer(al::Device& device, int const hrtf_id,
         /* Enable the stablizer only for formats that have front-left, front-
          * right, and front-center outputs.
          */
-        auto const stablize = device.RealOut.ChannelIndex[FrontCenter] != InvalidChannelIndex
-            && device.RealOut.ChannelIndex[FrontLeft] != InvalidChannelIndex
-            && device.RealOut.ChannelIndex[FrontRight] != InvalidChannelIndex
+        auto const stablize = device.RealOut.IndexFor(Channel::FrontCenter) != InvalidChannelIndex
+            && device.RealOut.IndexFor(Channel::FrontLeft) != InvalidChannelIndex
+            && device.RealOut.IndexFor(Channel::FrontRight) != InvalidChannelIndex
             && device.configValue<bool>({}, "front-stablizer").value_or(false);
         auto const hqdec = device.configValue<bool>("decoder", "hq-mode").value_or(true);
         auto postproc = InitPanning(device, hqdec, stablize, decoder);

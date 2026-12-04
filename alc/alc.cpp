@@ -1025,53 +1025,56 @@ auto EnumFromDevAmbi(DevAmbiScaling const scaling) -> ALCenum
  */
 constexpr auto inv_sqrt2f = gsl::narrow_cast<float>(1.0 / std::numbers::sqrt2);
 constexpr auto FrontStereo3dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=FrontLeft, .mix=inv_sqrt2f}, {.channel=FrontRight, .mix=inv_sqrt2f}});
+    {.channel=Channel::FrontLeft, .mix=inv_sqrt2f},
+    {.channel=Channel::FrontRight, .mix=inv_sqrt2f}});
 constexpr auto FrontStereo6dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=FrontLeft, .mix=0.5f}, {.channel=FrontRight, .mix=0.5f}});
+    {.channel=Channel::FrontLeft, .mix=0.5f}, {.channel=Channel::FrontRight, .mix=0.5f}});
 constexpr auto SideStereo3dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=SideLeft, .mix=inv_sqrt2f}, {.channel=SideRight, .mix=inv_sqrt2f}});
+    {.channel=Channel::SideLeft, .mix=inv_sqrt2f},
+    {.channel=Channel::SideRight, .mix=inv_sqrt2f}});
 constexpr auto BackStereo3dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=BackLeft, .mix=inv_sqrt2f}, {.channel=BackRight, .mix=inv_sqrt2f}});
+    {.channel=Channel::BackLeft, .mix=inv_sqrt2f},
+    {.channel=Channel::BackRight, .mix=inv_sqrt2f}});
 constexpr auto FrontLeft3dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=FrontLeft, .mix=inv_sqrt2f}});
+    {.channel=Channel::FrontLeft, .mix=inv_sqrt2f}});
 constexpr auto FrontRight3dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=FrontRight, .mix=inv_sqrt2f}});
+    {.channel=Channel::FrontRight, .mix=inv_sqrt2f}});
 constexpr auto SideLeft0dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=SideLeft, .mix=1.0f}});
+    {.channel=Channel::SideLeft, .mix=1.0f}});
 constexpr auto SideRight0dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=SideRight, .mix=1.0f}});
+    {.channel=Channel::SideRight, .mix=1.0f}});
 constexpr auto BackLeft0dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=BackLeft, .mix=1.0f}});
+    {.channel=Channel::BackLeft, .mix=1.0f}});
 constexpr auto BackRight0dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=BackRight, .mix=1.0f}});
+    {.channel=Channel::BackRight, .mix=1.0f}});
 constexpr auto BackCenter3dB = std::to_array<InputRemixMap::TargetMix>({
-    {.channel=BackCenter, .mix=inv_sqrt2f}});
+    {.channel=Channel::BackCenter, .mix=inv_sqrt2f}});
 
 constexpr auto StereoDownmix = std::to_array<InputRemixMap>({
-    {.channel=FrontCenter, .targets=FrontStereo3dB},
-    {.channel=SideLeft,    .targets=FrontLeft3dB},
-    {.channel=SideRight,   .targets=FrontRight3dB},
-    {.channel=BackLeft,    .targets=FrontLeft3dB},
-    {.channel=BackRight,   .targets=FrontRight3dB},
-    {.channel=BackCenter,  .targets=FrontStereo6dB},
+    {.channel=Channel::FrontCenter, .targets=FrontStereo3dB},
+    {.channel=Channel::SideLeft,    .targets=FrontLeft3dB},
+    {.channel=Channel::SideRight,   .targets=FrontRight3dB},
+    {.channel=Channel::BackLeft,    .targets=FrontLeft3dB},
+    {.channel=Channel::BackRight,   .targets=FrontRight3dB},
+    {.channel=Channel::BackCenter,  .targets=FrontStereo6dB},
 });
 constexpr auto QuadDownmix = std::to_array<InputRemixMap>({
-    {.channel=FrontCenter, .targets=FrontStereo3dB},
-    {.channel=SideLeft,    .targets=BackLeft0dB},
-    {.channel=SideRight,   .targets=BackRight0dB},
-    {.channel=BackCenter,  .targets=BackStereo3dB},
+    {.channel=Channel::FrontCenter, .targets=FrontStereo3dB},
+    {.channel=Channel::SideLeft,    .targets=BackLeft0dB},
+    {.channel=Channel::SideRight,   .targets=BackRight0dB},
+    {.channel=Channel::BackCenter,  .targets=BackStereo3dB},
 });
 constexpr auto X51Downmix = std::to_array<InputRemixMap>({
-    {.channel=BackLeft,   .targets=SideLeft0dB},
-    {.channel=BackRight,  .targets=SideRight0dB},
-    {.channel=BackCenter, .targets=SideStereo3dB},
+    {.channel=Channel::BackLeft,   .targets=SideLeft0dB},
+    {.channel=Channel::BackRight,  .targets=SideRight0dB},
+    {.channel=Channel::BackCenter, .targets=SideStereo3dB},
 });
 constexpr auto X61Downmix = std::to_array<InputRemixMap>({
-    {.channel=BackLeft,  .targets=BackCenter3dB},
-    {.channel=BackRight, .targets=BackCenter3dB},
+    {.channel=Channel::BackLeft,  .targets=BackCenter3dB},
+    {.channel=Channel::BackRight, .targets=BackCenter3dB},
 });
 constexpr auto X71Downmix = std::to_array<InputRemixMap>({
-    {.channel=BackCenter, .targets=BackStereo3dB},
+    {.channel=Channel::BackCenter, .targets=BackStereo3dB},
 });
 
 

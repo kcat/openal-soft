@@ -36,13 +36,15 @@
 #include <string_view>
 #include <type_traits>
 
+#include "opthelper_macros.hpp"
+
 namespace NoteDlOpen {
 
 inline constexpr auto Vendor = std::to_array("FDO");
 inline constexpr auto Type = 0x407C0C0Au;
 
 template<std::size_t json_len>
-struct [[gnu::aligned(4)]] Structure {
+struct GNU_ALIGNED(4) Structure {
     std::uint32_t n_namesz{sizeof(name)};
     std::uint32_t n_descsz{sizeof(dlopen_json)};
     std::uint32_t n_type{Type};

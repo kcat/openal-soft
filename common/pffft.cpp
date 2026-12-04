@@ -328,7 +328,7 @@ FORCE_INLINE auto vtranspose4(v4sf& x0, v4sf& x1, v4sf& x2, v4sf& x3) noexcept -
  */
 #else
 
-using v4sf [[gnu::aligned(16)]] = std::array<float, 4>;
+using v4sf GNU_ALIGNED(16) = std::array<float, 4>;
 constexpr auto SimdSize = 4u;
 [[nodiscard]] FORCE_INLINE constexpr
 auto vzero() noexcept -> v4sf { return v4sf{0.0f, 0.0f, 0.0f, 0.0f}; }

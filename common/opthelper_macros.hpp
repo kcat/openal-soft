@@ -22,6 +22,12 @@
 #define NOINLINE
 #endif
 
+#if __has_cpp_attribute(gnu::aligned)
+#define GNU_ALIGNED(x) [[gnu::aligned(x)]]
+#else
+#define GNU_ALIGNED(x)
+#endif
+
 /* Unlike the likely attribute, ASSUME requires the condition to be true or
  * else it invokes undefined behavior. It's essentially an assert without
  * actually checking the condition at run-time, allowing for stronger

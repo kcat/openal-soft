@@ -29,7 +29,6 @@
 #endif
 
 #include "alc/effects/base.h"
-#include "core/bformatdec.h"
 #include "core/cpu_caps.h"
 #include "core/filters/nfc.h"
 #include "core/fpu_ctrl.h"
@@ -67,7 +66,9 @@ import atomic;
 import backends.base;
 import backends.exception;
 import core.ambi_utils;
+import core.bformatdec;
 import core.bs2b;
+import core.devformat;
 import core.effectslot;
 import core.except;
 import core.front_stablizer;
@@ -141,7 +142,9 @@ import eax.effect;
 #include "alstring.h"
 #include "atomic.hpp"
 #include "core/ambidefs.h"
+#include "core/bformatdec.hpp"
 #include "core/bs2b.hpp"
+#include "core/devformat.hpp"
 #include "core/effectslot.h"
 #include "core/except.hpp"
 #include "core/front_stablizer.hpp"

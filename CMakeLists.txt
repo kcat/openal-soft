@@ -873,7 +873,7 @@ set(CORE_HDRS
     core/ambidefs.h
     core/ambi_utils.hpp
     core/async_event.hpp
-    core/bformatdec.h
+    core/bformatdec.hpp
     core/bs2b.hpp
     core/bsinc_defs.h
     core/bsinc_tables.hpp
@@ -914,6 +914,7 @@ if(HAVE_CXXMODULES)
         core/ambdec.cppm
         core/ambi_utils.cppm
         core/async_event.cppm
+        core/bformatdec.cppm
         core/bs2b.cppm
         core/bsinc_tables.cppm
         core/buffer_storage.cppm

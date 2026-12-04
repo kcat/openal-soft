@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include "bformatdec.h"
-
 #include "bufferline.h"
 #include "filters/splitter.h"
 #include "opthelper_macros.hpp"
@@ -10,6 +8,7 @@
 #if HAVE_CXXMODULES
 import common.std;
 
+import core.bformatdec;
 import core.mixer;
 import zudl;
 
@@ -19,6 +18,7 @@ import zudl;
 #include <array>
 #include <ranges>
 
+#include "core/bformatdec.hpp"
 #include "core/mixer.hpp"
 #include "zudl.hpp"
 #endif

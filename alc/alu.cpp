@@ -21,7 +21,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include "core/bformatdec.h"
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
 #include "core/cpu_caps.h"
@@ -45,6 +44,7 @@ import atomic;
 import cemath;
 import core.ambi_utils;
 import core.async_event;
+import core.bformatdec;
 import core.bs2b;
 import core.bsinc_tables;
 import core.buffer_storage;
@@ -98,6 +98,7 @@ import zudl;
 #include "cemath.hpp"
 #include "core/ambi_utils.hpp"
 #include "core/async_event.hpp"
+#include "core/bformatdec.hpp"
 #include "core/bs2b.hpp"
 #include "core/bsinc_tables.hpp"
 #include "core/context.h"

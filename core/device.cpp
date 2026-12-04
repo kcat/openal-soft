@@ -1,7 +1,6 @@
 
 #include "config.h"
 
-#include "core/bformatdec.h"
 #include "core/mastering.h"
 
 #if HAVE_CXXMODULES
@@ -14,6 +13,7 @@
 #endif
 import common.std;
 
+import core.bformatdec;
 import core.bs2b;
 import core.context;
 import core.device;
@@ -29,6 +29,7 @@ import gsl;
 #include <cstddef>
 #include <span>
 
+#include "core/bformatdec.hpp"
 #include "core/bs2b.hpp"
 #include "core/context.h"
 #include "core/device.h"

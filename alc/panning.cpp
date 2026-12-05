@@ -24,7 +24,6 @@
 
 #include "core/filters/nfc.h"
 #include "core/filters/splitter.h"
-#include "core/mixer/hrtfdefs.h"
 
 #if HAVE_CXXMODULES
 /* HACK: GCC 16 seems to have an issue when trying to use the StereoEncoding
@@ -52,6 +51,7 @@ import core.front_stablizer;
 import core.hrtf;
 import core.hrtfstore;
 import core.logging;
+import core.mixer.hrtfdefs;
 import core.mixparams;
 import core.tsmefilter;
 import core.uhjfilter;
@@ -96,6 +96,7 @@ import zudl;
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"
 #include "core/logging.h"
+#include "core/mixer/hrtfdefs.hpp"
 #include "core/mixparams.hpp"
 #include "core/tsmefilter.hpp"
 #include "core/uhjfilter.hpp"

@@ -1,5 +1,5 @@
-#ifndef CORE_MIXER_HRTFDEFS_H
-#define CORE_MIXER_HRTFDEFS_H
+#ifndef CORE_MIXER_HRTFDEFS_HPP
+#define CORE_MIXER_HRTFDEFS_HPP
 
 #include <array>
 #include <cstdint>
@@ -46,4 +46,4 @@ struct HrtfChannelState {
     alignas(16) HrirArray mCoeffs{};
 };
 
-#endif /* CORE_MIXER_HRTFDEFS_H */
+#endif /* CORE_MIXER_HRTFDEFS_HPP */

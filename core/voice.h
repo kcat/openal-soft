@@ -20,7 +20,7 @@
 #include "core/filters/nfc.h"
 #include "core/filters/splitter.h"
 #include "core/mixer/defs.hpp"
-#include "core/mixer/hrtfdefs.h"
+#include "core/mixer/hrtfdefs.hpp"
 #include "core/resampler_limits.hpp"
 #include "vector.hpp"
 

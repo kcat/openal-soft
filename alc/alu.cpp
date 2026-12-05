@@ -28,7 +28,6 @@
 #include "core/filters/nfc.h"
 #include "core/fpu_ctrl.h"
 #include "core/mastering.h"
-#include "core/mixer/hrtfdefs.h"
 #include "core/resampler_limits.hpp"
 #include "core/voice_change.h"
 #include "vecmat.h"
@@ -57,6 +56,7 @@ import core.hrtf;
 import core.hrtfstore;
 import core.mixer;
 import core.mixer.defs;
+import core.mixer.hrtfdefs;
 import core.mixparams;
 import core.storage_formats;
 import core.uhjfilter;
@@ -111,6 +111,7 @@ import zudl;
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"
 #include "core/mixer/defs.hpp"
+#include "core/mixer/hrtfdefs.hpp"
 #include "core/mixer.hpp"
 #include "core/mixparams.hpp"
 #include "core/storage_formats.hpp"

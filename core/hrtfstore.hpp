@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <span>
 
-#include "core/mixer/hrtfdefs.h"
+#include "core/mixer/hrtfdefs.hpp"
 #include "filesystem.h"
 #include "gsl/pointers"
 #include "intrusive_ptr.hpp"

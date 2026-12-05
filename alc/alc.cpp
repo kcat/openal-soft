@@ -33,7 +33,6 @@
 #include "core/filters/nfc.h"
 #include "core/fpu_ctrl.h"
 #include "core/mastering.h"
-#include "core/mixer/hrtfdefs.h"
 #include "core/voice_change.h"
 #include "export_list.h"
 #include "inprogext.h"
@@ -72,6 +71,7 @@ import core.front_stablizer;
 import core.helpers;
 import core.hrtf;
 import core.logging;
+import core.mixer.hrtfdefs;
 import core.mixparams;
 import core.tsmefilter;
 import core.uhjfilter;
@@ -151,6 +151,7 @@ import eax.effect;
 #include "core/helpers.hpp"
 #include "core/hrtf.hpp"
 #include "core/logging.h"
+#include "core/mixer/hrtfdefs.hpp"
 #include "core/mixparams.hpp"
 #include "core/tsmefilter.hpp"
 #include "core/uhjfilter.hpp"

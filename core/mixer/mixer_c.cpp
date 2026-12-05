@@ -3,7 +3,6 @@
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
 #include "core/cubic_defs.h"
-#include "core/mixer/hrtfdefs.h"
 #include "core/resampler_limits.hpp"
 #include "opthelper_macros.hpp"
 
@@ -12,6 +11,7 @@ import common.std;
 
 import core.mixer.defs;
 import core.mixer.hrtfbase;
+import core.mixer.hrtfdefs;
 import gsl;
 import numeric;
 import zudl;
@@ -28,6 +28,7 @@ import zudl;
 
 #include "core/mixer/defs.hpp"
 #include "core/mixer/hrtfbase.hpp"
+#include "core/mixer/hrtfdefs.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "zudl.hpp"

@@ -1000,9 +1000,9 @@ list(APPEND CORE_SRCS
 list(APPEND CORE_HDRS
     core/mixer/defs.hpp
     core/mixer/hrtfbase.hpp
-    core/mixer/hrtfdefs.h)
+    core/mixer/hrtfdefs.hpp)
 if(HAVE_CXXMODULES)
-    list(APPEND CORE_MODS  core/mixer/defs.cppm core/mixer/hrtfbase.cppm)
+    list(APPEND CORE_MODS  core/mixer/defs.cppm core/mixer/hrtfbase.cppm core/mixer/hrtfdefs.cppm)
 endif()
 
 # AL and related routines

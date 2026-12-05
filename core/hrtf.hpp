@@ -13,7 +13,7 @@
 
 #include "core/ambidefs.h"
 #include "core/bufferline.h"
-#include "core/mixer/hrtfdefs.h"
+#include "core/mixer/hrtfdefs.hpp"
 #include "flexarray.hpp"
 #include "intrusive_ptr.hpp"
 

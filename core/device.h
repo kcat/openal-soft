@@ -20,7 +20,7 @@
 #include "core/devformat.hpp"
 #include "core/encoderbase.hpp"
 #include "core/filters/nfc.h"
-#include "core/mixer/hrtfdefs.h"
+#include "core/mixer/hrtfdefs.hpp"
 #include "core/mixparams.hpp"
 #include "core/resampler_limits.hpp"
 #include "flexarray.hpp"

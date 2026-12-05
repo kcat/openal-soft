@@ -5,8 +5,8 @@
 #include <cstddef>
 #include <ranges>
 
-#include "defs.hpp"
-#include "hrtfdefs.h"
+#include "core/mixer/defs.hpp"
+#include "core/mixer/hrtfdefs.hpp"
 #include "opthelper_macros.hpp"
 
 

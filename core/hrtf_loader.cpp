@@ -2,7 +2,6 @@
 #include "config.h"
 
 #include "core/hrtf_loader.hpp"
-#include "core/mixer/hrtfdefs.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -10,6 +9,7 @@ import common.std;
 import core.hrtf;
 import core.hrtfstore;
 import core.logging;
+import core.mixer.hrtfdefs;
 import fmtlib;
 import format;
 import gsl;
@@ -34,6 +34,7 @@ import zudl;
 #include "alformat.hpp"
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"
+#include "core/mixer/hrtfdefs.hpp"
 #include "fmt/format.h"
 #include "fmt/ranges.h"
 #include "gsl/gsl"

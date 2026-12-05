@@ -1,11 +1,11 @@
 module;
 
-#include "mixer/hrtfdefs.h"
 #include "opthelper_macros.hpp"
 
 export module core.hrtfstore;
 
 import common.std;
+import core.mixer.hrtfdefs;
 import filesystem;
 import gsl;
 import intrusive_ptr;

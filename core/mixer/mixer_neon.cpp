@@ -5,7 +5,6 @@
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
 #include "core/cubic_defs.h"
-#include "core/mixer/hrtfdefs.h"
 #include "core/resampler_limits.hpp"
 #include "opthelper_macros.hpp"
 
@@ -14,6 +13,7 @@ import common.std;
 
 import core.mixer.defs;
 import core.mixer.hrtfbase;
+import core.mixer.hrtfdefs;
 import gsl;
 import numeric;
 import zudl;
@@ -23,12 +23,14 @@ import zudl;
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <span>
 #include <variant>
 
 #include "core/mixer/defs.hpp"
 #include "core/mixer/hrtfbase.hpp"
+#include "core/mixer/hrtfdefs.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "zudl.hpp"
@@ -487,7 +489,7 @@ void Mix_NEON(std::span<float const> const InSamples, std::span<float> const Out
     float &CurrentGain, float const TargetGain, std::size_t const Counter) noexcept NONBLOCKING
 {
     /* NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast) */
-    if((reinterpret_cast<uintptr_t>(OutBuffer.data())&15) != 0) [[unlikely]]
+    if((reinterpret_cast<std::uintptr_t>(OutBuffer.data())&15) != 0) [[unlikely]]
         return Mix_C(InSamples, OutBuffer, CurrentGain, TargetGain, Counter);
 
     auto const delta = (Counter > 0) ? 1.0f / static_cast<float>(Counter) : 0.0f;

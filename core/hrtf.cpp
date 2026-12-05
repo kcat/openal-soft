@@ -4,7 +4,6 @@
 #include "core/hrtf_loader.hpp"
 #include "core/hrtf_resource.hpp"
 #include "filters/splitter.h"
-#include "mixer/hrtfdefs.h"
 #include "polyphase_resampler.h"
 
 #if HAVE_CXXMODULES
@@ -16,6 +15,7 @@ import core.helpers;
 import core.hrtf;
 import core.hrtfstore;
 import core.logging;
+import core.mixer.hrtfdefs;
 import filesystem;
 import flexarray;
 import format;
@@ -55,6 +55,7 @@ import zudl;
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"
 #include "core/logging.h"
+#include "core/mixer/hrtfdefs.hpp"
 #include "filesystem.h"
 #include "flexarray.hpp"
 #include "gsl/gsl"

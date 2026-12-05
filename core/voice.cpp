@@ -7,7 +7,6 @@
 #include "core/filters/biquad.h"
 #include "core/filters/nfc.h"
 #include "core/filters/splitter.h"
-#include "core/mixer/hrtfdefs.h"
 #include "core/resampler_limits.hpp"
 #include "opthelper_macros.hpp"
 
@@ -25,6 +24,7 @@ import core.fmt_traits;
 import core.logging;
 import core.mixer;
 import core.mixer.defs;
+import core.mixer.hrtfdefs;
 import core.storage_formats;
 import core.uhjfilter;
 import core.voice;
@@ -61,6 +61,7 @@ import zudl;
 #include "core/fmt_traits.hpp"
 #include "core/logging.h"
 #include "core/mixer/defs.hpp"
+#include "core/mixer/hrtfdefs.hpp"
 #include "core/mixer.hpp"
 #include "core/storage_formats.hpp"
 #include "core/uhjfilter.hpp"

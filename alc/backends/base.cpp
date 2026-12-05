@@ -1,7 +1,8 @@
 
 #include "config.h"
 
-#if HAVE_CXXMODULES
+/* HACK: MSVC seems to crash here with modules. */
+#if HAVE_CXXMODULES && !defined(_MSC_VER)
 import common.std;
 
 import backends.base;

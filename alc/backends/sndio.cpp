@@ -158,28 +158,28 @@ auto SndioPlayback::reset() -> bool
     {
         switch(tryfmt)
         {
-        case DevFmtByte:
+        case DevFmtType::Byte:
             par.bits = 8;
             par.sig = 1;
             break;
-        case DevFmtUByte:
+        case DevFmtType::UByte:
             par.bits = 8;
             par.sig = 0;
             break;
-        case DevFmtShort:
+        case DevFmtType::Short:
             par.bits = 16;
             par.sig = 1;
             break;
-        case DevFmtUShort:
+        case DevFmtType::UShort:
             par.bits = 16;
             par.sig = 0;
             break;
-        case DevFmtFloat:
-        case DevFmtInt:
+        case DevFmtType::Float:
+        case DevFmtType::Int:
             par.bits = 32;
             par.sig = 1;
             break;
-        case DevFmtUInt:
+        case DevFmtType::UInt:
             par.bits = 32;
             par.sig = 0;
             break;
@@ -218,19 +218,19 @@ auto SndioPlayback::reset() -> bool
             break;
         }
         catch(al::backend_exception &e) {
-            if(tryfmt == DevFmtShort)
+            if(tryfmt == DevFmtType::Short)
                 throw;
             par.clear();
-            tryfmt = DevFmtShort;
+            tryfmt = DevFmtType::Short;
         }
     }
 
     if(par.bps == 1)
-        mDevice.FmtType = (par.sig==1) ? DevFmtByte : DevFmtUByte;
+        mDevice.FmtType = (par.sig==1) ? DevFmtType::Byte : DevFmtType::UByte;
     else if(par.bps == 2)
-        mDevice.FmtType = (par.sig==1) ? DevFmtShort : DevFmtUShort;
+        mDevice.FmtType = (par.sig==1) ? DevFmtType::Short : DevFmtType::UShort;
     else if(par.bps == 4)
-        mDevice.FmtType = (par.sig==1) ? DevFmtInt : DevFmtUInt;
+        mDevice.FmtType = (par.sig==1) ? DevFmtType::Int : DevFmtType::UInt;
     else
         throw al::backend_exception{al::backend_error::DeviceError,
             "Unhandled sample format: {} {}-bit", (par.sig?"signed":"unsigned"), par.bps*8};
@@ -240,8 +240,8 @@ auto SndioPlayback::reset() -> bool
     {
         WARN("Got {} channel{} for {}", par.pchan, (par.pchan==1)?"":"s",
             DevFmtChannelsString(mDevice.FmtChans));
-        if(par.pchan < 2) mDevice.FmtChans = DevFmtMono;
-        else mDevice.FmtChans = DevFmtStereo;
+        if(par.pchan < 2) mDevice.FmtChans = DevFmtChannels::Mono;
+        else mDevice.FmtChans = DevFmtChannels::Stereo;
     }
     mDevice.mSampleRate = par.rate;
 
@@ -402,31 +402,31 @@ void SndioCapture::open(std::string_view name)
     SioPar par;
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
+    case DevFmtType::Byte:
         par.bits = 8;
         par.sig = 1;
         break;
-    case DevFmtUByte:
+    case DevFmtType::UByte:
         par.bits = 8;
         par.sig = 0;
         break;
-    case DevFmtShort:
+    case DevFmtType::Short:
         par.bits = 16;
         par.sig = 1;
         break;
-    case DevFmtUShort:
+    case DevFmtType::UShort:
         par.bits = 16;
         par.sig = 0;
         break;
-    case DevFmtInt:
+    case DevFmtType::Int:
         par.bits = 32;
         par.sig = 1;
         break;
-    case DevFmtUInt:
+    case DevFmtType::UInt:
         par.bits = 32;
         par.sig = 0;
         break;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         throw al::backend_exception{al::backend_error::DeviceError,
             "{} capture samples not supported", DevFmtTypeString(mDevice.FmtType)};
     }
@@ -452,12 +452,12 @@ void SndioCapture::open(std::string_view name)
 
     auto match_fmt = [](DevFmtType fmttype, const sio_par &p) -> bool
     {
-        return (fmttype == DevFmtByte && p.bps == 1 && p.sig != 0)
-            || (fmttype == DevFmtUByte && p.bps == 1 && p.sig == 0)
-            || (fmttype == DevFmtShort && p.bps == 2 && p.sig != 0)
-            || (fmttype == DevFmtUShort && p.bps == 2 && p.sig == 0)
-            || (fmttype == DevFmtInt && p.bps == 4 && p.sig != 0)
-            || (fmttype == DevFmtUInt && p.bps == 4 && p.sig == 0);
+        return (fmttype == DevFmtType::Byte && p.bps == 1 && p.sig != 0)
+            || (fmttype == DevFmtType::UByte && p.bps == 1 && p.sig == 0)
+            || (fmttype == DevFmtType::Short && p.bps == 2 && p.sig != 0)
+            || (fmttype == DevFmtType::UShort && p.bps == 2 && p.sig == 0)
+            || (fmttype == DevFmtType::Int && p.bps == 4 && p.sig != 0)
+            || (fmttype == DevFmtType::UInt && p.bps == 4 && p.sig == 0);
     };
     if(!match_fmt(mDevice.FmtType, par) || mDevice.channelsFromFmt() != par.rchan
         || mDevice.mSampleRate != par.rate)

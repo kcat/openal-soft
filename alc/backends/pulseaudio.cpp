@@ -804,16 +804,16 @@ void PulsePlayback::sinkInfoCallback(pa_context*, pa_sink_info const *const info
         pa_channel_map map;
         bool is_51rear;
     };
-    static constexpr auto chanmaps = std::array{
-        ChannelMap{DevFmtX714, X714ChanMap, false},
-        ChannelMap{DevFmtX71, X71ChanMap, false},
-        ChannelMap{DevFmtX61, X61ChanMap, false},
-        ChannelMap{DevFmtX51, X51ChanMap, false},
-        ChannelMap{DevFmtX51, X51RearChanMap, true},
-        ChannelMap{DevFmtQuad, QuadChanMap, false},
-        ChannelMap{DevFmtStereo, StereoChanMap, false},
-        ChannelMap{DevFmtMono, MonoChanMap, false}
-    };
+    static constexpr auto chanmaps = std::to_array<ChannelMap>({
+        {DevFmtChannels::X714, X714ChanMap, false},
+        {DevFmtChannels::X71, X71ChanMap, false},
+        {DevFmtChannels::X61, X61ChanMap, false},
+        {DevFmtChannels::X51, X51ChanMap, false},
+        {DevFmtChannels::X51, X51RearChanMap, true},
+        {DevFmtChannels::Quad, QuadChanMap, false},
+        {DevFmtChannels::Stereo, StereoChanMap, false},
+        {DevFmtChannels::Mono, MonoChanMap, false}
+    });
 
     if(eol)
     {
@@ -967,32 +967,32 @@ auto PulsePlayback::reset() -> bool
     auto chanmap = pa_channel_map{};
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono:
+    case DevFmtChannels::Mono:
         chanmap = MonoChanMap;
         break;
-    case DevFmtAmbi3D:
-        mDevice.FmtChans = DevFmtStereo;
+    case DevFmtChannels::Ambi3D:
+        mDevice.FmtChans = DevFmtChannels::Stereo;
         [[fallthrough]];
-    case DevFmtStereo:
+    case DevFmtChannels::Stereo:
         chanmap = StereoChanMap;
         break;
-    case DevFmtQuad:
+    case DevFmtChannels::Quad:
         chanmap = QuadChanMap;
         break;
-    case DevFmtX51:
+    case DevFmtChannels::X51:
         chanmap = (mIs51Rear ? X51RearChanMap : X51ChanMap);
         break;
-    case DevFmtX61:
+    case DevFmtChannels::X61:
         chanmap = X61ChanMap;
         break;
-    case DevFmtX71:
-    case DevFmtX3D71:
+    case DevFmtChannels::X71:
+    case DevFmtChannels::X3D71:
         chanmap = X71ChanMap;
         break;
-    case DevFmtX7144:
-        mDevice.FmtChans = DevFmtX714;
+    case DevFmtChannels::X7144:
+        mDevice.FmtChans = DevFmtChannels::X714;
         [[fallthrough]];
-    case DevFmtX714:
+    case DevFmtChannels::X714:
         chanmap = X714ChanMap;
         break;
     }
@@ -1000,25 +1000,25 @@ auto PulsePlayback::reset() -> bool
 
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
-        mDevice.FmtType = DevFmtUByte;
+    case DevFmtType::Byte:
+        mDevice.FmtType = DevFmtType::UByte;
         [[fallthrough]];
-    case DevFmtUByte:
+    case DevFmtType::UByte:
         mSpec.format = PA_SAMPLE_U8;
         break;
-    case DevFmtUShort:
-        mDevice.FmtType = DevFmtShort;
+    case DevFmtType::UShort:
+        mDevice.FmtType = DevFmtType::Short;
         [[fallthrough]];
-    case DevFmtShort:
+    case DevFmtType::Short:
         mSpec.format = PA_SAMPLE_S16NE;
         break;
-    case DevFmtUInt:
-        mDevice.FmtType = DevFmtInt;
+    case DevFmtType::UInt:
+        mDevice.FmtType = DevFmtType::Int;
         [[fallthrough]];
-    case DevFmtInt:
+    case DevFmtType::Int:
         mSpec.format = PA_SAMPLE_S32NE;
         break;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         mSpec.format = PA_SAMPLE_FLOAT32NE;
         break;
     }
@@ -1245,16 +1245,16 @@ void PulseCapture::open(std::string_view name)
     auto chanmap = pa_channel_map{};
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono: chanmap = MonoChanMap; break;
-    case DevFmtStereo: chanmap = StereoChanMap; break;
-    case DevFmtQuad: chanmap = QuadChanMap; break;
-    case DevFmtX51: chanmap = X51ChanMap; break;
-    case DevFmtX61: chanmap = X61ChanMap; break;
-    case DevFmtX71: chanmap = X71ChanMap; break;
-    case DevFmtX714: chanmap = X714ChanMap; break;
-    case DevFmtX7144:
-    case DevFmtX3D71:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Mono: chanmap = MonoChanMap; break;
+    case DevFmtChannels::Stereo: chanmap = StereoChanMap; break;
+    case DevFmtChannels::Quad: chanmap = QuadChanMap; break;
+    case DevFmtChannels::X51: chanmap = X51ChanMap; break;
+    case DevFmtChannels::X61: chanmap = X61ChanMap; break;
+    case DevFmtChannels::X71: chanmap = X71ChanMap; break;
+    case DevFmtChannels::X714: chanmap = X714ChanMap; break;
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::X3D71:
+    case DevFmtChannels::Ambi3D:
         throw al::backend_exception{al::backend_error::DeviceError, "{} capture not supported",
             DevFmtChannelsString(mDevice.FmtChans)};
     }
@@ -1262,22 +1262,22 @@ void PulseCapture::open(std::string_view name)
 
     switch(mDevice.FmtType)
     {
-    case DevFmtUByte:
+    case DevFmtType::UByte:
         mSilentVal = std::byte{0x80};
         mSpec.format = PA_SAMPLE_U8;
         break;
-    case DevFmtShort:
+    case DevFmtType::Short:
         mSpec.format = PA_SAMPLE_S16NE;
         break;
-    case DevFmtInt:
+    case DevFmtType::Int:
         mSpec.format = PA_SAMPLE_S32NE;
         break;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         mSpec.format = PA_SAMPLE_FLOAT32NE;
         break;
-    case DevFmtByte:
-    case DevFmtUShort:
-    case DevFmtUInt:
+    case DevFmtType::Byte:
+    case DevFmtType::UShort:
+    case DevFmtType::UInt:
         throw al::backend_exception{al::backend_error::DeviceError,
             "{} capture samples not supported", DevFmtTypeString(mDevice.FmtType)};
     }

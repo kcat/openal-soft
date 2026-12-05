@@ -137,8 +137,8 @@ auto OboePlayback::reset() -> bool
         /* Only use mono or stereo at user request. There's no telling what
          * other counts may be inferred as.
          */
-        builder.setChannelCount((mDevice.FmtChans==DevFmtMono) ? oboe::ChannelCount::Mono
-            : (mDevice.FmtChans==DevFmtStereo) ? oboe::ChannelCount::Stereo
+        builder.setChannelCount((mDevice.FmtChans==DevFmtChannels::Mono) ? oboe::ChannelCount::Mono
+            : (mDevice.FmtChans==DevFmtChannels::Stereo) ? oboe::ChannelCount::Stereo
             : oboe::ChannelCount::Unspecified);
     }
     if(mDevice.mFlags.test(DeviceFlag::SampleTypeRequest))
@@ -146,19 +146,19 @@ auto OboePlayback::reset() -> bool
         oboe::AudioFormat format{oboe::AudioFormat::Unspecified};
         switch(mDevice.FmtType)
         {
-        case DevFmtByte:
-        case DevFmtUByte:
-        case DevFmtShort:
-        case DevFmtUShort:
+        case DevFmtType::Byte:
+        case DevFmtType::UByte:
+        case DevFmtType::Short:
+        case DevFmtType::UShort:
             format = oboe::AudioFormat::I16;
             break;
-        case DevFmtInt:
-        case DevFmtUInt:
+        case DevFmtType::Int:
+        case DevFmtType::UInt:
 #if OBOE_VERSION_MAJOR > 1 || (OBOE_VERSION_MAJOR == 1 && OBOE_VERSION_MINOR >= 6)
             format = oboe::AudioFormat::I32;
             break;
 #endif
-        case DevFmtFloat:
+        case DevFmtType::Float:
             format = oboe::AudioFormat::Float;
             break;
         }
@@ -189,9 +189,9 @@ auto OboePlayback::reset() -> bool
     if(std::cmp_not_equal(mStream->getChannelCount(), mDevice.channelsFromFmt()))
     {
         if(mStream->getChannelCount() >= 2)
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         else if(mStream->getChannelCount() == 1)
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         else
             throw al::backend_exception{al::backend_error::DeviceError,
                 "Got unhandled channel count: {}", mStream->getChannelCount()};
@@ -201,14 +201,14 @@ auto OboePlayback::reset() -> bool
     switch(mStream->getFormat())
     {
     case oboe::AudioFormat::I16:
-        mDevice.FmtType = DevFmtShort;
+        mDevice.FmtType = DevFmtType::Short;
         break;
     case oboe::AudioFormat::Float:
-        mDevice.FmtType = DevFmtFloat;
+        mDevice.FmtType = DevFmtType::Float;
         break;
 #if OBOE_VERSION_MAJOR > 1 || (OBOE_VERSION_MAJOR == 1 && OBOE_VERSION_MINOR >= 6)
     case oboe::AudioFormat::I32:
-        mDevice.FmtType = DevFmtInt;
+        mDevice.FmtType = DevFmtType::Int;
         break;
     case oboe::AudioFormat::I24:
 #endif
@@ -304,20 +304,20 @@ void OboeCapture::open(std::string_view name)
      */
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono:
+    case DevFmtChannels::Mono:
         builder.setChannelCount(oboe::ChannelCount::Mono);
         break;
-    case DevFmtStereo:
+    case DevFmtChannels::Stereo:
         builder.setChannelCount(oboe::ChannelCount::Stereo);
         break;
-    case DevFmtQuad:
-    case DevFmtX51:
-    case DevFmtX61:
-    case DevFmtX71:
-    case DevFmtX714:
-    case DevFmtX7144:
-    case DevFmtX3D71:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Quad:
+    case DevFmtChannels::X51:
+    case DevFmtChannels::X61:
+    case DevFmtChannels::X71:
+    case DevFmtChannels::X714:
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::X3D71:
+    case DevFmtChannels::Ambi3D:
         throw al::backend_exception{al::backend_error::DeviceError, "{} capture not supported",
             DevFmtChannelsString(mDevice.FmtChans)};
     }
@@ -327,21 +327,21 @@ void OboeCapture::open(std::string_view name)
      */
     switch(mDevice.FmtType)
     {
-    case DevFmtShort:
+    case DevFmtType::Short:
         builder.setFormat(oboe::AudioFormat::I16);
         break;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         builder.setFormat(oboe::AudioFormat::Float);
         break;
-    case DevFmtInt:
+    case DevFmtType::Int:
 #if OBOE_VERSION_MAJOR > 1 || (OBOE_VERSION_MAJOR == 1 && OBOE_VERSION_MINOR >= 6)
         builder.setFormat(oboe::AudioFormat::I32);
         break;
 #endif
-    case DevFmtByte:
-    case DevFmtUByte:
-    case DevFmtUShort:
-    case DevFmtUInt:
+    case DevFmtType::Byte:
+    case DevFmtType::UByte:
+    case DevFmtType::UShort:
+    case DevFmtType::UInt:
         throw al::backend_exception{al::backend_error::DeviceError,
             "{} capture samples not supported", DevFmtTypeString(mDevice.FmtType)};
     }

@@ -191,21 +191,21 @@ bool SolarisBackend::reset()
     info.play.channels = mDevice.channelsFromFmt();
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
+    case DevFmtType::Byte:
         info.play.precision = 8;
         info.play.encoding = AUDIO_ENCODING_LINEAR;
         break;
-    case DevFmtUByte:
+    case DevFmtType::UByte:
         info.play.precision = 8;
         info.play.encoding = AUDIO_ENCODING_LINEAR8;
         break;
-    case DevFmtUShort:
-    case DevFmtInt:
-    case DevFmtUInt:
-    case DevFmtFloat:
-        mDevice.FmtType = DevFmtShort;
+    case DevFmtType::UShort:
+    case DevFmtType::Int:
+    case DevFmtType::UInt:
+    case DevFmtType::Float:
+        mDevice.FmtType = DevFmtType::Short;
         [[fallthrough]];
-    case DevFmtShort:
+    case DevFmtType::Short:
         info.play.precision = 16;
         info.play.encoding = AUDIO_ENCODING_LINEAR;
         break;
@@ -221,22 +221,22 @@ bool SolarisBackend::reset()
     if(mDevice.channelsFromFmt() != info.play.channels)
     {
         if(info.play.channels >= 2)
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         else if(info.play.channels == 1)
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         else
             throw al::backend_exception{al::backend_error::DeviceError,
                 "Got {} device channels", info.play.channels};
     }
 
     if(info.play.precision == 8 && info.play.encoding == AUDIO_ENCODING_LINEAR8)
-        mDevice.FmtType = DevFmtUByte;
+        mDevice.FmtType = DevFmtType::UByte;
     else if(info.play.precision == 8 && info.play.encoding == AUDIO_ENCODING_LINEAR)
-        mDevice.FmtType = DevFmtByte;
+        mDevice.FmtType = DevFmtType::Byte;
     else if(info.play.precision == 16 && info.play.encoding == AUDIO_ENCODING_LINEAR)
-        mDevice.FmtType = DevFmtShort;
+        mDevice.FmtType = DevFmtType::Short;
     else if(info.play.precision == 32 && info.play.encoding == AUDIO_ENCODING_LINEAR)
-        mDevice.FmtType = DevFmtInt;
+        mDevice.FmtType = DevFmtType::Int;
     else
     {
         ERR("Got unhandled sample type: {} ({:#x})", info.play.precision, info.play.encoding);

@@ -981,25 +981,25 @@ void DeviceNode::parsePositions(spa_pod const *value, bool const force_update) n
         mIs51Rear = false;
 
         if(MatchChannelMap(chanmap, X714Map))
-            mChannels = DevFmtX714;
+            mChannels = DevFmtChannels::X714;
         else if(MatchChannelMap(chanmap, X71Map))
-            mChannels = DevFmtX71;
+            mChannels = DevFmtChannels::X71;
         else if(MatchChannelMap(chanmap, X61Map))
-            mChannels = DevFmtX61;
+            mChannels = DevFmtChannels::X61;
         else if(MatchChannelMap(chanmap, X51Map))
-            mChannels = DevFmtX51;
+            mChannels = DevFmtChannels::X51;
         else if(MatchChannelMap(chanmap, X51RearMap))
         {
-            mChannels = DevFmtX51;
+            mChannels = DevFmtChannels::X51;
             mIs51Rear = true;
         }
         else if(MatchChannelMap(chanmap, QuadMap))
-            mChannels = DevFmtQuad;
+            mChannels = DevFmtChannels::Quad;
         else if(MatchChannelMap(chanmap, StereoMap)
             || MatchChannelMap(chanmap, AuxStereoMap))
-            mChannels = DevFmtStereo;
+            mChannels = DevFmtChannels::Stereo;
         else
-            mChannels = DevFmtMono;
+            mChannels = DevFmtChannels::Mono;
     }
     TRACE("  {} position{} for {}{}", chanmap.size(), (chanmap.size()==1)?"":"s",
         DevFmtChannelsString(mChannels), mIs51Rear?"(rear)":"");
@@ -1026,9 +1026,9 @@ void DeviceNode::parseChannelCount(spa_pod const *value, bool const force_update
         mIs51Rear = false;
 
         if(*chancount >= 2)
-            mChannels = DevFmtStereo;
+            mChannels = DevFmtChannels::Stereo;
         else if(*chancount >= 1)
-            mChannels = DevFmtMono;
+            mChannels = DevFmtChannels::Mono;
     }
     TRACE("  {} channel{} for {}", *chancount, (*chancount==1)?"":"s",
         DevFmtChannelsString(mChannels));
@@ -1465,18 +1465,18 @@ auto make_spa_info(DeviceBase &device, bool const is51rear, use_f32p_e const use
     auto info = spa_audio_info_raw{};
     if(use_f32p)
     {
-        device.FmtType = DevFmtFloat;
+        device.FmtType = DevFmtType::Float;
         info.format = SPA_AUDIO_FORMAT_F32P;
     }
     else switch(device.FmtType)
     {
-    case DevFmtByte: info.format = SPA_AUDIO_FORMAT_S8; break;
-    case DevFmtUByte: info.format = SPA_AUDIO_FORMAT_U8; break;
-    case DevFmtShort: info.format = SPA_AUDIO_FORMAT_S16; break;
-    case DevFmtUShort: info.format = SPA_AUDIO_FORMAT_U16; break;
-    case DevFmtInt: info.format = SPA_AUDIO_FORMAT_S32; break;
-    case DevFmtUInt: info.format = SPA_AUDIO_FORMAT_U32; break;
-    case DevFmtFloat: info.format = SPA_AUDIO_FORMAT_F32; break;
+    case DevFmtType::Byte: info.format = SPA_AUDIO_FORMAT_S8; break;
+    case DevFmtType::UByte: info.format = SPA_AUDIO_FORMAT_U8; break;
+    case DevFmtType::Short: info.format = SPA_AUDIO_FORMAT_S16; break;
+    case DevFmtType::UShort: info.format = SPA_AUDIO_FORMAT_U16; break;
+    case DevFmtType::Int: info.format = SPA_AUDIO_FORMAT_S32; break;
+    case DevFmtType::UInt: info.format = SPA_AUDIO_FORMAT_U32; break;
+    case DevFmtType::Float: info.format = SPA_AUDIO_FORMAT_F32; break;
     }
 
     info.rate = device.mSampleRate;
@@ -1484,19 +1484,19 @@ auto make_spa_info(DeviceBase &device, bool const is51rear, use_f32p_e const use
     auto map = std::span<const spa_audio_channel>{};
     switch(device.FmtChans)
     {
-    case DevFmtMono: map = MonoMap; break;
-    case DevFmtStereo: map = StereoMap; break;
-    case DevFmtQuad: map = QuadMap; break;
-    case DevFmtX51:
+    case DevFmtChannels::Mono: map = MonoMap; break;
+    case DevFmtChannels::Stereo: map = StereoMap; break;
+    case DevFmtChannels::Quad: map = QuadMap; break;
+    case DevFmtChannels::X51:
         if(is51rear) map = X51RearMap;
         else map = X51Map;
         break;
-    case DevFmtX61: map = X61Map; break;
-    case DevFmtX71: map = X71Map; break;
-    case DevFmtX714: map = X714Map; break;
-    case DevFmtX3D71: map = X71Map; break;
-    case DevFmtX7144:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::X61: map = X61Map; break;
+    case DevFmtChannels::X71: map = X71Map; break;
+    case DevFmtChannels::X714: map = X714Map; break;
+    case DevFmtChannels::X3D71: map = X71Map; break;
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::Ambi3D:
         info.flags |= SPA_AUDIO_FLAG_UNPOSITIONED;
         info.channels = device.channelsFromFmt();
         break;
@@ -1733,7 +1733,7 @@ auto PipeWirePlayback::reset() -> bool
             if(!mDevice.mFlags.test(DeviceFlag::ChannelsRequest)
                 && match->mChannels != InvalidChannelConfig)
                 mDevice.FmtChans = match->mChannels;
-            if(match->mChannels == DevFmtStereo && match->mIsHeadphones)
+            if(match->mChannels == DevFmtChannels::Stereo && match->mIsHeadphones)
                 mDevice.mFlags.set(DeviceFlag::DirectEar);
             is51rear = match->mIs51Rear;
         }

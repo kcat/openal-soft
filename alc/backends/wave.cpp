@@ -280,51 +280,51 @@ auto WaveBackend::reset() -> bool
 
     if(ConfigValueBool({}, "wave", "bformat").value_or(false))
     {
-        mDevice.FmtChans = DevFmtAmbi3D;
+        mDevice.FmtChans = DevFmtChannels::Ambi3D;
         mDevice.mAmbiOrder = std::max(mDevice.mAmbiOrder, 1u);
     }
 
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
-    case DevFmtUByte:
+    case DevFmtType::Byte:
+    case DevFmtType::UByte:
         if(!mCAFOutput)
-            mDevice.FmtType = DevFmtUByte;
+            mDevice.FmtType = DevFmtType::UByte;
         else
-            mDevice.FmtType = DevFmtByte;
+            mDevice.FmtType = DevFmtType::Byte;
         break;
-    case DevFmtUShort:
-        mDevice.FmtType = DevFmtShort;
+    case DevFmtType::UShort:
+        mDevice.FmtType = DevFmtType::Short;
         break;
-    case DevFmtUInt:
-        mDevice.FmtType = DevFmtInt;
+    case DevFmtType::UInt:
+        mDevice.FmtType = DevFmtType::Int;
         break;
-    case DevFmtShort:
-    case DevFmtInt:
-    case DevFmtFloat:
+    case DevFmtType::Short:
+    case DevFmtType::Int:
+    case DevFmtType::Float:
         break;
     }
     auto chanmask = 0u;
     auto isbformat = false;
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono:   chanmask = MonoChannels; break;
-    case DevFmtStereo: chanmask = StereoChannels; break;
-    case DevFmtQuad:   chanmask = QuadChannels; break;
-    case DevFmtX51: chanmask = X51Channels; break;
-    case DevFmtX61: chanmask = X61Channels; break;
-    case DevFmtX71: chanmask = X71Channels; break;
-    case DevFmtX7144:
-        mDevice.FmtChans = DevFmtX714;
+    case DevFmtChannels::Mono:   chanmask = MonoChannels; break;
+    case DevFmtChannels::Stereo: chanmask = StereoChannels; break;
+    case DevFmtChannels::Quad:   chanmask = QuadChannels; break;
+    case DevFmtChannels::X51: chanmask = X51Channels; break;
+    case DevFmtChannels::X61: chanmask = X61Channels; break;
+    case DevFmtChannels::X71: chanmask = X71Channels; break;
+    case DevFmtChannels::X7144:
+        mDevice.FmtChans = DevFmtChannels::X714;
         [[fallthrough]];
-    case DevFmtX714:
+    case DevFmtChannels::X714:
         chanmask = X714Channels;
         break;
     /* NOTE: Same as 7.1. */
-    case DevFmtX3D71:
+    case DevFmtChannels::X3D71:
         chanmask = X71Channels;
         break;
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Ambi3D:
         if(!mCAFOutput)
         {
             /* .amb output requires FuMa */
@@ -376,7 +376,7 @@ auto WaveBackend::reset() -> bool
         // 32-bit val, channel mask
         fwrite32le(std::uint32_t{chanmask}, mFile);
         // 16 byte GUID, sub-type format
-        mFile.write((mDevice.FmtType == DevFmtFloat) ?
+        mFile.write((mDevice.FmtType == DevFmtType::Float) ?
             (isbformat ? SUBTYPE_BFORMAT_FLOAT.data() : SUBTYPE_FLOAT.data()) :
             (isbformat ? SUBTYPE_BFORMAT_PCM.data() : SUBTYPE_PCM.data()), 16);
 
@@ -407,18 +407,18 @@ auto WaveBackend::reset() -> bool
         {
             switch(mDevice.FmtType)
             {
-            case DevFmtByte:
-            case DevFmtUByte:
+            case DevFmtType::Byte:
+            case DevFmtType::UByte:
                 break;
-            case DevFmtShort:
-            case DevFmtUShort:
-            case DevFmtInt:
-            case DevFmtUInt:
+            case DevFmtType::Short:
+            case DevFmtType::UShort:
+            case DevFmtType::Int:
+            case DevFmtType::UInt:
                 if constexpr(std::endian::native == std::endian::little)
                     return 2; /* kCAFLinearPCMFormatFlagIsLittleEndian */
                 else
                     break;
-            case DevFmtFloat:
+            case DevFmtType::Float:
                 if constexpr(std::endian::native == std::endian::little)
                     return 3; /* kCAFLinearPCMFormatFlagIsFloat | kCAFLinearPCMFormatFlagIsLittleEndian */
                 else

@@ -2522,13 +2522,13 @@ void DeviceBase::renderSamples(std::span<void*const> const outBuffers, unsigned 
         {
 #define HANDLE_WRITE(T) case T:                                               \
     Write<DevFmtType_t<T>>(RealOut.Buffer, outBuffers, total, samplesToDo); break;
-        HANDLE_WRITE(DevFmtByte)
-        HANDLE_WRITE(DevFmtUByte)
-        HANDLE_WRITE(DevFmtShort)
-        HANDLE_WRITE(DevFmtUShort)
-        HANDLE_WRITE(DevFmtInt)
-        HANDLE_WRITE(DevFmtUInt)
-        HANDLE_WRITE(DevFmtFloat)
+        HANDLE_WRITE(DevFmtType::Byte)
+        HANDLE_WRITE(DevFmtType::UByte)
+        HANDLE_WRITE(DevFmtType::Short)
+        HANDLE_WRITE(DevFmtType::UShort)
+        HANDLE_WRITE(DevFmtType::Int)
+        HANDLE_WRITE(DevFmtType::UInt)
+        HANDLE_WRITE(DevFmtType::Float)
         }
 #undef HANDLE_WRITE
 
@@ -2554,13 +2554,13 @@ void DeviceBase::renderSamples(void *const outBuffer, unsigned const numSamples,
             {
 #define HANDLE_WRITE(T) case T:                                               \
     Write<DevFmtType_t<T>>(RealOut.Buffer, outBuffer, total, samplesToDo, frameStep); break;
-            HANDLE_WRITE(DevFmtByte)
-            HANDLE_WRITE(DevFmtUByte)
-            HANDLE_WRITE(DevFmtShort)
-            HANDLE_WRITE(DevFmtUShort)
-            HANDLE_WRITE(DevFmtInt)
-            HANDLE_WRITE(DevFmtUInt)
-            HANDLE_WRITE(DevFmtFloat)
+            HANDLE_WRITE(DevFmtType::Byte)
+            HANDLE_WRITE(DevFmtType::UByte)
+            HANDLE_WRITE(DevFmtType::Short)
+            HANDLE_WRITE(DevFmtType::UShort)
+            HANDLE_WRITE(DevFmtType::Int)
+            HANDLE_WRITE(DevFmtType::UInt)
+            HANDLE_WRITE(DevFmtType::Float)
 #undef HANDLE_WRITE
             }
         }

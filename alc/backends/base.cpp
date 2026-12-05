@@ -73,20 +73,20 @@ void BackendBase::setDefaultWFXChannelOrder() const
 
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono:
+    case DevFmtChannels::Mono:
         mDevice.RealOut.IndexFor(Channel::FrontCenter) = 0;
         break;
-    case DevFmtStereo:
+    case DevFmtChannels::Stereo:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)  = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight) = 1;
         break;
-    case DevFmtQuad:
+    case DevFmtChannels::Quad:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)  = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight) = 1;
         mDevice.RealOut.IndexFor(Channel::BackLeft)   = 2;
         mDevice.RealOut.IndexFor(Channel::BackRight)  = 3;
         break;
-    case DevFmtX51:
+    case DevFmtChannels::X51:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
         mDevice.RealOut.IndexFor(Channel::FrontCenter) = 2;
@@ -94,7 +94,7 @@ void BackendBase::setDefaultWFXChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::SideLeft)    = 4;
         mDevice.RealOut.IndexFor(Channel::SideRight)   = 5;
         break;
-    case DevFmtX61:
+    case DevFmtChannels::X61:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
         mDevice.RealOut.IndexFor(Channel::FrontCenter) = 2;
@@ -103,7 +103,7 @@ void BackendBase::setDefaultWFXChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::SideLeft)    = 5;
         mDevice.RealOut.IndexFor(Channel::SideRight)   = 6;
         break;
-    case DevFmtX71:
+    case DevFmtChannels::X71:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
         mDevice.RealOut.IndexFor(Channel::FrontCenter) = 2;
@@ -113,7 +113,7 @@ void BackendBase::setDefaultWFXChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::SideLeft)    = 6;
         mDevice.RealOut.IndexFor(Channel::SideRight)   = 7;
         break;
-    case DevFmtX714:
+    case DevFmtChannels::X714:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)     = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)    = 1;
         mDevice.RealOut.IndexFor(Channel::FrontCenter)   = 2;
@@ -127,7 +127,7 @@ void BackendBase::setDefaultWFXChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::TopBackLeft)   = 10;
         mDevice.RealOut.IndexFor(Channel::TopBackRight)  = 11;
         break;
-    case DevFmtX7144:
+    case DevFmtChannels::X7144:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)        = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)       = 1;
         mDevice.RealOut.IndexFor(Channel::FrontCenter)      = 2;
@@ -145,7 +145,7 @@ void BackendBase::setDefaultWFXChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::BottomBackLeft)   = 14;
         mDevice.RealOut.IndexFor(Channel::BottomBackRight)  = 15;
         break;
-    case DevFmtX3D71:
+    case DevFmtChannels::X3D71:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
         mDevice.RealOut.IndexFor(Channel::FrontCenter) = 2;
@@ -155,7 +155,7 @@ void BackendBase::setDefaultWFXChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::SideLeft)    = 6;
         mDevice.RealOut.IndexFor(Channel::SideRight)   = 7;
         break;
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Ambi3D:
         break;
     }
 }
@@ -166,7 +166,7 @@ void BackendBase::setDefaultChannelOrder() const
 
     switch(mDevice.FmtChans)
     {
-    case DevFmtX51:
+    case DevFmtChannels::X51:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
         mDevice.RealOut.IndexFor(Channel::SideLeft)    = 2;
@@ -174,7 +174,7 @@ void BackendBase::setDefaultChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::FrontCenter) = 4;
         mDevice.RealOut.IndexFor(Channel::LFE)         = 5;
         return;
-    case DevFmtX71:
+    case DevFmtChannels::X71:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
         mDevice.RealOut.IndexFor(Channel::BackLeft)    = 2;
@@ -184,7 +184,7 @@ void BackendBase::setDefaultChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::SideLeft)    = 6;
         mDevice.RealOut.IndexFor(Channel::SideRight)   = 7;
         return;
-    case DevFmtX714:
+    case DevFmtChannels::X714:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)     = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)    = 1;
         mDevice.RealOut.IndexFor(Channel::BackLeft)      = 2;
@@ -198,7 +198,7 @@ void BackendBase::setDefaultChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::TopBackLeft)   = 10;
         mDevice.RealOut.IndexFor(Channel::TopBackRight)  = 11;
         break;
-    case DevFmtX7144:
+    case DevFmtChannels::X7144:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)        = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)       = 1;
         mDevice.RealOut.IndexFor(Channel::BackLeft)         = 2;
@@ -216,7 +216,7 @@ void BackendBase::setDefaultChannelOrder() const
         mDevice.RealOut.IndexFor(Channel::BottomBackLeft)   = 14;
         mDevice.RealOut.IndexFor(Channel::BottomBackRight)  = 15;
         break;
-    case DevFmtX3D71:
+    case DevFmtChannels::X3D71:
         mDevice.RealOut.IndexFor(Channel::FrontLeft)   = 0;
         mDevice.RealOut.IndexFor(Channel::FrontRight)  = 1;
         mDevice.RealOut.IndexFor(Channel::Aux0)        = 2;
@@ -228,11 +228,11 @@ void BackendBase::setDefaultChannelOrder() const
         return;
 
     /* Same as WFX order */
-    case DevFmtMono:
-    case DevFmtStereo:
-    case DevFmtQuad:
-    case DevFmtX61:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Mono:
+    case DevFmtChannels::Stereo:
+    case DevFmtChannels::Quad:
+    case DevFmtChannels::X61:
+    case DevFmtChannels::Ambi3D:
         setDefaultWFXChannelOrder();
         break;
     }

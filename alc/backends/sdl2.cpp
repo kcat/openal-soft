@@ -98,13 +98,13 @@ void Sdl2Backend::open(std::string_view name)
     want.freq = static_cast<int>(mDevice.mSampleRate);
     switch(mDevice.FmtType)
     {
-    case DevFmtUByte: want.format = AUDIO_U8; break;
-    case DevFmtByte: want.format = AUDIO_S8; break;
-    case DevFmtUShort: want.format = AUDIO_U16SYS; break;
-    case DevFmtShort: want.format = AUDIO_S16SYS; break;
-    case DevFmtUInt: [[fallthrough]];
-    case DevFmtInt: want.format = AUDIO_S32SYS; break;
-    case DevFmtFloat: want.format = AUDIO_F32; break;
+    case DevFmtType::UByte: want.format = AUDIO_U8; break;
+    case DevFmtType::Byte: want.format = AUDIO_S8; break;
+    case DevFmtType::UShort: want.format = AUDIO_U16SYS; break;
+    case DevFmtType::Short: want.format = AUDIO_S16SYS; break;
+    case DevFmtType::UInt: [[fallthrough]];
+    case DevFmtType::Int: want.format = AUDIO_S32SYS; break;
+    case DevFmtType::Float: want.format = AUDIO_F32; break;
     }
     want.channels = al::saturating_cast<Uint8>(mDevice.channelsFromFmt());
     want.samples = static_cast<Uint16>(std::min(mDevice.mUpdateSize, 8192u));
@@ -136,12 +136,12 @@ void Sdl2Backend::open(std::string_view name)
     auto devtype = DevFmtType{};
     switch(have.format)
     {
-    case AUDIO_U8:     devtype = DevFmtUByte;  break;
-    case AUDIO_S8:     devtype = DevFmtByte;   break;
-    case AUDIO_U16SYS: devtype = DevFmtUShort; break;
-    case AUDIO_S16SYS: devtype = DevFmtShort;  break;
-    case AUDIO_S32SYS: devtype = DevFmtInt;    break;
-    case AUDIO_F32SYS: devtype = DevFmtFloat;  break;
+    case AUDIO_U8:     devtype = DevFmtType::UByte;  break;
+    case AUDIO_S8:     devtype = DevFmtType::Byte;   break;
+    case AUDIO_U16SYS: devtype = DevFmtType::UShort; break;
+    case AUDIO_S16SYS: devtype = DevFmtType::Short;  break;
+    case AUDIO_S32SYS: devtype = DevFmtType::Int;    break;
+    case AUDIO_F32SYS: devtype = DevFmtType::Float;  break;
     default:
         throw al::backend_exception{al::backend_error::DeviceError,
             "Unhandled SDL format: {:#04x}", have.format};
@@ -162,13 +162,13 @@ auto Sdl2Backend::reset() -> bool
     want.freq = al::saturating_cast<int>(mDevice.mSampleRate);
     switch(mDevice.FmtType)
     {
-    case DevFmtUByte: want.format = AUDIO_U8; break;
-    case DevFmtByte: want.format = AUDIO_S8; break;
-    case DevFmtUShort: want.format = AUDIO_U16SYS; break;
-    case DevFmtShort: want.format = AUDIO_S16SYS; break;
-    case DevFmtUInt: [[fallthrough]];
-    case DevFmtInt: want.format = AUDIO_S32SYS; break;
-    case DevFmtFloat: want.format = AUDIO_F32; break;
+    case DevFmtType::UByte: want.format = AUDIO_U8; break;
+    case DevFmtType::Byte: want.format = AUDIO_S8; break;
+    case DevFmtType::UShort: want.format = AUDIO_U16SYS; break;
+    case DevFmtType::Short: want.format = AUDIO_S16SYS; break;
+    case DevFmtType::UInt: [[fallthrough]];
+    case DevFmtType::Int: want.format = AUDIO_S32SYS; break;
+    case DevFmtType::Float: want.format = AUDIO_F32; break;
     }
     want.channels = al::saturating_cast<Uint8>(mDevice.channelsFromFmt());
     want.samples = al::saturating_cast<Uint16>(std::min(mDevice.mUpdateSize, 8192u));
@@ -194,17 +194,17 @@ auto Sdl2Backend::reset() -> bool
     {
         /* SDL guarantees these layouts for the given channel count. */
         if(have.channels == 8)
-            mDevice.FmtChans = DevFmtX71;
+            mDevice.FmtChans = DevFmtChannels::X71;
         else if(have.channels == 7)
-            mDevice.FmtChans = DevFmtX61;
+            mDevice.FmtChans = DevFmtChannels::X61;
         else if(have.channels == 6)
-            mDevice.FmtChans = DevFmtX51;
+            mDevice.FmtChans = DevFmtChannels::X51;
         else if(have.channels == 4)
-            mDevice.FmtChans = DevFmtQuad;
+            mDevice.FmtChans = DevFmtChannels::Quad;
         else if(have.channels >= 2)
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         else if(have.channels == 1)
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         else
             throw al::backend_exception{al::backend_error::DeviceError,
                 "Unhandled SDL channel count: {}", int{have.channels}};
@@ -213,12 +213,12 @@ auto Sdl2Backend::reset() -> bool
 
     switch(have.format)
     {
-    case AUDIO_U8:     mDevice.FmtType = DevFmtUByte;  break;
-    case AUDIO_S8:     mDevice.FmtType = DevFmtByte;   break;
-    case AUDIO_U16SYS: mDevice.FmtType = DevFmtUShort; break;
-    case AUDIO_S16SYS: mDevice.FmtType = DevFmtShort;  break;
-    case AUDIO_S32SYS: mDevice.FmtType = DevFmtInt;    break;
-    case AUDIO_F32SYS: mDevice.FmtType = DevFmtFloat;  break;
+    case AUDIO_U8:     mDevice.FmtType = DevFmtType::UByte;  break;
+    case AUDIO_S8:     mDevice.FmtType = DevFmtType::Byte;   break;
+    case AUDIO_U16SYS: mDevice.FmtType = DevFmtType::UShort; break;
+    case AUDIO_S16SYS: mDevice.FmtType = DevFmtType::Short;  break;
+    case AUDIO_S32SYS: mDevice.FmtType = DevFmtType::Int;    break;
+    case AUDIO_F32SYS: mDevice.FmtType = DevFmtType::Float;  break;
     default:
         throw al::backend_exception{al::backend_error::DeviceError,
             "Unhandled SDL format: {:#04x}", have.format};

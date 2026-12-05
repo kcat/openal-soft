@@ -109,21 +109,21 @@ auto Device::getOutputMode1() const noexcept -> OutputMode1
 
     switch(FmtChans)
     {
-    case DevFmtMono: return OutputMode1::Mono;
-    case DevFmtStereo:
-        if(mHrtf)
+    case DevFmtChannels::Mono: return OutputMode1::Mono;
+    case DevFmtChannels::Stereo:
+        if(std::holds_alternative<HrtfPostProcess>(mPostProcess))
             return OutputMode1::Hrtf;
         if(std::holds_alternative<UhjPostProcess>(mPostProcess))
             return OutputMode1::Uhj2;
         return OutputMode1::StereoBasic;
-    case DevFmtQuad: return OutputMode1::Quad;
-    case DevFmtX51: return OutputMode1::X51;
-    case DevFmtX61: return OutputMode1::X61;
-    case DevFmtX71: return OutputMode1::X71;
-    case DevFmtX714:
-    case DevFmtX7144:
-    case DevFmtX3D71:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Quad: return OutputMode1::Quad;
+    case DevFmtChannels::X51: return OutputMode1::X51;
+    case DevFmtChannels::X61: return OutputMode1::X61;
+    case DevFmtChannels::X71: return OutputMode1::X71;
+    case DevFmtChannels::X714:
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::X3D71:
+    case DevFmtChannels::Ambi3D:
         break;
     }
     return OutputMode1::Any;

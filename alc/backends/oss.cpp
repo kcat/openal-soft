@@ -377,19 +377,19 @@ auto OSSPlayback::reset() -> bool
     auto ossFormat = int{};
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
+    case DevFmtType::Byte:
         ossFormat = AFMT_S8;
         break;
-    case DevFmtUByte:
+    case DevFmtType::UByte:
         ossFormat = AFMT_U8;
         break;
-    case DevFmtUShort:
-    case DevFmtInt:
-    case DevFmtUInt:
-    case DevFmtFloat:
-        mDevice.FmtType = DevFmtShort;
+    case DevFmtType::UShort:
+    case DevFmtType::Int:
+    case DevFmtType::UInt:
+    case DevFmtType::Float:
+        mDevice.FmtType = DevFmtType::Short;
         [[fallthrough]];
-    case DevFmtShort:
+    case DevFmtType::Short:
         ossFormat = AFMT_S16_NE;
         break;
     }
@@ -424,9 +424,9 @@ auto OSSPlayback::reset() -> bool
         return false;
     }
 
-    if(!((ossFormat == AFMT_S8 && mDevice.FmtType == DevFmtByte) ||
-         (ossFormat == AFMT_U8 && mDevice.FmtType == DevFmtUByte) ||
-         (ossFormat == AFMT_S16_NE && mDevice.FmtType == DevFmtShort)))
+    if(!((ossFormat == AFMT_S8 && mDevice.FmtType == DevFmtType::Byte)
+        || (ossFormat == AFMT_U8 && mDevice.FmtType == DevFmtType::UByte)
+        || (ossFormat == AFMT_S16_NE && mDevice.FmtType == DevFmtType::Short)))
     {
         ERR("Failed to set {} samples, got OSS format {:#x}", DevFmtTypeString(mDevice.FmtType),
             as_unsigned(ossFormat));
@@ -557,19 +557,19 @@ void OSSCapture::open(std::string_view name)
     auto ossFormat = int{};
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
+    case DevFmtType::Byte:
         ossFormat = AFMT_S8;
         break;
-    case DevFmtUByte:
+    case DevFmtType::UByte:
         ossFormat = AFMT_U8;
         break;
-    case DevFmtShort:
+    case DevFmtType::Short:
         ossFormat = AFMT_S16_NE;
         break;
-    case DevFmtUShort:
-    case DevFmtInt:
-    case DevFmtUInt:
-    case DevFmtFloat:
+    case DevFmtType::UShort:
+    case DevFmtType::Int:
+    case DevFmtType::UInt:
+    case DevFmtType::Float:
         throw al::backend_exception{al::backend_error::DeviceError,
             "{} capture samples not supported", DevFmtTypeString(mDevice.FmtType)};
     }
@@ -599,9 +599,9 @@ void OSSCapture::open(std::string_view name)
             "Failed to set {}, got {} channels instead", DevFmtChannelsString(mDevice.FmtChans),
             numChannels};
 
-    if(!((ossFormat == AFMT_S8 && mDevice.FmtType == DevFmtByte)
-        || (ossFormat == AFMT_U8 && mDevice.FmtType == DevFmtUByte)
-        || (ossFormat == AFMT_S16_NE && mDevice.FmtType == DevFmtShort)))
+    if(!((ossFormat == AFMT_S8 && mDevice.FmtType == DevFmtType::Byte)
+        || (ossFormat == AFMT_U8 && mDevice.FmtType == DevFmtType::UByte)
+        || (ossFormat == AFMT_S16_NE && mDevice.FmtType == DevFmtType::Short)))
         throw al::backend_exception{al::backend_error::DeviceError,
             "Failed to set {} samples, got OSS format {:#x}", DevFmtTypeString(mDevice.FmtType),
             as_unsigned(ossFormat)};

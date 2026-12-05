@@ -125,27 +125,27 @@ constexpr auto GetChannelMask(DevFmtChannels chans) noexcept -> SLuint32
 {
     switch(chans)
     {
-    case DevFmtMono: return SL_SPEAKER_FRONT_CENTER;
-    case DevFmtStereo: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT;
-    case DevFmtQuad: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
+    case DevFmtChannels::Mono: return SL_SPEAKER_FRONT_CENTER;
+    case DevFmtChannels::Stereo: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT;
+    case DevFmtChannels::Quad: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
         SL_SPEAKER_BACK_LEFT | SL_SPEAKER_BACK_RIGHT;
-    case DevFmtX51: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
+    case DevFmtChannels::X51: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
         SL_SPEAKER_FRONT_CENTER | SL_SPEAKER_LOW_FREQUENCY | SL_SPEAKER_SIDE_LEFT |
         SL_SPEAKER_SIDE_RIGHT;
-    case DevFmtX61: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
+    case DevFmtChannels::X61: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
         SL_SPEAKER_FRONT_CENTER | SL_SPEAKER_LOW_FREQUENCY | SL_SPEAKER_BACK_CENTER |
         SL_SPEAKER_SIDE_LEFT | SL_SPEAKER_SIDE_RIGHT;
-    case DevFmtX71:
-    case DevFmtX3D71: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
+    case DevFmtChannels::X71:
+    case DevFmtChannels::X3D71: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
         SL_SPEAKER_FRONT_CENTER | SL_SPEAKER_LOW_FREQUENCY | SL_SPEAKER_BACK_LEFT |
         SL_SPEAKER_BACK_RIGHT | SL_SPEAKER_SIDE_LEFT | SL_SPEAKER_SIDE_RIGHT;
-    case DevFmtX714: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
+    case DevFmtChannels::X714: return SL_SPEAKER_FRONT_LEFT | SL_SPEAKER_FRONT_RIGHT |
         SL_SPEAKER_FRONT_CENTER | SL_SPEAKER_LOW_FREQUENCY | SL_SPEAKER_BACK_LEFT |
         SL_SPEAKER_BACK_RIGHT | SL_SPEAKER_SIDE_LEFT | SL_SPEAKER_SIDE_RIGHT |
         SL_SPEAKER_TOP_FRONT_LEFT | SL_SPEAKER_TOP_FRONT_RIGHT | SL_SPEAKER_TOP_BACK_LEFT |
         SL_SPEAKER_TOP_BACK_RIGHT;
-    case DevFmtX7144:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::Ambi3D:
         break;
     }
     return 0;
@@ -156,15 +156,15 @@ constexpr auto GetTypeRepresentation(DevFmtType type) noexcept -> SLuint32
 {
     switch(type)
     {
-    case DevFmtUByte:
-    case DevFmtUShort:
-    case DevFmtUInt:
+    case DevFmtType::UByte:
+    case DevFmtType::UShort:
+    case DevFmtType::UInt:
         return SL_ANDROID_PCM_REPRESENTATION_UNSIGNED_INT;
-    case DevFmtByte:
-    case DevFmtShort:
-    case DevFmtInt:
+    case DevFmtType::Byte:
+    case DevFmtType::Short:
+    case DevFmtType::Int:
         return SL_ANDROID_PCM_REPRESENTATION_SIGNED_INT;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         return SL_ANDROID_PCM_REPRESENTATION_FLOAT;
     }
     return 0;
@@ -435,8 +435,8 @@ bool OpenSLPlayback::reset()
 
     mRing = nullptr;
 
-    mDevice.FmtChans = DevFmtStereo;
-    mDevice.FmtType = DevFmtShort;
+    mDevice.FmtChans = DevFmtChannels::Stereo;
+    mDevice.FmtType = DevFmtType::Short;
 
     setDefaultWFXChannelOrder();
     mFrameSize = mDevice.frameSizeFromFmt();
@@ -480,13 +480,13 @@ bool OpenSLPlayback::reset()
         /* Alter sample type according to what SLDataFormat_PCM can support. */
         switch(mDevice.FmtType)
         {
-        case DevFmtByte: mDevice.FmtType = DevFmtUByte; break;
-        case DevFmtUInt: mDevice.FmtType = DevFmtInt; break;
-        case DevFmtFloat:
-        case DevFmtUShort: mDevice.FmtType = DevFmtShort; break;
-        case DevFmtUByte:
-        case DevFmtShort:
-        case DevFmtInt:
+        case DevFmtType::Byte: mDevice.FmtType = DevFmtType::UByte; break;
+        case DevFmtType::UInt: mDevice.FmtType = DevFmtType::Int; break;
+        case DevFmtType::Float:
+        case DevFmtType::UShort: mDevice.FmtType = DevFmtType::Short; break;
+        case DevFmtType::UByte:
+        case DevFmtType::Short:
+        case DevFmtType::Int:
             break;
         }
 
@@ -755,8 +755,8 @@ void OpenSLCapture::open(std::string_view name)
             /* Fallback to SLDataFormat_PCM only if it supports the desired
              * sample type.
              */
-            if(mDevice.FmtType == DevFmtUByte || mDevice.FmtType == DevFmtShort
-                || mDevice.FmtType == DevFmtInt)
+            if(mDevice.FmtType == DevFmtType::UByte || mDevice.FmtType == DevFmtType::Short
+                || mDevice.FmtType == DevFmtType::Int)
             {
                 auto format_pcm = SLDataFormat_PCM{};
                 format_pcm.formatType = SL_DATAFORMAT_PCM;
@@ -816,7 +816,8 @@ void OpenSLCapture::open(std::string_view name)
     if(SL_RESULT_SUCCESS == result)
     {
         const auto chunk_size = mDevice.mUpdateSize * mFrameSize;
-        const auto silence = (mDevice.FmtType == DevFmtUByte) ? std::byte{0x80} : std::byte{0};
+        const auto silence = (mDevice.FmtType == DevFmtType::UByte) ? std::byte{0x80}
+            : std::byte{0};
 
         auto data = mRing->getWriteVector();
         std::ranges::fill(data[0], silence);

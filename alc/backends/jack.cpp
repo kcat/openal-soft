@@ -547,7 +547,7 @@ bool JackPlayback::reset()
     }
 
     /* Force 32-bit float output. */
-    mDevice.FmtType = DevFmtFloat;
+    mDevice.FmtType = DevFmtType::Float;
 
     try {
         const auto numchans = std::size_t{mDevice.channelsFromFmt()};
@@ -574,10 +574,10 @@ bool JackPlayback::reset()
             { jack_port_unregister(mClient, port); });
             mPort.resize(2_uz);
             mPort.shrink_to_fit();
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         }
         else if(mPort.size() == 1)
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         else
             throw;
     }

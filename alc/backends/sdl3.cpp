@@ -207,7 +207,8 @@ void Sdl3Playback::audioCallback(SDL_AudioStream *stream, int additional_amount,
     if(ulen > mBuffer.size())
     {
         mBuffer.resize(ulen);
-        std::ranges::fill(mBuffer, (mDevice.FmtType==DevFmtUByte) ? std::byte{0x80} : std::byte{});
+        std::ranges::fill(mBuffer, (mDevice.FmtType==DevFmtType::UByte) ? std::byte{0x80}
+            : std::byte{});
     }
 
     mDevice.renderSamples(mBuffer.data(), ulen / mFrameSize, mNumChannels);
@@ -246,11 +247,11 @@ void Sdl3Playback::open(std::string_view name)
         auto devtype = mDevice.FmtType;
         switch(have.format)
         {
-        case SDL_AUDIO_U8:  devtype = DevFmtUByte; break;
-        case SDL_AUDIO_S8:  devtype = DevFmtByte;  break;
-        case SDL_AUDIO_S16: devtype = DevFmtShort; break;
-        case SDL_AUDIO_S32: devtype = DevFmtInt;   break;
-        case SDL_AUDIO_F32: devtype = DevFmtFloat; break;
+        case SDL_AUDIO_U8:  devtype = DevFmtType::UByte; break;
+        case SDL_AUDIO_S8:  devtype = DevFmtType::Byte;  break;
+        case SDL_AUDIO_S16: devtype = DevFmtType::Short; break;
+        case SDL_AUDIO_S32: devtype = DevFmtType::Int;   break;
+        case SDL_AUDIO_F32: devtype = DevFmtType::Float; break;
         default: break;
         }
         mDevice.FmtType = devtype;
@@ -260,17 +261,17 @@ void Sdl3Playback::open(std::string_view name)
 
         /* SDL guarantees these layouts for the given channel count. */
         if(have.channels == 8)
-            mDevice.FmtChans = DevFmtX71;
+            mDevice.FmtChans = DevFmtChannels::X71;
         else if(have.channels == 7)
-            mDevice.FmtChans = DevFmtX61;
+            mDevice.FmtChans = DevFmtChannels::X61;
         else if(have.channels == 6)
-            mDevice.FmtChans = DevFmtX51;
+            mDevice.FmtChans = DevFmtChannels::X51;
         else if(have.channels == 4)
-            mDevice.FmtChans = DevFmtQuad;
+            mDevice.FmtChans = DevFmtChannels::Quad;
         else if(have.channels >= 2)
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         else if(have.channels == 1)
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         mDevice.mAmbiOrder = 0;
 
         mNumChannels = gsl::narrow_cast<unsigned>(have.channels);
@@ -322,13 +323,13 @@ auto Sdl3Playback::reset() -> bool
     {
         switch(mDevice.FmtType)
         {
-        case DevFmtUByte:  want.format = SDL_AUDIO_U8;  break;
-        case DevFmtByte:   want.format = SDL_AUDIO_S8;  break;
-        case DevFmtUShort: [[fallthrough]];
-        case DevFmtShort:  want.format = SDL_AUDIO_S16; break;
-        case DevFmtUInt:   [[fallthrough]];
-        case DevFmtInt:    want.format = SDL_AUDIO_S32; break;
-        case DevFmtFloat:  want.format = SDL_AUDIO_F32; break;
+        case DevFmtType::UByte:  want.format = SDL_AUDIO_U8;  break;
+        case DevFmtType::Byte:   want.format = SDL_AUDIO_S8;  break;
+        case DevFmtType::UShort: [[fallthrough]];
+        case DevFmtType::Short:  want.format = SDL_AUDIO_S16; break;
+        case DevFmtType::UInt:   [[fallthrough]];
+        case DevFmtType::Int:    want.format = SDL_AUDIO_S32; break;
+        case DevFmtType::Float:  want.format = SDL_AUDIO_F32; break;
         }
     }
     if(mDevice.mFlags.test(DeviceFlag::ChannelsRequest) || want.channels < 1)
@@ -355,21 +356,21 @@ auto Sdl3Playback::reset() -> bool
 
     if(!mDevice.mFlags.test(DeviceFlag::ChannelsRequest)
         || (std::cmp_not_equal(have.channels, mDevice.channelsFromFmt())
-            && !(mDevice.FmtChans == DevFmtStereo && have.channels >= 2)))
+            && !(mDevice.FmtChans == DevFmtChannels::Stereo && have.channels >= 2)))
     {
         /* SDL guarantees these layouts for the given channel count. */
         if(have.channels == 8)
-            mDevice.FmtChans = DevFmtX71;
+            mDevice.FmtChans = DevFmtChannels::X71;
         else if(have.channels == 7)
-            mDevice.FmtChans = DevFmtX61;
+            mDevice.FmtChans = DevFmtChannels::X61;
         else if(have.channels == 6)
-            mDevice.FmtChans = DevFmtX51;
+            mDevice.FmtChans = DevFmtChannels::X51;
         else if(have.channels == 4)
-            mDevice.FmtChans = DevFmtQuad;
+            mDevice.FmtChans = DevFmtChannels::Quad;
         else if(have.channels >= 2)
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         else if(have.channels == 1)
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         else
             throw al::backend_exception{al::backend_error::DeviceError,
                 "Unhandled SDL channel count: {}", have.channels};
@@ -379,11 +380,11 @@ auto Sdl3Playback::reset() -> bool
 
     switch(have.format)
     {
-    case SDL_AUDIO_U8:  mDevice.FmtType = DevFmtUByte; break;
-    case SDL_AUDIO_S8:  mDevice.FmtType = DevFmtByte;  break;
-    case SDL_AUDIO_S16: mDevice.FmtType = DevFmtShort; break;
-    case SDL_AUDIO_S32: mDevice.FmtType = DevFmtInt;   break;
-    case SDL_AUDIO_F32: mDevice.FmtType = DevFmtFloat; break;
+    case SDL_AUDIO_U8:  mDevice.FmtType = DevFmtType::UByte; break;
+    case SDL_AUDIO_S8:  mDevice.FmtType = DevFmtType::Byte;  break;
+    case SDL_AUDIO_S16: mDevice.FmtType = DevFmtType::Short; break;
+    case SDL_AUDIO_S32: mDevice.FmtType = DevFmtType::Int;   break;
+    case SDL_AUDIO_F32: mDevice.FmtType = DevFmtType::Float; break;
     default:
         throw al::backend_exception{al::backend_error::DeviceError,
             "Unhandled SDL format: {:#04x}", al::to_underlying(have.format)};
@@ -402,7 +403,8 @@ auto Sdl3Playback::reset() -> bool
         mDevice.mBufferSize = mDevice.mUpdateSize * 2u;
 
         mBuffer.resize(std::size_t{mDevice.mUpdateSize} * mFrameSize);
-        std::ranges::fill(mBuffer, mDevice.FmtType==DevFmtUByte ? std::byte{0x80} : std::byte{});
+        std::ranges::fill(mBuffer, mDevice.FmtType==DevFmtType::UByte ? std::byte{0x80}
+            : std::byte{});
     }
     else
         ERR("Invalid update size from SDL stream: {}", update_size);
@@ -487,20 +489,20 @@ auto Sdl3Capture::open(std::string_view name) -> void
     want.freq = gsl::narrow<int>(mDevice.mSampleRate);
     switch(mDevice.FmtType)
     {
-    case DevFmtUByte:  want.format = SDL_AUDIO_U8;  break;
-    case DevFmtByte:   want.format = SDL_AUDIO_S8;  break;
-    case DevFmtShort:  want.format = SDL_AUDIO_S16; break;
-    case DevFmtInt:    want.format = SDL_AUDIO_S32; break;
-    case DevFmtFloat:  want.format = SDL_AUDIO_F32; break;
-    case DevFmtUShort:
-    case DevFmtUInt:
+    case DevFmtType::UByte:  want.format = SDL_AUDIO_U8;  break;
+    case DevFmtType::Byte:   want.format = SDL_AUDIO_S8;  break;
+    case DevFmtType::Short:  want.format = SDL_AUDIO_S16; break;
+    case DevFmtType::Int:    want.format = SDL_AUDIO_S32; break;
+    case DevFmtType::Float:  want.format = SDL_AUDIO_F32; break;
+    case DevFmtType::UShort:
+    case DevFmtType::UInt:
         throw al::backend_exception{al::backend_error::DeviceError,
             "Format not supported for capture: {}", DevFmtTypeString(mDevice.FmtType)};
     }
     want.channels = gsl::narrow<int>(mDevice.channelsFromFmt());
 
-    static constexpr auto callback = [](void *ptr, SDL_AudioStream *stream, int additional_amount,
-        int total_amount) noexcept
+    static constexpr auto callback = [](void*const ptr, SDL_AudioStream*const stream,
+        int const additional_amount, int const total_amount) noexcept
     {
         return static_cast<Sdl3Capture*>(ptr)->audioCallback(stream, additional_amount,
             total_amount);

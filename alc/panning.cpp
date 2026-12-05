@@ -487,9 +487,9 @@ auto MakeDecoderView(al::Device const& device, AmbDecConf const *const conf,
         else if(speaker.Name == "RS"sv)
             ch = Channel::SideRight;
         else if(speaker.Name == "LB"sv)
-            ch = (device.FmtChans == DevFmtX51) ? Channel::SideLeft : Channel::BackLeft;
+            ch = (device.FmtChans==DevFmtChannels::X51) ? Channel::SideLeft : Channel::BackLeft;
         else if(speaker.Name == "RB"sv)
-            ch = (device.FmtChans == DevFmtX51) ? Channel::SideRight : Channel::BackRight;
+            ch = (device.FmtChans==DevFmtChannels::X51) ? Channel::SideRight : Channel::BackRight;
         else if(speaker.Name == "CB"sv)
             ch = Channel::BackCenter;
         else if(speaker.Name == "LFT"sv)
@@ -761,17 +761,17 @@ auto InitPanning(al::Device& device, bool const hqdec=false, bool const stablize
     {
         switch(device.FmtChans)
         {
-        case DevFmtMono: decoder = MonoConfig; break;
-        case DevFmtStereo: decoder = StereoConfig; break;
-        case DevFmtQuad: decoder = QuadConfig; break;
-        case DevFmtX51: decoder = X51Config; break;
-        case DevFmtX61: decoder = X61Config; break;
-        case DevFmtX71: decoder = X71Config; break;
-        case DevFmtX714: decoder = X714Config; break;
-        case DevFmtX7144: decoder = X7144Config; break;
-        case DevFmtX3D71: decoder = X3D71Config; break;
-        case DevFmtAmbi3D:
-            /* For DevFmtAmbi3D, the ambisonic order is already set. */
+        case DevFmtChannels::Mono: decoder = MonoConfig; break;
+        case DevFmtChannels::Stereo: decoder = StereoConfig; break;
+        case DevFmtChannels::Quad: decoder = QuadConfig; break;
+        case DevFmtChannels::X51: decoder = X51Config; break;
+        case DevFmtChannels::X61: decoder = X61Config; break;
+        case DevFmtChannels::X71: decoder = X71Config; break;
+        case DevFmtChannels::X714: decoder = X714Config; break;
+        case DevFmtChannels::X7144: decoder = X7144Config; break;
+        case DevFmtChannels::X3D71: decoder = X3D71Config; break;
+        case DevFmtChannels::Ambi3D:
+            /* For Ambi3D, the ambisonic order is already set. */
             const auto count = AmbiChannelsFromOrder(device.mAmbiOrder);
             const auto acnmap = GetAmbiLayout(device.mAmbiLayout).first(count);
             const auto n3dscale = GetAmbiScales(device.mAmbiScale);
@@ -835,7 +835,7 @@ auto InitPanning(al::Device& device, bool const hqdec=false, bool const stablize
         { return coeff * decoder.mOrderGainLF[order]; });
     }
 
-    /* For non-DevFmtAmbi3D, set the ambisonic order. */
+    /* For non-Ambi3D, set the ambisonic order. */
     device.mAmbiOrder = decoder.mOrder;
     device.m2DMixing = decoder.m3DMode == Pantaphonic;
 
@@ -1268,7 +1268,7 @@ void aluInitRenderer(al::Device& device, int const hrtf_id,
     device.m2DMixing = false;
     device.mRenderMode = RenderMode::Normal;
 
-    if(device.FmtChans != DevFmtStereo)
+    if(device.FmtChans != DevFmtChannels::Stereo)
     {
         old_hrtf = nullptr;
         if(stereomode && *stereomode == StereoEncoding::Hrtf)
@@ -1277,17 +1277,17 @@ void aluInitRenderer(al::Device& device, int const hrtf_id,
         auto layout = std::string_view{};
         switch(device.FmtChans)
         {
-        case DevFmtQuad: layout = "quad"sv; break;
-        case DevFmtX51: layout = "surround51"sv; break;
-        case DevFmtX61: layout = "surround61"sv; break;
-        case DevFmtX71: layout = "surround71"sv; break;
-        case DevFmtX714: layout = "surround714"sv; break;
-        case DevFmtX7144: layout = "surround7144"sv; break;
-        case DevFmtX3D71: layout = "3d71"sv; break;
+        case DevFmtChannels::Quad: layout = "quad"sv; break;
+        case DevFmtChannels::X51: layout = "surround51"sv; break;
+        case DevFmtChannels::X61: layout = "surround61"sv; break;
+        case DevFmtChannels::X71: layout = "surround71"sv; break;
+        case DevFmtChannels::X714: layout = "surround714"sv; break;
+        case DevFmtChannels::X7144: layout = "surround7144"sv; break;
+        case DevFmtChannels::X3D71: layout = "3d71"sv; break;
         /* Mono, Stereo, and Ambisonics output don't use custom decoders. */
-        case DevFmtMono:
-        case DevFmtStereo:
-        case DevFmtAmbi3D:
+        case DevFmtChannels::Mono:
+        case DevFmtChannels::Stereo:
+        case DevFmtChannels::Ambi3D:
             break;
         }
 
@@ -1304,7 +1304,7 @@ void aluInitRenderer(al::Device& device, int const hrtf_id,
                 usingCustom = LoadAmbDecConfig(*decopt, device, decoder_store, decoder,
                     speakerdists);
         }
-        if(!usingCustom && device.FmtChans != DevFmtAmbi3D)
+        if(!usingCustom && device.FmtChans != DevFmtChannels::Ambi3D)
             TRACE("Using built-in {} decoder", DevFmtChannelsString(device.FmtChans));
 
         /* Enable the stablizer only for formats that have front-left, front-

@@ -50,30 +50,30 @@ enum class Channel : std::uint8_t {
 };
 
 /* Device formats */
-enum DevFmtType : std::uint8_t {
-    DevFmtByte,
-    DevFmtUByte,
-    DevFmtShort,
-    DevFmtUShort,
-    DevFmtInt,
-    DevFmtUInt,
-    DevFmtFloat,
+enum class DevFmtType : std::uint8_t {
+    Byte,
+    UByte,
+    Short,
+    UShort,
+    Int,
+    UInt,
+    Float,
 
-    DevFmtTypeDefault = DevFmtFloat
+    Default = Float
 };
-enum DevFmtChannels : std::uint8_t {
-    DevFmtMono,
-    DevFmtStereo,
-    DevFmtQuad,
-    DevFmtX51,
-    DevFmtX61,
-    DevFmtX71,
-    DevFmtX714,
-    DevFmtX7144,
-    DevFmtX3D71,
-    DevFmtAmbi3D,
+enum class DevFmtChannels : std::uint8_t {
+    Mono,
+    Stereo,
+    Quad,
+    X51,
+    X61,
+    X71,
+    X714,
+    X7144,
+    X3D71,
+    Ambi3D,
 
-    DevFmtChannelsDefault = DevFmtStereo
+    Default = Stereo
 };
 inline constexpr auto MaxOutputChannels = 32u;
 
@@ -113,14 +113,14 @@ namespace detail {
 template<DevFmtType Type> [[nodiscard]] consteval
 auto detect_fmttype() noexcept
 {
-    if constexpr(Type == DevFmtByte) return std::int8_t{};
-    else if constexpr(Type == DevFmtUByte) return std::uint8_t{};
-    else if constexpr(Type == DevFmtShort) return std::int16_t{};
-    else if constexpr(Type == DevFmtUShort) return std::uint16_t{};
-    else if constexpr(Type == DevFmtInt) return std::int32_t{};
-    else if constexpr(Type == DevFmtUInt) return std::uint32_t{};
-    else if constexpr(Type == DevFmtFloat) return float{};
-    else static_assert(Type == DevFmtFloat, "Unexpected DevFmtType");
+    if constexpr(Type == DevFmtType::Byte) return std::int8_t{};
+    else if constexpr(Type == DevFmtType::UByte) return std::uint8_t{};
+    else if constexpr(Type == DevFmtType::Short) return std::int16_t{};
+    else if constexpr(Type == DevFmtType::UShort) return std::uint16_t{};
+    else if constexpr(Type == DevFmtType::Int) return std::int32_t{};
+    else if constexpr(Type == DevFmtType::UInt) return std::uint32_t{};
+    else if constexpr(Type == DevFmtType::Float) return float{};
+    else static_assert(Type == DevFmtType::Float, "Unexpected DevFmtType");
 }
 
 }

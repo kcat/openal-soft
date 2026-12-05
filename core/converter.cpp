@@ -98,13 +98,13 @@ void LoadSamples(std::span<float> const dst, void const *const src, std::size_t 
     case T: LoadSampleArray<DevFmtType_t<T>>(dst, src, channel, srcstep); break
     switch(srctype)
     {
-    HANDLE_FMT(DevFmtByte);
-    HANDLE_FMT(DevFmtUByte);
-    HANDLE_FMT(DevFmtShort);
-    HANDLE_FMT(DevFmtUShort);
-    HANDLE_FMT(DevFmtInt);
-    HANDLE_FMT(DevFmtUInt);
-    HANDLE_FMT(DevFmtFloat);
+    HANDLE_FMT(DevFmtType::Byte);
+    HANDLE_FMT(DevFmtType::UByte);
+    HANDLE_FMT(DevFmtType::Short);
+    HANDLE_FMT(DevFmtType::UShort);
+    HANDLE_FMT(DevFmtType::Int);
+    HANDLE_FMT(DevFmtType::UInt);
+    HANDLE_FMT(DevFmtType::Float);
     }
 #undef HANDLE_FMT
 }
@@ -158,13 +158,13 @@ void StoreSamples(void *const dst, std::span<float const> const src, std::size_t
     case T: StoreSampleArray<DevFmtType_t<T>>(dst, src, channel, dststep); break
     switch(dsttype)
     {
-    HANDLE_FMT(DevFmtByte);
-    HANDLE_FMT(DevFmtUByte);
-    HANDLE_FMT(DevFmtShort);
-    HANDLE_FMT(DevFmtUShort);
-    HANDLE_FMT(DevFmtInt);
-    HANDLE_FMT(DevFmtUInt);
-    HANDLE_FMT(DevFmtFloat);
+    HANDLE_FMT(DevFmtType::Byte);
+    HANDLE_FMT(DevFmtType::UByte);
+    HANDLE_FMT(DevFmtType::Short);
+    HANDLE_FMT(DevFmtType::UShort);
+    HANDLE_FMT(DevFmtType::Int);
+    HANDLE_FMT(DevFmtType::UInt);
+    HANDLE_FMT(DevFmtType::Float);
     }
 #undef HANDLE_FMT
 }
@@ -466,34 +466,34 @@ void ChannelConverter::convert(void const *const src, float *const dst, unsigned
 {
     if(!frames)
         return;
-    if(mDstChans == DevFmtMono)
+    if(mDstChans == DevFmtChannels::Mono)
     {
         switch(mSrcType)
         {
 #define HANDLE_FMT(T) case T:                                                 \
     Multi2Mono<DevFmtType_t<T>>(mChanMask, mSrcStep, {dst, frames}, src); break
-        HANDLE_FMT(DevFmtByte);
-        HANDLE_FMT(DevFmtUByte);
-        HANDLE_FMT(DevFmtShort);
-        HANDLE_FMT(DevFmtUShort);
-        HANDLE_FMT(DevFmtInt);
-        HANDLE_FMT(DevFmtUInt);
-        HANDLE_FMT(DevFmtFloat);
+        HANDLE_FMT(DevFmtType::Byte);
+        HANDLE_FMT(DevFmtType::UByte);
+        HANDLE_FMT(DevFmtType::Short);
+        HANDLE_FMT(DevFmtType::UShort);
+        HANDLE_FMT(DevFmtType::Int);
+        HANDLE_FMT(DevFmtType::UInt);
+        HANDLE_FMT(DevFmtType::Float);
 #undef HANDLE_FMT
         }
     }
-    else if(mChanMask == 0x1 && mDstChans == DevFmtStereo)
+    else if(mChanMask == 0x1 && mDstChans == DevFmtChannels::Stereo)
     {
         switch(mSrcType)
         {
 #define HANDLE_FMT(T) case T: Mono2Stereo<DevFmtType_t<T>>({dst, frames*2_uz}, src); break
-        HANDLE_FMT(DevFmtByte);
-        HANDLE_FMT(DevFmtUByte);
-        HANDLE_FMT(DevFmtShort);
-        HANDLE_FMT(DevFmtUShort);
-        HANDLE_FMT(DevFmtInt);
-        HANDLE_FMT(DevFmtUInt);
-        HANDLE_FMT(DevFmtFloat);
+        HANDLE_FMT(DevFmtType::Byte);
+        HANDLE_FMT(DevFmtType::UByte);
+        HANDLE_FMT(DevFmtType::Short);
+        HANDLE_FMT(DevFmtType::UShort);
+        HANDLE_FMT(DevFmtType::Int);
+        HANDLE_FMT(DevFmtType::UInt);
+        HANDLE_FMT(DevFmtType::Float);
 #undef HANDLE_FMT
         }
     }

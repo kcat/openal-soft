@@ -564,16 +564,16 @@ bool CoreAudioPlayback::reset()
         bool is_51rear;
     };
 
-    static constexpr std::array<ChannelMap, 8> chanmaps{{
-        { DevFmtX714, X714ChanMap, false },
-        { DevFmtX71, X71ChanMap, false },
-        { DevFmtX61, X61ChanMap, false },
-        { DevFmtX51, X51ChanMap, false },
-        { DevFmtX51, X51RearChanMap, true },
-        { DevFmtQuad, QuadChanMap, false },
-        { DevFmtStereo, StereoChanMap, false },
-        { DevFmtMono, MonoChanMap, false }
-    }};
+    static auto constexpr chanmaps = std::to_array<ChannelMap>({
+        {.fmt=DevFmtChannels::X714, .map=X714ChanMap, .is_51rear=false},
+        {.fmt=DevFmtChannels::X71, .map=X71ChanMap, .is_51rear=false},
+        {.fmt=DevFmtChannels::X61, .map=X61ChanMap, .is_51rear=false},
+        {.fmt=DevFmtChannels::X51, .map=X51ChanMap, .is_51rear=false},
+        {.fmt=DevFmtChannels::X51, .map=X51RearChanMap, .is_51rear=true},
+        {.fmt=DevFmtChannels::Quad, .map=QuadChanMap, .is_51rear=false},
+        {.fmt=DevFmtChannels::Stereo, .map=StereoChanMap, .is_51rear=false},
+        {.fmt=DevFmtChannels::Mono, .map=MonoChanMap, .is_51rear=false},
+    });
 
     if(!mDevice.mFlags.test(DeviceFlag::ChannelsRequest))
     {
@@ -619,28 +619,28 @@ bool CoreAudioPlayback::reset()
     streamFormat.mFormatID = kAudioFormatLinearPCM;
     switch(mDevice.FmtType)
     {
-    case DevFmtUByte:
-        mDevice.FmtType = DevFmtByte;
+    case DevFmtType::UByte:
+        mDevice.FmtType = DevFmtType::Byte;
         [[fallthrough]];
-    case DevFmtByte:
+    case DevFmtType::Byte:
         streamFormat.mFormatFlags |= kAudioFormatFlagIsSignedInteger;
         streamFormat.mBitsPerChannel = 8;
         break;
-    case DevFmtUShort:
-        mDevice.FmtType = DevFmtShort;
+    case DevFmtType::UShort:
+        mDevice.FmtType = DevFmtType::Short;
         [[fallthrough]];
-    case DevFmtShort:
+    case DevFmtType::Short:
         streamFormat.mFormatFlags |= kAudioFormatFlagIsSignedInteger;
         streamFormat.mBitsPerChannel = 16;
         break;
-    case DevFmtUInt:
-        mDevice.FmtType = DevFmtInt;
+    case DevFmtType::UInt:
+        mDevice.FmtType = DevFmtType::Int;
         [[fallthrough]];
-    case DevFmtInt:
+    case DevFmtType::Int:
         streamFormat.mFormatFlags |= kAudioFormatFlagIsSignedInteger;
         streamFormat.mBitsPerChannel = 32;
         break;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         streamFormat.mFormatFlags |= kAudioFormatFlagIsFloat;
         streamFormat.mBitsPerChannel = 32;
         break;
@@ -884,25 +884,25 @@ void CoreAudioCapture::open(std::string_view name)
     requestedFormat.mFormatFlags = kAudioFormatFlagsNativeEndian | kAudioFormatFlagIsPacked;
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
+    case DevFmtType::Byte:
         requestedFormat.mFormatFlags |= kAudioFormatFlagIsSignedInteger;
         [[fallthrough]];
-    case DevFmtUByte:
+    case DevFmtType::UByte:
         requestedFormat.mBitsPerChannel = 8;
         break;
-    case DevFmtShort:
+    case DevFmtType::Short:
         requestedFormat.mFormatFlags |= kAudioFormatFlagIsSignedInteger;
         [[fallthrough]];
-    case DevFmtUShort:
+    case DevFmtType::UShort:
         requestedFormat.mBitsPerChannel = 16;
         break;
-    case DevFmtInt:
+    case DevFmtType::Int:
         requestedFormat.mFormatFlags |= kAudioFormatFlagIsSignedInteger;
         [[fallthrough]];
-    case DevFmtUInt:
+    case DevFmtType::UInt:
         requestedFormat.mBitsPerChannel = 32;
         break;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         requestedFormat.mFormatFlags |= kAudioFormatFlagIsFloat;
         requestedFormat.mBitsPerChannel = 32;
         break;
@@ -910,21 +910,21 @@ void CoreAudioCapture::open(std::string_view name)
 
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono:
+    case DevFmtChannels::Mono:
         requestedFormat.mChannelsPerFrame = 1;
         break;
-    case DevFmtStereo:
+    case DevFmtChannels::Stereo:
         requestedFormat.mChannelsPerFrame = 2;
         break;
 
-    case DevFmtQuad:
-    case DevFmtX51:
-    case DevFmtX61:
-    case DevFmtX71:
-    case DevFmtX714:
-    case DevFmtX7144:
-    case DevFmtX3D71:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Quad:
+    case DevFmtChannels::X51:
+    case DevFmtChannels::X61:
+    case DevFmtChannels::X71:
+    case DevFmtChannels::X714:
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::X3D71:
+    case DevFmtChannels::Ambi3D:
         throw al::backend_exception{al::backend_error::DeviceError, "{} not supported",
             DevFmtChannelsString(mDevice.FmtChans)};
     }

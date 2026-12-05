@@ -235,7 +235,7 @@ void WinMMPlayback::open(std::string_view name)
     auto format = WAVEFORMATEX{};
     do {
         format = WAVEFORMATEX{};
-        if(fmttype == DevFmtFloat)
+        if(fmttype == DevFmtType::Float)
         {
             format.wFormatTag = WAVE_FORMAT_IEEE_FLOAT;
             format.wBitsPerSample = 32;
@@ -243,12 +243,12 @@ void WinMMPlayback::open(std::string_view name)
         else
         {
             format.wFormatTag = WAVE_FORMAT_PCM;
-            if(fmttype == DevFmtUByte || fmttype == DevFmtByte)
+            if(fmttype == DevFmtType::UByte || fmttype == DevFmtType::Byte)
                 format.wBitsPerSample = 8;
             else
                 format.wBitsPerSample = 16;
         }
-        format.nChannels = ((mDevice.FmtChans == DevFmtMono) ? 1 : 2);
+        format.nChannels = ((mDevice.FmtChans == DevFmtChannels::Mono) ? 1 : 2);
         format.nBlockAlign = gsl::narrow_cast<WORD>(format.wBitsPerSample * format.nChannels / 8);
         format.nSamplesPerSec = mDevice.mSampleRate;
         format.nAvgBytesPerSec = format.nSamplesPerSec * format.nBlockAlign;
@@ -259,11 +259,11 @@ void WinMMPlayback::open(std::string_view name)
             std::bit_cast<DWORD_PTR>(this), CALLBACK_FUNCTION);
         if(res == MMSYSERR_NOERROR) break;
 
-        if(fmttype != DevFmtFloat)
+        if(fmttype != DevFmtType::Float)
             throw al::backend_exception{al::backend_error::DeviceError, "waveOutOpen failed: {}",
                 res};
 
-        fmttype = DevFmtShort;
+        fmttype = DevFmtType::Short;
     } while(true);
 
     mFormat = format;
@@ -283,7 +283,7 @@ auto WinMMPlayback::reset() -> bool
     if(mFormat.wFormatTag == WAVE_FORMAT_IEEE_FLOAT)
     {
         if(mFormat.wBitsPerSample == 32)
-            mDevice.FmtType = DevFmtFloat;
+            mDevice.FmtType = DevFmtType::Float;
         else
         {
             ERR("Unhandled IEEE float sample depth: {}", mFormat.wBitsPerSample);
@@ -293,10 +293,10 @@ auto WinMMPlayback::reset() -> bool
     else if(mFormat.wFormatTag == WAVE_FORMAT_PCM)
     {
         if(mFormat.wBitsPerSample == 16)
-            mDevice.FmtType = DevFmtShort;
+            mDevice.FmtType = DevFmtType::Short;
         else if(mFormat.wBitsPerSample == 8)
         {
-            mDevice.FmtType = DevFmtUByte;
+            mDevice.FmtType = DevFmtType::UByte;
             clearval = char{-0x80};
         }
         else
@@ -312,9 +312,9 @@ auto WinMMPlayback::reset() -> bool
     }
 
     if(mFormat.nChannels >= 2)
-        mDevice.FmtChans = DevFmtStereo;
+        mDevice.FmtChans = DevFmtChannels::Stereo;
     else if(mFormat.nChannels == 1)
-        mDevice.FmtChans = DevFmtMono;
+        mDevice.FmtChans = DevFmtChannels::Mono;
     else
     {
         ERR("Unhandled channel count: {}", mFormat.nChannels);
@@ -471,18 +471,18 @@ void WinMMCapture::open(std::string_view name)
 
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono:
-    case DevFmtStereo:
+    case DevFmtChannels::Mono:
+    case DevFmtChannels::Stereo:
         break;
 
-    case DevFmtQuad:
-    case DevFmtX51:
-    case DevFmtX61:
-    case DevFmtX71:
-    case DevFmtX714:
-    case DevFmtX7144:
-    case DevFmtX3D71:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Quad:
+    case DevFmtChannels::X51:
+    case DevFmtChannels::X61:
+    case DevFmtChannels::X71:
+    case DevFmtChannels::X714:
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::X3D71:
+    case DevFmtChannels::Ambi3D:
         throw al::backend_exception{al::backend_error::DeviceError, "{} capture not supported",
             DevFmtChannelsString(mDevice.FmtChans)};
     }
@@ -490,23 +490,23 @@ void WinMMCapture::open(std::string_view name)
     auto clearval = char{0};
     switch(mDevice.FmtType)
     {
-    case DevFmtUByte:
+    case DevFmtType::UByte:
         clearval = char{-0x80};
         [[fallthrough]];
-    case DevFmtShort:
-    case DevFmtInt:
-    case DevFmtFloat:
+    case DevFmtType::Short:
+    case DevFmtType::Int:
+    case DevFmtType::Float:
         break;
 
-    case DevFmtByte:
-    case DevFmtUShort:
-    case DevFmtUInt:
+    case DevFmtType::Byte:
+    case DevFmtType::UShort:
+    case DevFmtType::UInt:
         throw al::backend_exception{al::backend_error::DeviceError, "{} samples not supported",
             DevFmtTypeString(mDevice.FmtType)};
     }
 
     mFormat = WAVEFORMATEX{};
-    mFormat.wFormatTag = (mDevice.FmtType == DevFmtFloat) ?
+    mFormat.wFormatTag = (mDevice.FmtType == DevFmtType::Float) ?
         WAVE_FORMAT_IEEE_FLOAT : WAVE_FORMAT_PCM;
     mFormat.nChannels = gsl::narrow_cast<WORD>(mDevice.channelsFromFmt());
     mFormat.wBitsPerSample = gsl::narrow_cast<WORD>(mDevice.bytesFromFmt() * 8);

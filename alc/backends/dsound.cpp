@@ -369,22 +369,22 @@ auto DSoundPlayback::reset() -> bool
 
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
-        mDevice.FmtType = DevFmtUByte;
+    case DevFmtType::Byte:
+        mDevice.FmtType = DevFmtType::UByte;
         break;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         if(mDevice.mFlags.test(DeviceFlag::SampleTypeRequest))
             break;
         [[fallthrough]];
-    case DevFmtUShort:
-        mDevice.FmtType = DevFmtShort;
+    case DevFmtType::UShort:
+        mDevice.FmtType = DevFmtType::Short;
         break;
-    case DevFmtUInt:
-        mDevice.FmtType = DevFmtInt;
+    case DevFmtType::UInt:
+        mDevice.FmtType = DevFmtType::Int;
         break;
-    case DevFmtUByte:
-    case DevFmtShort:
-    case DevFmtInt:
+    case DevFmtType::UByte:
+    case DevFmtType::Short:
+    case DevFmtType::Int:
         break;
     }
 
@@ -399,15 +399,15 @@ auto DSoundPlayback::reset() -> bool
     if(!mDevice.mFlags.test(DeviceFlag::ChannelsRequest))
     {
         if(speakers == DSSPEAKER_MONO)
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         else if(speakers == DSSPEAKER_STEREO || speakers == DSSPEAKER_HEADPHONE)
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         else if(speakers == DSSPEAKER_QUAD)
-            mDevice.FmtChans = DevFmtQuad;
+            mDevice.FmtChans = DevFmtChannels::Quad;
         else if(speakers == DSSPEAKER_5POINT1_SURROUND || speakers == DSSPEAKER_5POINT1_BACK)
-            mDevice.FmtChans = DevFmtX51;
+            mDevice.FmtChans = DevFmtChannels::X51;
         else if(speakers == DSSPEAKER_7POINT1 || speakers == DSSPEAKER_7POINT1_SURROUND)
-            mDevice.FmtChans = DevFmtX71;
+            mDevice.FmtChans = DevFmtChannels::X71;
         else
             ERR("Unknown system speaker config: {:#x}", speakers);
     }
@@ -416,18 +416,18 @@ auto DSoundPlayback::reset() -> bool
 
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono: OutputType.dwChannelMask = MONO; break;
-    case DevFmtAmbi3D: mDevice.FmtChans = DevFmtStereo;
+    case DevFmtChannels::Mono: OutputType.dwChannelMask = MONO; break;
+    case DevFmtChannels::Ambi3D: mDevice.FmtChans = DevFmtChannels::Stereo;
         [[fallthrough]];
-    case DevFmtStereo: OutputType.dwChannelMask = STEREO; break;
-    case DevFmtQuad: OutputType.dwChannelMask = QUAD; break;
-    case DevFmtX51: OutputType.dwChannelMask = isRear51 ? X5DOT1REAR : X5DOT1; break;
-    case DevFmtX61: OutputType.dwChannelMask = X6DOT1; break;
-    case DevFmtX71: OutputType.dwChannelMask = X7DOT1; break;
-    case DevFmtX7144: mDevice.FmtChans = DevFmtX714;
+    case DevFmtChannels::Stereo: OutputType.dwChannelMask = STEREO; break;
+    case DevFmtChannels::Quad: OutputType.dwChannelMask = QUAD; break;
+    case DevFmtChannels::X51: OutputType.dwChannelMask = isRear51 ? X5DOT1REAR : X5DOT1; break;
+    case DevFmtChannels::X61: OutputType.dwChannelMask = X6DOT1; break;
+    case DevFmtChannels::X71: OutputType.dwChannelMask = X7DOT1; break;
+    case DevFmtChannels::X7144: mDevice.FmtChans = DevFmtChannels::X714;
         [[fallthrough]];
-    case DevFmtX714: OutputType.dwChannelMask = X7DOT1DOT4; break;
-    case DevFmtX3D71: OutputType.dwChannelMask = X7DOT1; break;
+    case DevFmtChannels::X714: OutputType.dwChannelMask = X7DOT1DOT4; break;
+    case DevFmtChannels::X3D71: OutputType.dwChannelMask = X7DOT1; break;
     }
 
     do {
@@ -442,13 +442,13 @@ auto DSoundPlayback::reset() -> bool
             OutputType.Format.nBlockAlign;
         OutputType.Format.cbSize = 0;
 
-        if(OutputType.Format.nChannels > 2 || mDevice.FmtType == DevFmtFloat)
+        if(OutputType.Format.nChannels > 2 || mDevice.FmtType == DevFmtType::Float)
         {
             OutputType.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
             /* NOLINTNEXTLINE(cppcoreguidelines-pro-type-union-access) */
             OutputType.Samples.wValidBitsPerSample = OutputType.Format.wBitsPerSample;
             OutputType.Format.cbSize = sizeof(WAVEFORMATEXTENSIBLE) - sizeof(WAVEFORMATEX);
-            if(mDevice.FmtType == DevFmtFloat)
+            if(mDevice.FmtType == DevFmtType::Float)
                 OutputType.SubFormat = KSDATAFORMAT_SUBTYPE_IEEE_FLOAT;
             else
                 OutputType.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
@@ -484,9 +484,9 @@ auto DSoundPlayback::reset() -> bool
         DSBDescription.lpwfxFormat = &OutputType.Format;
 
         hr = mDS->CreateSoundBuffer(&DSBDescription, al::out_ptr(mBuffer), nullptr);
-        if(SUCCEEDED(hr) || mDevice.FmtType != DevFmtFloat)
+        if(SUCCEEDED(hr) || mDevice.FmtType != DevFmtType::Float)
             break;
-        mDevice.FmtType = DevFmtShort;
+        mDevice.FmtType = DevFmtType::Short;
     } while(FAILED(hr));
 
     if(SUCCEEDED(hr))
@@ -610,33 +610,33 @@ void DSoundCapture::open(std::string_view name)
 
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
-    case DevFmtUShort:
-    case DevFmtUInt:
+    case DevFmtType::Byte:
+    case DevFmtType::UShort:
+    case DevFmtType::UInt:
         WARN("{} capture samples not supported", DevFmtTypeString(mDevice.FmtType));
         throw al::backend_exception{al::backend_error::DeviceError,
             "{} capture samples not supported", DevFmtTypeString(mDevice.FmtType)};
 
-    case DevFmtUByte:
-    case DevFmtShort:
-    case DevFmtInt:
-    case DevFmtFloat:
+    case DevFmtType::UByte:
+    case DevFmtType::Short:
+    case DevFmtType::Int:
+    case DevFmtType::Float:
         break;
     }
 
     auto InputType = WAVEFORMATEXTENSIBLE{};
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono: InputType.dwChannelMask = MONO; break;
-    case DevFmtStereo: InputType.dwChannelMask = STEREO; break;
-    case DevFmtQuad: InputType.dwChannelMask = QUAD; break;
-    case DevFmtX51: InputType.dwChannelMask = X5DOT1; break;
-    case DevFmtX61: InputType.dwChannelMask = X6DOT1; break;
-    case DevFmtX71: InputType.dwChannelMask = X7DOT1; break;
-    case DevFmtX714: InputType.dwChannelMask = X7DOT1DOT4; break;
-    case DevFmtX7144:
-    case DevFmtX3D71:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::Mono: InputType.dwChannelMask = MONO; break;
+    case DevFmtChannels::Stereo: InputType.dwChannelMask = STEREO; break;
+    case DevFmtChannels::Quad: InputType.dwChannelMask = QUAD; break;
+    case DevFmtChannels::X51: InputType.dwChannelMask = X5DOT1; break;
+    case DevFmtChannels::X61: InputType.dwChannelMask = X6DOT1; break;
+    case DevFmtChannels::X71: InputType.dwChannelMask = X7DOT1; break;
+    case DevFmtChannels::X714: InputType.dwChannelMask = X7DOT1DOT4; break;
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::X3D71:
+    case DevFmtChannels::Ambi3D:
         WARN("{} capture not supported", DevFmtChannelsString(mDevice.FmtChans));
         throw al::backend_exception{al::backend_error::DeviceError, "{} capture not supported",
             DevFmtChannelsString(mDevice.FmtChans)};
@@ -653,12 +653,12 @@ void DSoundCapture::open(std::string_view name)
     InputType.Format.cbSize = 0;
     /* NOLINTNEXTLINE(cppcoreguidelines-pro-type-union-access) */
     InputType.Samples.wValidBitsPerSample = InputType.Format.wBitsPerSample;
-    if(mDevice.FmtType == DevFmtFloat)
+    if(mDevice.FmtType == DevFmtType::Float)
         InputType.SubFormat = KSDATAFORMAT_SUBTYPE_IEEE_FLOAT;
     else
         InputType.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
 
-    if(InputType.Format.nChannels > 2 || mDevice.FmtType == DevFmtFloat)
+    if(InputType.Format.nChannels > 2 || mDevice.FmtType == DevFmtType::Float)
     {
         InputType.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
         InputType.Format.cbSize = sizeof(WAVEFORMATEXTENSIBLE) - sizeof(WAVEFORMATEX);

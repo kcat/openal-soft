@@ -697,8 +697,8 @@ auto Context::eax_detect_speaker_configuration() const -> eax_ulong
 
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono: return SPEAKERS_2;
-    case DevFmtStereo:
+    case DevFmtChannels::Mono: return SPEAKERS_2;
+    case DevFmtChannels::Stereo:
         /* Pretend HEADPHONES if using UHJ or TSME output, since they provide
          * virtual surround output like HRTF (TSME also including height).
          */
@@ -708,25 +708,25 @@ auto Context::eax_detect_speaker_configuration() const -> eax_ulong
             or std::holds_alternative<TsmePostProcess>(mDevice.mPostProcess))
             return HEADPHONES;
         return SPEAKERS_2;
-    case DevFmtQuad: return SPEAKERS_4;
-    case DevFmtX51: return SPEAKERS_5;
-    case DevFmtX61: return SPEAKERS_6;
-    case DevFmtX71: return SPEAKERS_7;
+    case DevFmtChannels::Quad: return SPEAKERS_4;
+    case DevFmtChannels::X51: return SPEAKERS_5;
+    case DevFmtChannels::X61: return SPEAKERS_6;
+    case DevFmtChannels::X71: return SPEAKERS_7;
     /* 7.1.4(.4) is compatible with 7.1. This could instead be HEADPHONES to
      * suggest with-height surround sound (like HRTF).
      */
-    case DevFmtX714: return SPEAKERS_7;
-    case DevFmtX7144: return SPEAKERS_7;
+    case DevFmtChannels::X714: return SPEAKERS_7;
+    case DevFmtChannels::X7144: return SPEAKERS_7;
     /* 3D7.1 is only compatible with 5.1. This could instead be HEADPHONES to
      * suggest full-sphere surround sound (like HRTF).
      */
-    case DevFmtX3D71: return SPEAKERS_5;
+    case DevFmtChannels::X3D71: return SPEAKERS_5;
     /* This could also be HEADPHONES, since headphones-based HRTF and Ambi3D
      * provide full-sphere surround sound. That depends on whether apps are
      * more likely to consider headphones or 7.1 for with-height surround sound
      * support.
      */
-    case DevFmtAmbi3D: return SPEAKERS_7;
+    case DevFmtChannels::Ambi3D: return SPEAKERS_7;
     }
     ERR(EAX_PREFIX "Unexpected device channel format {:#x}", al::to_underlying(mDevice.FmtChans));
     return HEADPHONES;

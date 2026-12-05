@@ -1166,13 +1166,13 @@ void DuplicateSamples(std::span<BYTE> const insamples, DevFmtType const samplety
 {
     switch(sampletype)
     {
-    case DevFmtByte: return DuplicateSamples<char>(insamples, step);
-    case DevFmtUByte: return DuplicateSamples<unsigned char>(insamples, step);
-    case DevFmtShort: return DuplicateSamples<short>(insamples, step);
-    case DevFmtUShort: return DuplicateSamples<unsigned short>(insamples, step);
-    case DevFmtInt: return DuplicateSamples<int>(insamples, step);
-    case DevFmtUInt: return DuplicateSamples<unsigned int>(insamples, step);
-    case DevFmtFloat: return DuplicateSamples<float>(insamples, step);
+    case DevFmtType::Byte: return DuplicateSamples<char>(insamples, step);
+    case DevFmtType::UByte: return DuplicateSamples<unsigned char>(insamples, step);
+    case DevFmtType::Short: return DuplicateSamples<short>(insamples, step);
+    case DevFmtType::UShort: return DuplicateSamples<unsigned short>(insamples, step);
+    case DevFmtType::Int: return DuplicateSamples<int>(insamples, step);
+    case DevFmtType::UInt: return DuplicateSamples<unsigned int>(insamples, step);
+    case DevFmtType::Float: return DuplicateSamples<float>(insamples, step);
     }
 }
 
@@ -1707,7 +1707,7 @@ void WasapiPlayback::finalizeFormat(WAVEFORMATEXTENSIBLE &OutputType)
          */
         switch(mDevice.FmtChans)
         {
-        case DevFmtMono:
+        case DevFmtChannels::Mono:
             chansok = (chancount >= 1 && ((chanmask&MonoMask) == MONO || !chanmask));
             if(!chansok && chancount >= 2 && (chanmask&StereoMask) == STEREO)
             {
@@ -1716,52 +1716,52 @@ void WasapiPlayback::finalizeFormat(WAVEFORMATEXTENSIBLE &OutputType)
                 mMonoUpsample = true;
             }
             break;
-        case DevFmtStereo:
+        case DevFmtChannels::Stereo:
             chansok = (chancount >= 2 && ((chanmask&StereoMask) == STEREO || !chanmask));
             break;
-        case DevFmtQuad:
+        case DevFmtChannels::Quad:
             chansok = (chancount >= 4 && ((chanmask&QuadMask) == QUAD || !chanmask));
             break;
-        case DevFmtX51:
+        case DevFmtChannels::X51:
             chansok = (chancount >= 6 && ((chanmask&X51Mask) == X5DOT1
                     || (chanmask&X51RearMask) == X5DOT1REAR || !chanmask));
             break;
-        case DevFmtX61:
+        case DevFmtChannels::X61:
             chansok = (chancount >= 7 && ((chanmask&X61Mask) == X6DOT1 || !chanmask));
             break;
-        case DevFmtX71:
-        case DevFmtX3D71:
+        case DevFmtChannels::X71:
+        case DevFmtChannels::X3D71:
             chansok = (chancount >= 8 && ((chanmask&X71Mask) == X7DOT1 || !chanmask));
             break;
-        case DevFmtX714:
+        case DevFmtChannels::X714:
             chansok = (chancount >= 12 && ((chanmask&X714Mask) == X7DOT1DOT4 || !chanmask));
-        case DevFmtX7144:
-        case DevFmtAmbi3D:
+        case DevFmtChannels::X7144:
+        case DevFmtChannels::Ambi3D:
             break;
         }
     }
     if(!chansok)
     {
         if(chancount >= 12 && (chanmask&X714Mask) == X7DOT1DOT4)
-            mDevice.FmtChans = DevFmtX714;
+            mDevice.FmtChans = DevFmtChannels::X714;
         else if(chancount >= 8 && (chanmask&X71Mask) == X7DOT1)
-            mDevice.FmtChans = DevFmtX71;
+            mDevice.FmtChans = DevFmtChannels::X71;
         else if(chancount >= 7 && (chanmask&X61Mask) == X6DOT1)
-            mDevice.FmtChans = DevFmtX61;
+            mDevice.FmtChans = DevFmtChannels::X61;
         else if(chancount >= 6 && ((chanmask&X51Mask) == X5DOT1
             || (chanmask&X51RearMask) == X5DOT1REAR))
-            mDevice.FmtChans = DevFmtX51;
+            mDevice.FmtChans = DevFmtChannels::X51;
         else if(chancount >= 4 && (chanmask&QuadMask) == QUAD)
-            mDevice.FmtChans = DevFmtQuad;
+            mDevice.FmtChans = DevFmtChannels::Quad;
         else if(chancount >= 2 && ((chanmask&StereoMask) == STEREO || !chanmask))
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         else if(chancount >= 1 && ((chanmask&MonoMask) == MONO || !chanmask))
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         else
         {
             ERR("Unhandled extensible channels: {} -- {:#08x}", OutputType.Format.nChannels,
                 OutputType.dwChannelMask);
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
             OutputType.Format.nChannels = 2;
             OutputType.dwChannelMask = STEREO;
         }
@@ -1770,26 +1770,26 @@ void WasapiPlayback::finalizeFormat(WAVEFORMATEXTENSIBLE &OutputType)
     if(IsEqualGUID(OutputType.SubFormat, KSDATAFORMAT_SUBTYPE_PCM))
     {
         if(OutputType.Format.wBitsPerSample == 8)
-            mDevice.FmtType = DevFmtUByte;
+            mDevice.FmtType = DevFmtType::UByte;
         else if(OutputType.Format.wBitsPerSample == 16)
-            mDevice.FmtType = DevFmtShort;
+            mDevice.FmtType = DevFmtType::Short;
         else if(OutputType.Format.wBitsPerSample == 32)
-            mDevice.FmtType = DevFmtInt;
+            mDevice.FmtType = DevFmtType::Int;
         else
         {
-            mDevice.FmtType = DevFmtShort;
+            mDevice.FmtType = DevFmtType::Short;
             OutputType.Format.wBitsPerSample = 16;
         }
     }
     else if(IsEqualGUID(OutputType.SubFormat, KSDATAFORMAT_SUBTYPE_IEEE_FLOAT))
     {
-        mDevice.FmtType = DevFmtFloat;
+        mDevice.FmtType = DevFmtType::Float;
         OutputType.Format.wBitsPerSample = 32;
     }
     else
     {
         ERR("Unhandled format sub-type: {}", GuidPrinter{OutputType.SubFormat}.str());
-        mDevice.FmtType = DevFmtShort;
+        mDevice.FmtType = DevFmtType::Short;
         if(OutputType.Format.wFormatTag != WAVE_FORMAT_EXTENSIBLE)
             OutputType.Format.wFormatTag = WAVE_FORMAT_PCM;
         OutputType.Format.wBitsPerSample = 16;
@@ -1897,17 +1897,16 @@ auto WasapiPlayback::initSpatial(DeviceHelper &helper, DeviceHandle &mmdev, Spat
     {
         switch(chans)
         {
-        case DevFmtMono: return ChannelMask_Mono;
-        case DevFmtStereo: return ChannelMask_Stereo;
-        case DevFmtQuad: return ChannelMask_Quad;
-        case DevFmtX51: return ChannelMask_X51;
-        case DevFmtX61: return ChannelMask_X61;
-        case DevFmtX3D71: [[fallthrough]];
-        case DevFmtX71: return ChannelMask_X71;
-        case DevFmtX714: return ChannelMask_X714;
-        case DevFmtX7144: return ChannelMask_X7144;
-        case DevFmtAmbi3D:
-            break;
+        case DevFmtChannels::Mono: return ChannelMask_Mono;
+        case DevFmtChannels::Stereo: return ChannelMask_Stereo;
+        case DevFmtChannels::Quad: return ChannelMask_Quad;
+        case DevFmtChannels::X51: return ChannelMask_X51;
+        case DevFmtChannels::X61: return ChannelMask_X61;
+        case DevFmtChannels::X3D71: [[fallthrough]];
+        case DevFmtChannels::X71: return ChannelMask_X71;
+        case DevFmtChannels::X714: return ChannelMask_X714;
+        case DevFmtChannels::X7144: return ChannelMask_X7144;
+        case DevFmtChannels::Ambi3D: break;
         }
         return ChannelMask_Stereo;
     };
@@ -1932,10 +1931,10 @@ auto WasapiPlayback::initSpatial(DeviceHelper &helper, DeviceHandle &mmdev, Spat
     audio.mStaticMask = streamParams.StaticObjectTypeMask;
     mFormat = OutputType;
 
-    mDevice.FmtType = DevFmtFloat;
+    mDevice.FmtType = DevFmtType::Float;
     mDevice.mFlags.reset(DeviceFlag::DirectEar).set(DeviceFlag::Virtualization);
     if(streamParams.StaticObjectTypeMask == ChannelMask_Stereo)
-        mDevice.FmtChans = DevFmtStereo;
+        mDevice.FmtChans = DevFmtChannels::Stereo;
     if(!ConfigValueBool(mDevice.mDeviceName, "wasapi", "allow-resampler").value_or(true))
         mDevice.mSampleRate = gsl::narrow_cast<unsigned>(OutputType.Format.nSamplesPerSec);
     else
@@ -2053,24 +2052,24 @@ auto WasapiPlayback::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
         const auto chancount = OutputType.Format.nChannels;
         const auto chanmask = OutputType.dwChannelMask;
         if(chancount >= 12 && (chanmask&X714Mask) == X7DOT1DOT4)
-            mDevice.FmtChans = DevFmtX714;
+            mDevice.FmtChans = DevFmtChannels::X714;
         else if(chancount >= 8 && (chanmask&X71Mask) == X7DOT1)
-            mDevice.FmtChans = DevFmtX71;
+            mDevice.FmtChans = DevFmtChannels::X71;
         else if(chancount >= 7 && (chanmask&X61Mask) == X6DOT1)
-            mDevice.FmtChans = DevFmtX61;
+            mDevice.FmtChans = DevFmtChannels::X61;
         else if(chancount >= 6 && (chanmask&X51Mask) == X5DOT1)
-            mDevice.FmtChans = DevFmtX51;
+            mDevice.FmtChans = DevFmtChannels::X51;
         else if(chancount >= 6 && (chanmask&X51RearMask) == X5DOT1REAR)
         {
-            mDevice.FmtChans = DevFmtX51;
+            mDevice.FmtChans = DevFmtChannels::X51;
             isRear51 = true;
         }
         else if(chancount >= 4 && (chanmask&QuadMask) == QUAD)
-            mDevice.FmtChans = DevFmtQuad;
+            mDevice.FmtChans = DevFmtChannels::Quad;
         else if(chancount >= 2 && ((chanmask&StereoMask) == STEREO || !chanmask))
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         else if(chancount >= 1 && ((chanmask&MonoMask) == MONO || !chanmask))
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         else
             ERR("Unhandled channel config: {} -- {:#08x}", chancount, chanmask);
     }
@@ -2085,66 +2084,66 @@ auto WasapiPlayback::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
     OutputType.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono:
+    case DevFmtChannels::Mono:
         OutputType.Format.nChannels = 1;
         OutputType.dwChannelMask = MONO;
         break;
-    case DevFmtAmbi3D:
-        mDevice.FmtChans = DevFmtStereo;
+    case DevFmtChannels::Ambi3D:
+        mDevice.FmtChans = DevFmtChannels::Stereo;
         [[fallthrough]];
-    case DevFmtStereo:
+    case DevFmtChannels::Stereo:
         OutputType.Format.nChannels = 2;
         OutputType.dwChannelMask = STEREO;
         break;
-    case DevFmtQuad:
+    case DevFmtChannels::Quad:
         OutputType.Format.nChannels = 4;
         OutputType.dwChannelMask = QUAD;
         break;
-    case DevFmtX51:
+    case DevFmtChannels::X51:
         OutputType.Format.nChannels = 6;
         OutputType.dwChannelMask = isRear51 ? X5DOT1REAR : X5DOT1;
         break;
-    case DevFmtX61:
+    case DevFmtChannels::X61:
         OutputType.Format.nChannels = 7;
         OutputType.dwChannelMask = X6DOT1;
         break;
-    case DevFmtX71:
-    case DevFmtX3D71:
+    case DevFmtChannels::X71:
+    case DevFmtChannels::X3D71:
         OutputType.Format.nChannels = 8;
         OutputType.dwChannelMask = X7DOT1;
         break;
-    case DevFmtX7144:
-        mDevice.FmtChans = DevFmtX714;
+    case DevFmtChannels::X7144:
+        mDevice.FmtChans = DevFmtChannels::X714;
         [[fallthrough]];
-    case DevFmtX714:
+    case DevFmtChannels::X714:
         OutputType.Format.nChannels = 12;
         OutputType.dwChannelMask = X7DOT1DOT4;
         break;
     }
     switch(mDevice.FmtType)
     {
-    case DevFmtByte:
-        mDevice.FmtType = DevFmtUByte;
+    case DevFmtType::Byte:
+        mDevice.FmtType = DevFmtType::UByte;
         [[fallthrough]];
-    case DevFmtUByte:
+    case DevFmtType::UByte:
         OutputType.Format.wBitsPerSample = 8;
         OutputType.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
         break;
-    case DevFmtUShort:
-        mDevice.FmtType = DevFmtShort;
+    case DevFmtType::UShort:
+        mDevice.FmtType = DevFmtType::Short;
         [[fallthrough]];
-    case DevFmtShort:
+    case DevFmtType::Short:
         OutputType.Format.wBitsPerSample = 16;
         OutputType.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
         break;
-    case DevFmtUInt:
-        mDevice.FmtType = DevFmtInt;
+    case DevFmtType::UInt:
+        mDevice.FmtType = DevFmtType::Int;
         [[fallthrough]];
-    case DevFmtInt:
+    case DevFmtType::Int:
         OutputType.Format.wBitsPerSample = 32;
         OutputType.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
         break;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         OutputType.Format.wBitsPerSample = 32;
         OutputType.SubFormat = KSDATAFORMAT_SUBTYPE_IEEE_FLOAT;
         break;
@@ -2172,9 +2171,9 @@ auto WasapiPlayback::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
              * back a supported format. However, a common failure is an
              * unsupported sample type, so try a fallback to 16-bit int.
              */
-            if(hr == AUDCLNT_E_UNSUPPORTED_FORMAT && mDevice.FmtType != DevFmtShort)
+            if(hr == AUDCLNT_E_UNSUPPORTED_FORMAT && mDevice.FmtType != DevFmtType::Short)
             {
-                mDevice.FmtType = DevFmtShort;
+                mDevice.FmtType = DevFmtType::Short;
 
                 OutputType.Format.wBitsPerSample = 16;
                 OutputType.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
@@ -2754,59 +2753,59 @@ auto WasapiCapture::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
     InputType.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
     switch(mDevice.FmtChans)
     {
-    case DevFmtMono:
+    case DevFmtChannels::Mono:
         InputType.Format.nChannels = 1;
         InputType.dwChannelMask = MONO;
         break;
-    case DevFmtStereo:
+    case DevFmtChannels::Stereo:
         InputType.Format.nChannels = 2;
         InputType.dwChannelMask = STEREO;
         break;
-    case DevFmtQuad:
+    case DevFmtChannels::Quad:
         InputType.Format.nChannels = 4;
         InputType.dwChannelMask = QUAD;
         break;
-    case DevFmtX51:
+    case DevFmtChannels::X51:
         InputType.Format.nChannels = 6;
         InputType.dwChannelMask = isRear51 ? X5DOT1REAR : X5DOT1;
         break;
-    case DevFmtX61:
+    case DevFmtChannels::X61:
         InputType.Format.nChannels = 7;
         InputType.dwChannelMask = X6DOT1;
         break;
-    case DevFmtX71:
+    case DevFmtChannels::X71:
         InputType.Format.nChannels = 8;
         InputType.dwChannelMask = X7DOT1;
         break;
-    case DevFmtX714:
+    case DevFmtChannels::X714:
         InputType.Format.nChannels = 12;
         InputType.dwChannelMask = X7DOT1DOT4;
         break;
 
-    case DevFmtX7144:
-    case DevFmtX3D71:
-    case DevFmtAmbi3D:
+    case DevFmtChannels::X7144:
+    case DevFmtChannels::X3D71:
+    case DevFmtChannels::Ambi3D:
         return E_FAIL;
     }
     switch(mDevice.FmtType)
     {
     /* NOTE: Signedness doesn't matter, the converter will handle it. */
-    case DevFmtByte:
-    case DevFmtUByte:
+    case DevFmtType::Byte:
+    case DevFmtType::UByte:
         InputType.Format.wBitsPerSample = 8;
         InputType.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
         break;
-    case DevFmtShort:
-    case DevFmtUShort:
+    case DevFmtType::Short:
+    case DevFmtType::UShort:
         InputType.Format.wBitsPerSample = 16;
         InputType.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
         break;
-    case DevFmtInt:
-    case DevFmtUInt:
+    case DevFmtType::Int:
+    case DevFmtType::UInt:
         InputType.Format.wBitsPerSample = 32;
         InputType.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
         break;
-    case DevFmtFloat:
+    case DevFmtType::Float:
         InputType.Format.wBitsPerSample = 32;
         InputType.SubFormat = KSDATAFORMAT_SUBTYPE_IEEE_FLOAT;
         break;
@@ -2850,29 +2849,29 @@ auto WasapiCapture::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
             switch(device.FmtChans)
             {
             /* If the device wants mono, we can handle any input. */
-            case DevFmtMono:
+            case DevFmtChannels::Mono:
                 return true;
             /* If the device wants stereo, we can handle mono or stereo input. */
-            case DevFmtStereo:
+            case DevFmtChannels::Stereo:
                 return (chancount == 2 && (chanmask == 0 || (chanmask&StereoMask) == STEREO))
                     || (chancount == 1 && (chanmask&MonoMask) == MONO);
             /* Otherwise, the device must match the input type. */
-            case DevFmtQuad:
+            case DevFmtChannels::Quad:
                 return (chancount == 4 && (chanmask == 0 || (chanmask&QuadMask) == QUAD));
             /* 5.1 (Side) and 5.1 (Rear) are interchangeable here. */
-            case DevFmtX51:
+            case DevFmtChannels::X51:
                 return (chancount == 6 && (chanmask == 0 || (chanmask&X51Mask) == X5DOT1
                         || (chanmask&X51RearMask) == X5DOT1REAR));
-            case DevFmtX61:
+            case DevFmtChannels::X61:
                 return (chancount == 7 && (chanmask == 0 || (chanmask&X61Mask) == X6DOT1));
-            case DevFmtX71:
-            case DevFmtX3D71:
+            case DevFmtChannels::X71:
+            case DevFmtChannels::X3D71:
                 return (chancount == 8 && (chanmask == 0 || (chanmask&X71Mask) == X7DOT1));
-            case DevFmtX714:
+            case DevFmtChannels::X714:
                 return (chancount == 12 && (chanmask == 0 || (chanmask&X714Mask) == X7DOT1DOT4));
-            case DevFmtX7144:
+            case DevFmtChannels::X7144:
                 return (chancount == 16 && chanmask == 0);
-            case DevFmtAmbi3D:
+            case DevFmtChannels::Ambi3D:
                 return (chanmask == 0 && chancount == device.channelsFromFmt());
             }
             return false;
@@ -2892,11 +2891,11 @@ auto WasapiCapture::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
     if(IsEqualGUID(InputType.SubFormat, KSDATAFORMAT_SUBTYPE_PCM))
     {
         if(InputType.Format.wBitsPerSample == 8)
-            srcType = DevFmtUByte;
+            srcType = DevFmtType::UByte;
         else if(InputType.Format.wBitsPerSample == 16)
-            srcType = DevFmtShort;
+            srcType = DevFmtType::Short;
         else if(InputType.Format.wBitsPerSample == 32)
-            srcType = DevFmtInt;
+            srcType = DevFmtType::Int;
         else
         {
             ERR("Unhandled integer bit depth: {}", InputType.Format.wBitsPerSample);
@@ -2906,7 +2905,7 @@ auto WasapiCapture::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
     else if(IsEqualGUID(InputType.SubFormat, KSDATAFORMAT_SUBTYPE_IEEE_FLOAT))
     {
         if(InputType.Format.wBitsPerSample == 32)
-            srcType = DevFmtFloat;
+            srcType = DevFmtType::Float;
         else
         {
             ERR("Unhandled float bit depth: {}", InputType.Format.wBitsPerSample);
@@ -2919,7 +2918,7 @@ auto WasapiCapture::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
         return E_FAIL;
     }
 
-    if(mDevice.FmtChans == DevFmtMono && InputType.Format.nChannels != 1)
+    if(mDevice.FmtChans == DevFmtChannels::Mono && InputType.Format.nChannels != 1)
     {
         auto chanmask = (1u<<InputType.Format.nChannels) - 1u;
         /* Exclude LFE from the downmix. */
@@ -2936,13 +2935,13 @@ auto WasapiCapture::resetProxy(DeviceHelper &helper, DeviceHandle &mmdev,
         /* The channel converter always outputs float, so change the input type
          * for the resampler/type-converter.
          */
-        srcType = DevFmtFloat;
+        srcType = DevFmtType::Float;
     }
-    else if(mDevice.FmtChans == DevFmtStereo && InputType.Format.nChannels == 1)
+    else if(mDevice.FmtChans == DevFmtChannels::Stereo && InputType.Format.nChannels == 1)
     {
         mChannelConv = ChannelConverter{srcType, 1, 0x1, mDevice.FmtChans};
         TRACE("Created {} mono-to-stereo converter", DevFmtTypeString(srcType));
-        srcType = DevFmtFloat;
+        srcType = DevFmtType::Float;
     }
 
     if(mDevice.mSampleRate != InputType.Format.nSamplesPerSec || mDevice.FmtType != srcType)

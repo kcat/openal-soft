@@ -187,13 +187,13 @@ void PortPlayback::createStream(PaDeviceIndex const deviceid)
         mDevice.channelsFromFmt()));
     switch(mDevice.FmtType)
     {
-    case DevFmtByte: params.sampleFormat = paInt8; break;
-    case DevFmtUByte: params.sampleFormat = paUInt8; break;
-    case DevFmtUShort: [[fallthrough]];
-    case DevFmtShort: params.sampleFormat = paInt16; break;
-    case DevFmtUInt: [[fallthrough]];
-    case DevFmtInt: params.sampleFormat = paInt32; break;
-    case DevFmtFloat: params.sampleFormat = paFloat32; break;
+    case DevFmtType::Byte: params.sampleFormat = paInt8; break;
+    case DevFmtType::UByte: params.sampleFormat = paUInt8; break;
+    case DevFmtType::UShort: [[fallthrough]];
+    case DevFmtType::Short: params.sampleFormat = paInt16; break;
+    case DevFmtType::UInt: [[fallthrough]];
+    case DevFmtType::Int: params.sampleFormat = paInt32; break;
+    case DevFmtType::Float: params.sampleFormat = paFloat32; break;
     }
     params.updateSize = mDevice.mUpdateSize;
 
@@ -269,11 +269,11 @@ bool PortPlayback::reset()
 
     switch(mParams.sampleFormat)
     {
-    case paFloat32: mDevice.FmtType = DevFmtFloat; break;
-    case paInt32: mDevice.FmtType = DevFmtInt; break;
-    case paInt16: mDevice.FmtType = DevFmtShort; break;
-    case paInt8: mDevice.FmtType = DevFmtByte; break;
-    case paUInt8: mDevice.FmtType = DevFmtUByte; break;
+    case paFloat32: mDevice.FmtType = DevFmtType::Float; break;
+    case paInt32: mDevice.FmtType = DevFmtType::Int; break;
+    case paInt16: mDevice.FmtType = DevFmtType::Short; break;
+    case paInt8: mDevice.FmtType = DevFmtType::Byte; break;
+    case paUInt8: mDevice.FmtType = DevFmtType::UByte; break;
     default:
         ERR("Unexpected PortAudio sample format: {}", mParams.sampleFormat);
         throw al::backend_exception{al::backend_error::NoDevice, "Invalid sample format: {}",
@@ -283,9 +283,9 @@ bool PortPlayback::reset()
     if(std::cmp_not_equal(mParams.channelCount, mDevice.channelsFromFmt()))
     {
         if(mParams.channelCount >= 2)
-            mDevice.FmtChans = DevFmtStereo;
+            mDevice.FmtChans = DevFmtChannels::Stereo;
         else if(mParams.channelCount == 1)
-            mDevice.FmtChans = DevFmtMono;
+            mDevice.FmtChans = DevFmtChannels::Mono;
         mDevice.mAmbiOrder = 0;
     }
 
@@ -395,13 +395,13 @@ void PortCapture::open(std::string_view name)
 
     switch(mDevice.FmtType)
     {
-    case DevFmtByte: mParams.sampleFormat = paInt8; break;
-    case DevFmtUByte: mParams.sampleFormat = paUInt8; break;
-    case DevFmtShort: mParams.sampleFormat = paInt16; break;
-    case DevFmtInt: mParams.sampleFormat = paInt32; break;
-    case DevFmtFloat: mParams.sampleFormat = paFloat32; break;
-    case DevFmtUInt:
-    case DevFmtUShort:
+    case DevFmtType::Byte: mParams.sampleFormat = paInt8; break;
+    case DevFmtType::UByte: mParams.sampleFormat = paUInt8; break;
+    case DevFmtType::Short: mParams.sampleFormat = paInt16; break;
+    case DevFmtType::Int: mParams.sampleFormat = paInt32; break;
+    case DevFmtType::Float: mParams.sampleFormat = paFloat32; break;
+    case DevFmtType::UInt:
+    case DevFmtType::UShort:
         throw al::backend_exception{al::backend_error::DeviceError, "{} samples not supported",
             DevFmtTypeString(mDevice.FmtType)};
     }

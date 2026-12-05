@@ -435,7 +435,11 @@ FORCE_INLINE auto vcplxmulconj(v4sf& ar, v4sf& ai, v4sf const br, v4sf const bi)
 #if !defined(PFFFT_SIMD_DISABLE)
 
 /* detect bugs with the vector support macros */
-[[maybe_unused]] auto validate_pffft_simd() -> bool
+#define TEST_SIMD 0
+
+#if TEST_SIMD
+[[nodiscard]]
+auto validate_pffft_simd() -> bool
 {
     using float4 = std::array<float, 4>;
 
@@ -502,6 +506,9 @@ FORCE_INLINE auto vcplxmulconj(v4sf& ar, v4sf& ai, v4sf const br, v4sf const bi)
 
     return true;
 }
+auto _ = validate_pffft_simd();
+#endif
+
 #endif //!PFFFT_SIMD_DISABLE
 
 /* SSE and co like 16-bytes aligned pointers */

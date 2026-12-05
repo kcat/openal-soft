@@ -7,8 +7,8 @@ export module pffft;
 export {
     using ::PFFFT_Setup;
 
-    using ::pffft_direction_t;
-    using ::pffft_transform_t;
+    using ::pffft_direction;
+    using ::pffft_mode;
 
     using ::PFFFTSetupDeleter;
     using ::PFFFTSetupPtr;

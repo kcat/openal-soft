@@ -136,7 +136,7 @@ struct PshifterState final : EffectState {
 void PshifterState::deviceUpdate(DeviceBase const *device, BufferStorage const*)
 {
     if(!mFft)
-        mFft = PFFFTSetup{StftSize, PFFFT_REAL};
+        mFft = PFFFTSetup{StftSize, pffft_mode::real};
 
     /* (Re-)initializing parameters and clear the buffers. */
     mCount       = 0;
@@ -224,7 +224,7 @@ void PshifterState::process(const size_t samplesToDo,
                 std::multiplies{});
 
             mFft.transform_ordered(mFftBuffer.begin(), mFftBuffer.begin(), mFftWorkBuffer.begin(),
-                PFFFT_FORWARD);
+                pffft_direction::forward);
 
             mSynthesisBuffer.fill(FrequencyBin{});
 
@@ -385,7 +385,7 @@ void PshifterState::process(const size_t samplesToDo,
              * accumulate for the output with windowing.
              */
             mFft.transform_ordered(mFftBuffer.begin(), mFftBuffer.begin(), mFftWorkBuffer.begin(),
-                PFFFT_BACKWARD);
+                pffft_direction::backward);
 
             std::ranges::transform(mFftBuffer, gWindow, mFftBuffer.begin(),
                 [](const float a, const float w) noexcept

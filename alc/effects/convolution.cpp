@@ -352,7 +352,7 @@ void ConvolutionState::deviceUpdate(const DeviceBase *device, const BufferStorag
     static constexpr auto MaxConvolveAmbiOrder = 1u;
 
     if(!mFft)
-        mFft = PFFFTSetup{ConvolveUpdateSize, PFFFT_REAL};
+        mFft = PFFFTSetup{ConvolveUpdateSize, pffft_mode::real};
 
     mFifoPos = 0;
     mInput.fill(0.0f);
@@ -493,7 +493,7 @@ void ConvolutionState::deviceUpdate(const DeviceBase *device, const BufferStorag
             /* Reorder backward to make it suitable for pffft_zconvolve and the
              * subsequent pffft_transform(..., PFFFT_BACKWARD).
              */
-            mFft.zreorder(ffttmp.begin(), filteriter, PFFFT_BACKWARD);
+            mFft.zreorder(ffttmp.begin(), filteriter, pffft_direction::backward);
             std::advance(filteriter, ConvolveUpdateSize);
         }
     }
@@ -693,7 +693,7 @@ void ConvolutionState::process(const std::size_t samplesToDo,
          * frequency bins to the FFT history.
          */
         mFft.transform(mInput.begin(), &mComplexData[curseg*ConvolveUpdateSize],
-            mFftWorkBuffer.begin(), PFFFT_FORWARD);
+            mFftWorkBuffer.begin(), pffft_direction::forward);
 
         auto filter = mComplexData.cbegin();
         std::advance(filter, mNumConvolveSegs*ConvolveUpdateSize);
@@ -725,7 +725,7 @@ void ConvolutionState::process(const std::size_t samplesToDo,
              * subsequently saved for next time).
              */
             mFft.transform(mFftBuffer.begin(), mFftBuffer.begin(), mFftWorkBuffer.begin(),
-                PFFFT_BACKWARD);
+                pffft_direction::backward);
 
             /* The filter was attenuated, so the response is already scaled. */
             std::ranges::transform(mFftBuffer | std::views::take(ConvolveUpdateSamples),

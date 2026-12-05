@@ -206,7 +206,8 @@ void TsmeEncoder<N>::encode(const std::span<float> LeftOut, const std::span<floa
         auto initer = std::ranges::copy(mWXInOut | std::views::take(sSegmentSize), input).out;
         std::ranges::fill(std::views::counted(initer, sSegmentSize), 0.0f);
 
-        gSegmentedFilter<N>.mFft.transform(input, input, mWorkData.begin(), PFFFT_FORWARD);
+        gSegmentedFilter<N>.mFft.transform(input, input, mWorkData.begin(),
+            pffft_direction::forward);
 
         /* Convolve each input segment with its IR filter counterpart (aligned
          * in time, from newest to oldest).
@@ -231,7 +232,7 @@ void TsmeEncoder<N>::encode(const std::span<float> LeftOut, const std::span<floa
          * for next time.
          */
         gSegmentedFilter<N>.mFft.transform(mFftBuffer.begin(), mFftBuffer.begin(),
-            mWorkData.begin(), PFFFT_BACKWARD);
+            mWorkData.begin(), pffft_direction::backward);
 
         const auto wxiter = std::ranges::transform(mFftBuffer | std::views::take(sSegmentSize),
             mWXInOut | std::views::drop(sSegmentSize), mWXInOut.begin(), std::plus{}).out;

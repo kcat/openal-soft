@@ -49,7 +49,7 @@ struct SegmentedFilter {
     PFFFTSetup mFft;
     alignas(16) std::array<float, sFftLength*sNumSegments> mFilterData;
 
-    SegmentedFilter() noexcept : mFft{sFftLength, PFFFT_REAL}
+    SegmentedFilter() noexcept : mFft{sFftLength, pffft_mode::real}
     {
         static constexpr auto FilterHalfSize = unsigned{FilterSize/2};
 
@@ -96,7 +96,7 @@ struct SegmentedFilter {
                 fftTmp[i*2 + 1] = static_cast<float>((i==0) ? fftBuffer[sSampleLength].real()
                     : fftBuffer[i].imag()) / float{sFftLength};
             }
-            mFft.zreorder(fftTmp.begin(), filter, PFFFT_BACKWARD);
+            mFft.zreorder(fftTmp.begin(), filter, pffft_direction::backward);
             std::advance(filter, sFftLength);
         }
     }

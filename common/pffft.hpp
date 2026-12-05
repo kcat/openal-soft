@@ -92,10 +92,10 @@
 struct PFFFT_Setup;
 
 /* direction of the transform */
-enum pffft_direction_t : bool { PFFFT_FORWARD, PFFFT_BACKWARD };
+enum class pffft_direction : bool { forward, backward };
 
 /* type of transform */
-enum pffft_transform_t : bool { PFFFT_REAL, PFFFT_COMPLEX };
+enum class pffft_mode : bool { real, complex };
 
 struct PFFFTSetupDeleter {
     auto operator()(PFFFT_Setup* setup) const noexcept -> void;
@@ -108,7 +108,7 @@ using PFFFTSetupPtr = std::unique_ptr<PFFFT_Setup, PFFFTSetupDeleter>;
  * threads.
  */
 [[nodiscard]]
-auto pffft_new_setup(unsigned int N, pffft_transform_t transform) -> PFFFTSetupPtr;
+auto pffft_new_setup(unsigned N, pffft_mode transform) -> PFFFTSetupPtr;
 
 /**
  * Perform a Fourier transform. The z-domain data is stored in the most
@@ -127,7 +127,7 @@ auto pffft_new_setup(unsigned int N, pffft_transform_t transform) -> PFFFTSetupP
  * The input and output parameters may alias.
  */
 auto pffft_transform(PFFFT_Setup const* setup, float const* input, float* output, float* work,
-    pffft_direction_t direction) noexcept NONBLOCKING -> void;
+    pffft_direction direction) noexcept NONBLOCKING -> void;
 
 /**
  * Similar to pffft_transform, but handles the complex values in the usual form
@@ -140,7 +140,7 @@ auto pffft_transform(PFFFT_Setup const* setup, float const* input, float* output
  * The input and output parameters may alias.
  */
 auto pffft_transform_ordered(PFFFT_Setup const* setup, float const* input, float* output,
-    float* work, pffft_direction_t direction) noexcept NONBLOCKING -> void;
+    float* work, pffft_direction direction) noexcept NONBLOCKING -> void;
 
 /**
  * Reorder the z-domain data. For PFFFT_FORWARD, it reorders from the internal
@@ -152,7 +152,7 @@ auto pffft_transform_ordered(PFFFT_Setup const* setup, float const* input, float
  * The input and output parameters should not alias.
  */
 auto pffft_zreorder(PFFFT_Setup const* setup, float const* input, float* output,
-    pffft_direction_t direction) noexcept NONBLOCKING -> void;
+    pffft_direction direction) noexcept NONBLOCKING -> void;
 
 /**
  * Perform a multiplication of the z-domain data in dft_a and dft_b, and scale
@@ -187,7 +187,7 @@ struct PFFFTSetup {
     PFFFTSetup(const PFFFTSetup&) = delete;
     PFFFTSetup(PFFFTSetup&& rhs) noexcept = default;
     explicit PFFFTSetup(std::nullptr_t) noexcept { }
-    explicit PFFFTSetup(unsigned const n, pffft_transform_t const transform)
+    explicit PFFFTSetup(unsigned const n, pffft_mode const transform)
         : mSetup{pffft_new_setup(n, transform)}
     { }
     ~PFFFTSetup() = default;
@@ -198,7 +198,7 @@ struct PFFFTSetup {
     [[nodiscard]] explicit operator bool() const noexcept { return mSetup != nullptr; }
 
     auto transform(std::contiguous_iterator auto input, std::contiguous_iterator auto output,
-        std::contiguous_iterator auto work, pffft_direction_t const direction) const -> void
+        std::contiguous_iterator auto work, pffft_direction const direction) const -> void
     {
         pffft_transform(mSetup.get(), std::to_address(input), std::to_address(output),
             std::to_address(work), direction);
@@ -206,14 +206,14 @@ struct PFFFTSetup {
 
     auto transform_ordered(std::contiguous_iterator auto input,
         std::contiguous_iterator auto output, std::contiguous_iterator auto work,
-        pffft_direction_t const direction) const -> void
+        pffft_direction const direction) const -> void
     {
         pffft_transform_ordered(mSetup.get(), std::to_address(input), std::to_address(output),
             std::to_address(work), direction);
     }
 
     auto zreorder(std::contiguous_iterator auto input, std::contiguous_iterator auto output,
-        pffft_direction_t const direction) const -> void
+        pffft_direction const direction) const -> void
     {
         pffft_zreorder(mSetup.get(), std::to_address(input), std::to_address(output), direction);
     }

@@ -1552,23 +1552,23 @@ struct alignas(V4sfAlignment) PFFFT_Setup {
     unsigned N{};
     unsigned Ncvec{}; /* nb of complex simd vectors (N/4 if PFFFT_COMPLEX, N/8 if PFFFT_REAL) */
     std::array<unsigned, 15> ifac{};
-    pffft_transform_t transform{};
+    pffft_mode transform{};
 
-    float *twiddle{}; /* N/4 elements */
+    float* twiddle{}; /* N/4 elements */
     DIAGNOSTIC_PUSH
     std_pragma("GCC diagnostic ignored \"-Wignored-attributes\"")
     std::span<v4sf> e; /* N/4*3 elements */
     DIAGNOSTIC_POP
 };
 
-auto pffft_new_setup(const unsigned int N, const pffft_transform_t transform) -> PFFFTSetupPtr
+auto pffft_new_setup(unsigned const N, pffft_mode const transform) -> PFFFTSetupPtr
 {
-    Expects(transform == PFFFT_REAL || transform == PFFFT_COMPLEX);
+    Expects(transform == pffft_mode::real || transform == pffft_mode::complex);
     /* unfortunately, the fft size must be a multiple of 16 for complex FFTs
      * and 32 for real FFTs -- a lot of stuff would need to be rewritten to
      * handle other cases (or maybe just switch to a scalar fft, I don't know..)
      */
-    if(transform == PFFFT_REAL)
+    if(transform == pffft_mode::real)
     {
         Expects(N >= 2u*SimdSize*SimdSize);
         Expects((N%(2u*SimdSize*SimdSize)) == 0);
@@ -1579,7 +1579,7 @@ auto pffft_new_setup(const unsigned int N, const pffft_transform_t transform) ->
         Expects((N%(SimdSize*SimdSize)) == 0);
     }
 
-    const auto Ncvec = unsigned{(transform == PFFFT_REAL ? N/2 : N) / SimdSize};
+    const auto Ncvec = unsigned{(transform == pffft_mode::real ? N/2 : N) / SimdSize};
     Expects(Ncvec > 0u);
 
     const auto storelen = sizeof(PFFFT_Setup) + 2_zu*Ncvec*sizeof(v4sf);
@@ -1623,7 +1623,7 @@ auto pffft_new_setup(const unsigned int N, const pffft_transform_t transform) ->
         });
     }
 #endif
-    if(transform == PFFFT_REAL)
+    if(transform == pffft_mode::real)
         rffti1_ps(N/SimdSize, s->twiddle, s->ifac);
     else
         cffti1_ps(N/SimdSize, s->twiddle, s->ifac);
@@ -2019,15 +2019,15 @@ void pffft_real_preprocess(const std::size_t Ncvec, const v4sf *in, v4sf *RESTRI
 }
 
 
-void pffft_zreorder_internal(const PFFFT_Setup *setup, const v4sf *vin, v4sf *RESTRICT vout,
-    pffft_direction_t direction)
+void pffft_zreorder_internal(PFFFT_Setup const* setup, v4sf const* vin, v4sf*RESTRICT vout,
+    pffft_direction const direction)
 {
     const auto N = std::size_t{setup->N};
     const auto Ncvec = std::size_t{setup->Ncvec};
-    if(setup->transform == PFFFT_REAL)
+    if(setup->transform == pffft_mode::real)
     {
         const auto dk = N/32;
-        if(direction == PFFFT_FORWARD)
+        if(direction == pffft_direction::forward)
         {
             for(auto k = 0_uz;k < dk;++k)
             {
@@ -2050,7 +2050,7 @@ void pffft_zreorder_internal(const PFFFT_Setup *setup, const v4sf *vin, v4sf *RE
     }
     else
     {
-        if(direction == PFFFT_FORWARD)
+        if(direction == pffft_direction::forward)
         {
             for(auto k = 0_uz;k < Ncvec;++k)
             {
@@ -2069,8 +2069,8 @@ void pffft_zreorder_internal(const PFFFT_Setup *setup, const v4sf *vin, v4sf *RE
     }
 }
 
-void pffft_transform_internal(const PFFFT_Setup *setup, const v4sf *vinput, v4sf *voutput,
-    v4sf *scratch, const pffft_direction_t direction, const bool ordered)
+void pffft_transform_internal(PFFFT_Setup const* setup, v4sf const* vinput, v4sf*const voutput,
+    v4sf* scratch, pffft_direction const direction, bool const ordered)
 {
     Expects(scratch != nullptr);
     Expects(voutput != scratch);
@@ -2090,13 +2090,13 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const v4sf *vinput, v4sf
      */
     std_pragma("clang diagnostic ignored \"-Walign-mismatch\"")
 #endif
-    if(direction == PFFFT_FORWARD)
+    if(direction == pffft_direction::forward)
     {
         /* Swap the initial work buffer for forward FFTs, which helps avoid an
          * extra copy for output.
          */
         ib = !ib;
-        if(setup->transform == PFFFT_REAL)
+        if(setup->transform == pffft_mode::real)
         {
             ib = (rfftf1_ps(Ncvec*2, vinput, buff[ib], buff[!ib], setup->twiddle, setup->ifac)
                 == buff[1]);
@@ -2113,7 +2113,7 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const v4sf *vinput, v4sf
             pffft_cplx_finalize(Ncvec, buff[ib], buff[!ib], setup->e.data());
         }
         if(ordered)
-            pffft_zreorder_internal(setup, buff[!ib], buff[ib], PFFFT_FORWARD);
+            pffft_zreorder_internal(setup, buff[!ib], buff[ib], pffft_direction::forward);
         else
             ib = !ib;
     }
@@ -2124,11 +2124,11 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const v4sf *vinput, v4sf
 
         if(ordered)
         {
-            pffft_zreorder_internal(setup, vinput, buff[ib], PFFFT_BACKWARD);
+            pffft_zreorder_internal(setup, vinput, buff[ib], pffft_direction::backward);
             vinput = buff[ib];
             ib = !ib;
         }
-        if(setup->transform == PFFFT_REAL)
+        if(setup->transform == pffft_mode::real)
         {
             pffft_real_preprocess(Ncvec, vinput, buff[ib], setup->e.data());
             ib = (rfftb1_ps(Ncvec*2, buff[ib], buff[0], buff[1], setup->twiddle, setup->ifac)
@@ -2159,8 +2159,8 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const v4sf *vinput, v4sf
     }
 }
 
-void pffft_zconvolve_scale_accumulate_internal(const PFFFT_Setup *s, const v4sf *RESTRICT va,
-    const v4sf *RESTRICT vb, v4sf *RESTRICT vab, float scaling)
+void pffft_zconvolve_scale_accumulate_internal(PFFFT_Setup const* s, v4sf const*RESTRICT va,
+    v4sf const*RESTRICT vb, v4sf*RESTRICT vab, float const scaling)
 {
     const auto Ncvec = std::size_t{s->Ncvec};
 
@@ -2206,15 +2206,15 @@ void pffft_zconvolve_scale_accumulate_internal(const PFFFT_Setup *s, const v4sf 
         vab[2*i + 3] = vmadd(ai4, vscale, vab[2*i + 3]);
     }
 
-    if(s->transform == PFFFT_REAL)
+    if(s->transform == pffft_mode::real)
     {
         vab[0] = vinsert0(vab[0], abr1 + ar1*br1*scaling);
         vab[1] = vinsert0(vab[1], abi1 + ai1*bi1*scaling);
     }
 }
 
-void pffft_zconvolve_accumulate_internal(const PFFFT_Setup *s, const v4sf *RESTRICT va,
-    const v4sf *RESTRICT vb, v4sf *RESTRICT vab)
+void pffft_zconvolve_accumulate_internal(PFFFT_Setup const* s, v4sf const*RESTRICT va,
+    v4sf const*RESTRICT vb, v4sf*RESTRICT vab)
 {
     const auto Ncvec = std::size_t{s->Ncvec};
 
@@ -2259,7 +2259,7 @@ void pffft_zconvolve_accumulate_internal(const PFFFT_Setup *s, const v4sf *RESTR
         vab[2*i + 3] = vadd(ai4, vab[2*i + 3]);
     }
 
-    if(s->transform == PFFFT_REAL)
+    if(s->transform == pffft_mode::real)
     {
         vab[0] = vinsert0(vab[0], abr1 + ar1*br1);
         vab[1] = vinsert0(vab[1], abi1 + ai1*bi1);
@@ -2269,7 +2269,7 @@ void pffft_zconvolve_accumulate_internal(const PFFFT_Setup *s, const v4sf *RESTR
 } // namespace
 
 void pffft_zreorder(PFFFT_Setup const*const setup, float const*const in, float*const out,
-    pffft_direction_t const direction) noexcept NONBLOCKING
+    pffft_direction const direction) noexcept NONBLOCKING
 {
     Expects(in != out);
     pffft_zreorder_internal(setup, valigned(in), valigned(out), direction);
@@ -2288,14 +2288,14 @@ void pffft_zconvolve_accumulate(PFFFT_Setup const*const s, float const*const a,
 }
 
 void pffft_transform(PFFFT_Setup const*const setup, float const*const input, float*const output,
-    float*const work, pffft_direction_t const direction) noexcept NONBLOCKING
+    float*const work, pffft_direction const direction) noexcept NONBLOCKING
 {
     pffft_transform_internal(setup, valigned(input), valigned(output), valigned(work), direction,
         false);
 }
 
 void pffft_transform_ordered(PFFFT_Setup const*const setup, float const*const input,
-    float*const output, float*const work, pffft_direction_t const direction) noexcept NONBLOCKING
+    float*const output, float*const work, pffft_direction const direction) noexcept NONBLOCKING
 {
     pffft_transform_internal(setup, valigned(input), valigned(output), valigned(work), direction,
         true);
@@ -2308,7 +2308,7 @@ void pffft_transform_ordered(PFFFT_Setup const*const setup, float const*const in
 namespace {
 
 void pffft_transform_internal(const PFFFT_Setup *setup, const float *input, float *output,
-    float *scratch, const pffft_direction_t direction, bool ordered)
+    float *scratch, const pffft_direction direction, bool ordered)
 {
     const auto Ncvec = std::size_t{setup->Ncvec};
     const auto nf_odd = (setup->ifac[1]&1) != 0;
@@ -2316,20 +2316,20 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const float *input, floa
     Expects(scratch != nullptr);
 
     /* z-domain data for complex transforms is already ordered without SIMD. */
-    if(setup->transform == PFFFT_COMPLEX)
+    if(setup->transform == pffft_mode::complex)
         ordered = false;
 
     const auto buff = std::array{output, scratch};
     auto ib = nf_odd != ordered;
-    if(direction == PFFFT_FORWARD)
+    if(direction == pffft_direction::forward)
     {
-        if(setup->transform == PFFFT_REAL)
+        if(setup->transform == pffft_mode::real)
             ib = (rfftf1_ps(Ncvec*2, input, buff[ib], buff[!ib], setup->twiddle, setup->ifac) == buff[1]);
         else
             ib = (cfftf1_ps(Ncvec, input, buff[ib], buff[!ib], setup->twiddle, setup->ifac, -1.0f) == buff[1]);
         if(ordered)
         {
-            pffft_zreorder(setup, buff[ib], buff[!ib], PFFFT_FORWARD);
+            pffft_zreorder(setup, buff[ib], buff[!ib], pffft_direction::forward);
             ib = !ib;
         }
     }
@@ -2340,11 +2340,11 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const float *input, floa
 
         if(ordered)
         {
-            pffft_zreorder(setup, input, buff[ib], PFFFT_BACKWARD);
+            pffft_zreorder(setup, input, buff[ib], pffft_direction::backward);
             input = buff[ib];
             ib = !ib;
         }
-        if(setup->transform == PFFFT_REAL)
+        if(setup->transform == pffft_mode::real)
             ib = (rfftb1_ps(Ncvec*2, input, buff[ib], buff[!ib],  setup->twiddle, setup->ifac) == buff[1]);
         else
             ib = (cfftf1_ps(Ncvec, input, buff[ib], buff[!ib], setup->twiddle, setup->ifac, +1.0f) == buff[1]);
@@ -2360,15 +2360,15 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const float *input, floa
 } // namespace
 
 void pffft_zreorder(const PFFFT_Setup *setup, const float *in, float *RESTRICT out,
-    pffft_direction_t direction) noexcept NONBLOCKING
+    pffft_direction const direction) noexcept NONBLOCKING
 {
     const auto N = std::size_t{setup->N};
-    if(setup->transform == PFFFT_COMPLEX)
+    if(setup->transform == pffft_mode::complex)
     {
         for(auto k = 0_uz;k < 2*N;++k)
             out[k] = in[k];
     }
-    else if(direction == PFFFT_FORWARD)
+    else if(direction == pffft_direction::forward)
     {
         const auto x_N = in[N-1];
         for(auto k = N-1_uz;k > 1;--k)
@@ -2389,9 +2389,9 @@ void pffft_zreorder(const PFFFT_Setup *setup, const float *in, float *RESTRICT o
 void pffft_zconvolve_scale_accumulate(const PFFFT_Setup *s, const float *a, const float *b,
     float *ab, float scaling) noexcept NONBLOCKING
 {
-    auto const Ncvec = std::size_t{s->Ncvec};
+    auto Ncvec = std::size_t{s->Ncvec};
 
-    if(s->transform == PFFFT_REAL)
+    if(s->transform == pffft_mode::real)
     {
         // take care of the fftpack ordering
         ab[0] += a[0]*b[0]*scaling;
@@ -2413,9 +2413,9 @@ void pffft_zconvolve_scale_accumulate(const PFFFT_Setup *s, const float *a, cons
 void pffft_zconvolve_accumulate(const PFFFT_Setup *s, const float *a, const float *b, float *ab)
     noexcept NONBLOCKING
 {
-    auto const Ncvec = std::size_t{s->Ncvec};
+    auto Ncvec = std::size_t{s->Ncvec};
 
-    if(s->transform == PFFFT_REAL)
+    if(s->transform == pffft_mode::real)
     {
         // take care of the fftpack ordering
         ab[0] += a[0]*b[0];
@@ -2436,13 +2436,13 @@ void pffft_zconvolve_accumulate(const PFFFT_Setup *s, const float *a, const floa
 
 
 void pffft_transform(const PFFFT_Setup *setup, const float *input, float *output, float *work,
-    pffft_direction_t direction) noexcept NONBLOCKING
+    pffft_direction const direction) noexcept NONBLOCKING
 {
     pffft_transform_internal(setup, input, output, work, direction, false);
 }
 
-void pffft_transform_ordered(const PFFFT_Setup *setup, const float *input, float *output,
-    float *work, pffft_direction_t direction) noexcept NONBLOCKING
+void pffft_transform_ordered(PFFFT_Setup const* setup, float const* input, float* output,
+    float* work, pffft_direction const direction) noexcept NONBLOCKING
 {
     pffft_transform_internal(setup, input, output, work, direction, true);
 }

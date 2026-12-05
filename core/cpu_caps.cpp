@@ -2,8 +2,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include "cpu_caps.h"
-
 #if defined(_WIN32) && (defined(_M_ARM) || defined(_M_ARM64) || defined(_M_ARM64EC))
 #include <windows.h>
 #ifndef PF_ARM_NEON_INSTRUCTIONS_AVAILABLE
@@ -21,6 +19,8 @@
 #if HAVE_CXXMODULES && !defined(_MSVC_STL_UPDATE)
 import common.std;
 
+import core.cpu_caps;
+
 #else
 
 #include <algorithm>
@@ -29,6 +29,8 @@ import common.std;
 #include <cctype>
 #include <ranges>
 #include <string>
+
+#include "core/cpu_caps.hpp"
 #endif
 
 namespace {
@@ -36,9 +38,9 @@ namespace {
 #if defined(HAVE_GCC_GET_CPUID) \
     && (defined(__i386__) || defined(__x86_64__) || defined(_M_IX86) || defined(_M_X64))
 using reg_type = unsigned int;
-inline auto get_cpuid(unsigned int f) -> std::array<reg_type,4>
+auto get_cpuid(unsigned const f) -> std::array<reg_type, 4>
 {
-    auto ret = std::array<reg_type,4>{};
+    auto ret = std::array<reg_type, 4>{};
     __get_cpuid(f, ret.data(), &ret[1], &ret[2], &ret[3]);
     return ret;
 }
@@ -48,9 +50,9 @@ inline auto get_cpuid(unsigned int f) -> std::array<reg_type,4>
     && (defined(__i386__) || defined(__x86_64__) || defined(_M_IX86) || (defined(_M_X64) && !defined(_M_ARM64EC)))
 
 using reg_type = int;
-inline auto get_cpuid(unsigned int f) -> std::array<reg_type,4>
+auto get_cpuid(unsigned const f) -> std::array<reg_type, 4>
 {
-    auto ret = std::array<reg_type,4>{};
+    auto ret = std::array<reg_type, 4>{};
     (__cpuid)(ret.data(), f);
     return ret;
 }

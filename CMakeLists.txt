@@ -883,7 +883,7 @@ set(CORE_HDRS
     core/buffer_storage.h
     core/context.h
     core/converter.hpp
-    core/cpu_caps.h
+    core/cpu_caps.hpp
     core/cubic_defs.h
     core/cubic_tables.hpp
     core/decoderbase.hpp
@@ -923,6 +923,7 @@ if(HAVE_CXXMODULES)
         core/buffer_storage.cppm
         core/context.cppm
         core/converter.cppm
+        core/cpu_caps.cppm
         core/cubic_tables.cppm
         core/devformat.cppm
         core/device.cppm

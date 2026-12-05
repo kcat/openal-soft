@@ -23,7 +23,6 @@
 
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
-#include "core/cpu_caps.h"
 #include "core/filters/biquad.h"
 #include "core/filters/nfc.h"
 #include "core/fpu_ctrl.h"
@@ -46,6 +45,7 @@ import core.bs2b;
 import core.bsinc_tables;
 import core.buffer_storage;
 import core.context;
+import core.cpu_caps;
 import core.cubic_tables;
 import core.devformat;
 import core.device;
@@ -101,6 +101,7 @@ import zudl;
 #include "core/bs2b.hpp"
 #include "core/bsinc_tables.hpp"
 #include "core/context.h"
+#include "core/cpu_caps.hpp"
 #include "core/cubic_tables.hpp"
 #include "core/buffer_storage.h"
 #include "core/devformat.hpp"

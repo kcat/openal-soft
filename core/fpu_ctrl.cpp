@@ -20,7 +20,11 @@
 #endif
 
 #if !HAVE_SSE_INTRINSICS && HAVE_SSE
-#include "cpu_caps.h"
+#if HAVE_CXXMODULES
+import core.cpu_caps;
+#else
+#include "core/cpu_caps.hpp"
+#endif
 #endif
 
 namespace {
@@ -63,7 +67,7 @@ auto disable_denormals() -> unsigned int
 [[gnu::target("sse")]]
 #endif
 [[maybe_unused]]
-void reset_fpu(unsigned int state [[maybe_unused]])
+void reset_fpu(unsigned const state [[maybe_unused]])
 {
 #if (HAVE_SSE_INTRINSICS || HAVE_SSE) && !defined(__powerpc64__)
     _mm_setcsr(state);
@@ -88,7 +92,7 @@ auto FPUCtl::Set() noexcept NONBLOCKING -> unsigned int
 #endif
 }
 
-void FPUCtl::Reset(unsigned int state [[maybe_unused]]) noexcept NONBLOCKING
+void FPUCtl::Reset(unsigned const state [[maybe_unused]]) noexcept NONBLOCKING
 {
 #if HAVE_SSE_INTRINSICS
     reset_fpu(state);

@@ -1,5 +1,5 @@
-#ifndef CORE_CPU_CAPS_H
-#define CORE_CPU_CAPS_H
+#ifndef CORE_CPU_CAPS_HPP
+#define CORE_CPU_CAPS_HPP
 
 #include <optional>
 #include <string>
@@ -21,6 +21,7 @@ struct CPUInfo {
     CPUCapBitset mCaps;
 };
 
-std::optional<CPUInfo> GetCPUInfo();
+[[nodiscard]]
+auto GetCPUInfo() -> std::optional<CPUInfo>;
 
-#endif /* CORE_CPU_CAPS_H */
+#endif /* CORE_CPU_CAPS_HPP */

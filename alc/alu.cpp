@@ -966,8 +966,8 @@ void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos
 {
     auto const samplerate = gsl::narrow_cast<float>(device.mSampleRate);
 
-    if(device.AvgSpeakerDist > 0.0f && voice->mFmtChannels != FmtUHJ2
-        && voice->mFmtChannels != FmtSuperStereo)
+    if(device.AvgSpeakerDist > 0.0f && voice->mFmtChannels != FmtChannels::UHJ2
+        && voice->mFmtChannels != FmtChannels::SuperStereo)
     {
         if(!(distance > std::numeric_limits<float>::epsilon()))
         {
@@ -1242,7 +1242,7 @@ void CalcDirectPanning(Voice *const voice, DirectMode const directmode,
         }
     }
 
-    if(voice->mFmtChannels == FmtMono && props.mPanningEnabled)
+    if(voice->mFmtChannels == FmtChannels::Mono && props.mPanningEnabled)
         MergePannedMono(voice, sendslots, device);
 }
 
@@ -1258,7 +1258,7 @@ void CalcHrtfPanning(Voice *const voice, float const xpos, float const ypos, flo
 
     if(distance > std::numeric_limits<float>::epsilon())
     {
-        if(voice->mFmtChannels == FmtMono && !props.mPanningEnabled)
+        if(voice->mFmtChannels == FmtChannels::Mono && !props.mPanningEnabled)
         {
             auto const src_ev = std::asin(std::clamp(ypos, -1.0f, 1.0f));
             auto const src_az = std::atan2(xpos, -zpos);
@@ -1324,7 +1324,7 @@ void CalcHrtfPanning(Voice *const voice, float const xpos, float const ypos, flo
     /* With no distance, spread is only meaningful for 3D mono sources where it
      * can be 0 or 1 (non-mono sources are always treated as full spread here).
      */
-    auto const spreadmult = gsl::narrow_cast<float>(voice->mFmtChannels == FmtMono
+    auto const spreadmult = gsl::narrow_cast<float>(voice->mFmtChannels == FmtChannels::Mono
         && !props.mPanningEnabled) * spread;
 
     /* Local sources on HRTF play with each channel panned to its relative
@@ -1392,7 +1392,7 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
             voice->mFlags.set(VoiceFlag::HasNfc);
         }
 
-        if(voice->mFmtChannels == FmtMono && !props.mPanningEnabled)
+        if(voice->mFmtChannels == FmtChannels::Mono && !props.mPanningEnabled)
         {
             auto const coeffs = std::invoke([xpos,ypos,zpos,spread,&device]
             {
@@ -1483,7 +1483,7 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
          * where it can be 0 or full (non-mono sources are always full spread
          * here).
          */
-        auto const spreadmult = gsl::narrow_cast<float>(voice->mFmtChannels == FmtMono
+        auto const spreadmult = gsl::narrow_cast<float>(voice->mFmtChannels == FmtChannels::Mono
             && !props.mPanningEnabled) * spread;
 
         for(auto const c : std::views::iota(0_uz, chans.size()))
@@ -1516,7 +1516,7 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
         }
     }
 
-    if(voice->mFmtChannels == FmtMono && props.mPanningEnabled)
+    if(voice->mFmtChannels == FmtChannels::Mono && props.mPanningEnabled)
         MergePannedMono(voice, sendslots, device);
 }
 
@@ -1589,7 +1589,7 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
     {
         switch(voice->mFmtChannels)
         {
-        case FmtMono:
+        case FmtChannels::Mono:
             if(!props.mPanningEnabled)
             {
                 /* 3D mono buffers are never played direct. */
@@ -1601,7 +1601,7 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
              * affecting each channel appropriately.
              */
             [[fallthrough]];
-        case FmtStereo:
+        case FmtChannels::Stereo:
             if(props.DirectChannels == DirectMode::Off)
             {
                 auto chanpos = StereoMap | std::views::transform(&ChanPosMap::pos);
@@ -1614,18 +1614,18 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
             }
             return {props.DirectChannels, std::span{StereoMap}};
 
-        case FmtRear: return {props.DirectChannels, std::span{RearMap}};
-        case FmtQuad: return {props.DirectChannels, std::span{QuadMap}};
-        case FmtX51: return {props.DirectChannels, std::span{X51Map}};
-        case FmtX61: return {props.DirectChannels, std::span{X61Map}};
-        case FmtX71: return {props.DirectChannels, std::span{X71Map}};
+        case FmtChannels::Rear: return {props.DirectChannels, std::span{RearMap}};
+        case FmtChannels::Quad: return {props.DirectChannels, std::span{QuadMap}};
+        case FmtChannels::X51: return {props.DirectChannels, std::span{X51Map}};
+        case FmtChannels::X61: return {props.DirectChannels, std::span{X61Map}};
+        case FmtChannels::X71: return {props.DirectChannels, std::span{X71Map}};
 
-        case FmtBFormat2D:
-        case FmtBFormat3D:
-        case FmtUHJ2:
-        case FmtUHJ3:
-        case FmtUHJ4:
-        case FmtSuperStereo:
+        case FmtChannels::BFormat2D:
+        case FmtChannels::BFormat3D:
+        case FmtChannels::UHJ2:
+        case FmtChannels::UHJ3:
+        case FmtChannels::UHJ4:
+        case FmtChannels::SuperStereo:
             return {DirectMode::Off, {}};
         }
         return {props.DirectChannels, {}};
@@ -1658,7 +1658,7 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
         CalcHrtfPanning(voice, xpos, ypos, zpos, distance, spread, chans, drygain, wetgain,
             sendslots, device);
 
-        voice->mDuplicateMono = voice->mFmtChannels == FmtMono && props.mPanningEnabled;
+        voice->mDuplicateMono = voice->mFmtChannels == FmtChannels::Mono && props.mPanningEnabled;
         voice->mFlags.set(VoiceFlag::HasHrtf);
     }
     else
@@ -2073,7 +2073,8 @@ void CalcVoiceParams(Voice *const voice, ContextBase *const context, bool const 
         return;
 
     auto const &props = voice->mProps;
-    if(auto const ismono3d = voice->mFmtChannels == FmtMono && !voice->mProps.mPanningEnabled;
+    if(auto const ismono3d = voice->mFmtChannels == FmtChannels::Mono
+            && !voice->mProps.mPanningEnabled;
         (props.DirectChannels != DirectMode::Off && !ismono3d && !IsAmbisonic(voice->mFmtChannels))
         || props.mSpatializeMode == SpatializeMode::Off
         || (props.mSpatializeMode == SpatializeMode::Auto && !ismono3d))

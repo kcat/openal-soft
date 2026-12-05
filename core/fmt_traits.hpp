@@ -89,7 +89,7 @@ struct SampleInfo;
 
 template<>
 struct SampleInfo<std::uint8_t> {
-    static constexpr auto format() noexcept { return FmtUByte; }
+    static constexpr auto format() noexcept { return FmtType::UByte; }
 
     static constexpr auto silence() noexcept { return std::uint8_t{128}; }
 
@@ -99,7 +99,7 @@ struct SampleInfo<std::uint8_t> {
 
 template<>
 struct SampleInfo<std::int16_t> {
-    static constexpr auto format() noexcept { return FmtShort; }
+    static constexpr auto format() noexcept { return FmtType::Short; }
 
     static constexpr auto silence() noexcept { return std::int16_t{0}; }
 
@@ -109,7 +109,7 @@ struct SampleInfo<std::int16_t> {
 
 template<>
 struct SampleInfo<std::int32_t> {
-    static constexpr auto format() noexcept { return FmtInt; }
+    static constexpr auto format() noexcept { return FmtType::Int; }
 
     static constexpr auto silence() noexcept { return std::int32_t{0}; }
 
@@ -119,7 +119,7 @@ struct SampleInfo<std::int32_t> {
 
 template<>
 struct SampleInfo<float> {
-    static constexpr auto format() noexcept { return FmtFloat; }
+    static constexpr auto format() noexcept { return FmtType::Float; }
 
     static constexpr auto silence() noexcept { return 0.0f; }
 
@@ -128,7 +128,7 @@ struct SampleInfo<float> {
 
 template<>
 struct SampleInfo<double> {
-    static constexpr auto format() noexcept { return FmtDouble; }
+    static constexpr auto format() noexcept { return FmtType::Double; }
 
     static constexpr auto silence() noexcept { return 0.0; }
 
@@ -138,7 +138,7 @@ struct SampleInfo<double> {
 
 template<>
 struct SampleInfo<MulawSample> {
-    static constexpr auto format() noexcept { return FmtMulaw; }
+    static constexpr auto format() noexcept { return FmtType::Mulaw; }
 
     static constexpr auto silence() noexcept { return MulawSample{.value=127}; }
 
@@ -148,7 +148,7 @@ struct SampleInfo<MulawSample> {
 
 template<>
 struct SampleInfo<AlawSample> {
-    static constexpr auto format() noexcept { return FmtAlaw; }
+    static constexpr auto format() noexcept { return FmtType::Alaw; }
 
     /* Technically not "silence", it's a value of +8 as int16, but +/-8 is the
      * closest to 0 alaw can get.
@@ -161,14 +161,14 @@ struct SampleInfo<AlawSample> {
 
 template<>
 struct SampleInfo<IMA4Data> {
-    static constexpr auto format() noexcept { return FmtIMA4; }
+    static constexpr auto format() noexcept { return FmtType::IMA4; }
 
     static constexpr auto silence() noexcept { return IMA4Data{.value=std::byte{}}; }
 };
 
 template<>
 struct SampleInfo<MSADPCMData> {
-    static constexpr auto format() noexcept { return FmtMSADPCM; }
+    static constexpr auto format() noexcept { return FmtType::MSADPCM; }
 
     static constexpr auto silence() noexcept { return MSADPCMData{.value=std::byte{}}; }
 };

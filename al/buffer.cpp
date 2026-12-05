@@ -307,20 +307,20 @@ constexpr auto SanitizeAlignment(FmtType const type, ALuint const align) noexcep
     if(align == 0)
     {
         /* Default to 65/64 sample frames per block for compatibility. */
-        if(type == FmtIMA4)
+        if(type == FmtType::IMA4)
             return 65;
-        if(type == FmtMSADPCM)
+        if(type == FmtType::MSADPCM)
             return 64;
         return 1;
     }
 
-    if(type == FmtIMA4)
+    if(type == FmtType::IMA4)
     {
         /* IMA4 block alignment must be a multiple of 8, plus 1. */
         if((align&7) == 1) return align;
         return 0;
     }
-    if(type == FmtMSADPCM)
+    if(type == FmtType::MSADPCM)
     {
         /* MSADPCM block alignment must be a multiple of 2. */
         if((align&1) == 0) return align;
@@ -373,8 +373,8 @@ void LoadData(al::Context& context, al::Buffer& ALBuf, ALsizei const freq, ALuin
     /* Convert the size in bytes to blocks using the unpack block alignment. */
     auto const NumChannels = ChannelsFromFmt(DstChannels, ambiorder);
     auto const bytesPerBlock = NumChannels *
-        ((DstType == FmtIMA4) ? (samplesPerBlock-1u)/2u + 4u :
-        (DstType == FmtMSADPCM) ? (samplesPerBlock-2u)/2u + 7u :
+        ((DstType == FmtType::IMA4) ? (samplesPerBlock-1u)/2u + 4u :
+        (DstType == FmtType::MSADPCM) ? (samplesPerBlock-2u)/2u + 7u :
         (samplesPerBlock * BytesFromFmt(DstType)));
     if((size%bytesPerBlock) != 0)
         context.throw_error(AL_INVALID_VALUE,
@@ -430,15 +430,15 @@ void LoadData(al::Context& context, al::Buffer& ALBuf, ALsizei const freq, ALuin
         };
         switch(DstType)
         {
-        case FmtUByte: do_realloc(SampleInfo<std::uint8_t>::silence()); break;
-        case FmtShort: do_realloc(SampleInfo<std::int16_t>::silence()); break;
-        case FmtInt: do_realloc(SampleInfo<std::int32_t>::silence()); break;
-        case FmtFloat: do_realloc(SampleInfo<float>::silence()); break;
-        case FmtDouble: do_realloc(SampleInfo<double>::silence()); break;
-        case FmtMulaw: do_realloc(SampleInfo<MulawSample>::silence()); break;
-        case FmtAlaw: do_realloc(SampleInfo<AlawSample>::silence()); break;
-        case FmtIMA4: do_realloc(SampleInfo<IMA4Data>::silence()); break;
-        case FmtMSADPCM: do_realloc(SampleInfo<MSADPCMData>::silence()); break;
+        case FmtType::UByte: do_realloc(SampleInfo<std::uint8_t>::silence()); break;
+        case FmtType::Short: do_realloc(SampleInfo<std::int16_t>::silence()); break;
+        case FmtType::Int: do_realloc(SampleInfo<std::int32_t>::silence()); break;
+        case FmtType::Float: do_realloc(SampleInfo<float>::silence()); break;
+        case FmtType::Double: do_realloc(SampleInfo<double>::silence()); break;
+        case FmtType::Mulaw: do_realloc(SampleInfo<MulawSample>::silence()); break;
+        case FmtType::Alaw: do_realloc(SampleInfo<AlawSample>::silence()); break;
+        case FmtType::IMA4: do_realloc(SampleInfo<IMA4Data>::silence()); break;
+        case FmtType::MSADPCM: do_realloc(SampleInfo<MSADPCMData>::silence()); break;
         }
     }
 
@@ -450,7 +450,8 @@ void LoadData(al::Context& context, al::Buffer& ALBuf, ALsizei const freq, ALuin
     eax_x_ram_clear(*context.mALDevice, ALBuf);
 #endif
 
-    ALBuf.mBlockAlign = (DstType == FmtIMA4 || DstType == FmtMSADPCM) ? samplesPerBlock : 1u;
+    ALBuf.mBlockAlign = (DstType == FmtType::IMA4 || DstType == FmtType::MSADPCM) ? samplesPerBlock
+        : 1u;
 
     ALBuf.mOriginalSize = size;
 
@@ -492,8 +493,8 @@ void PrepareCallback(al::Context& context, al::Buffer& ALBuf, ALsizei const freq
             ALBuf.mUnpackAlign, NameFromFormat(DstType));
 
     const auto bytesPerBlock = ChannelsFromFmt(DstChannels, ambiorder) *
-        ((DstType == FmtIMA4) ? (samplesPerBlock-1u)/2u + 4u :
-        (DstType == FmtMSADPCM) ? (samplesPerBlock-2u)/2u + 7u :
+        ((DstType == FmtType::IMA4) ? (samplesPerBlock-1u)/2u + 4u :
+        (DstType == FmtType::MSADPCM) ? (samplesPerBlock-2u)/2u + 7u :
         (samplesPerBlock * BytesFromFmt(DstType)));
 
     /* The maximum number of samples a callback buffer may need to store is a
@@ -513,15 +514,15 @@ void PrepareCallback(al::Context& context, al::Buffer& ALBuf, ALsizei const freq
     };
     switch(DstType)
     {
-    case FmtUByte: do_realloc(SampleInfo<std::uint8_t>::silence()); break;
-    case FmtShort: do_realloc(SampleInfo<std::int16_t>::silence()); break;
-    case FmtInt: do_realloc(SampleInfo<std::int32_t>::silence()); break;
-    case FmtFloat: do_realloc(SampleInfo<float>::silence()); break;
-    case FmtDouble: do_realloc(SampleInfo<double>::silence()); break;
-    case FmtMulaw: do_realloc(SampleInfo<MulawSample>::silence()); break;
-    case FmtAlaw: do_realloc(SampleInfo<AlawSample>::silence()); break;
-    case FmtIMA4: do_realloc(SampleInfo<IMA4Data>::silence()); break;
-    case FmtMSADPCM: do_realloc(SampleInfo<MSADPCMData>::silence()); break;
+    case FmtType::UByte: do_realloc(SampleInfo<std::uint8_t>::silence()); break;
+    case FmtType::Short: do_realloc(SampleInfo<std::int16_t>::silence()); break;
+    case FmtType::Int: do_realloc(SampleInfo<std::int32_t>::silence()); break;
+    case FmtType::Float: do_realloc(SampleInfo<float>::silence()); break;
+    case FmtType::Double: do_realloc(SampleInfo<double>::silence()); break;
+    case FmtType::Mulaw: do_realloc(SampleInfo<MulawSample>::silence()); break;
+    case FmtType::Alaw: do_realloc(SampleInfo<AlawSample>::silence()); break;
+    case FmtType::IMA4: do_realloc(SampleInfo<IMA4Data>::silence()); break;
+    case FmtType::MSADPCM: do_realloc(SampleInfo<MSADPCMData>::silence()); break;
     }
 
 #if ALSOFT_EAX
@@ -539,7 +540,8 @@ void PrepareCallback(al::Context& context, al::Buffer& ALBuf, ALsizei const freq
     ALBuf.mOriginalSize = 0;
     ALBuf.mAccess = 0;
 
-    ALBuf.mBlockAlign = (DstType == FmtIMA4 || DstType == FmtMSADPCM) ? samplesPerBlock : 1u;
+    ALBuf.mBlockAlign = (DstType == FmtType::IMA4 || DstType == FmtType::MSADPCM) ? samplesPerBlock
+        : 1u;
     ALBuf.mSampleRate = gsl::narrow_cast<ALuint>(freq);
     ALBuf.mChannels = DstChannels;
     ALBuf.mType = DstType;
@@ -571,15 +573,15 @@ void PrepareUserPtr(al::Context& context [[maybe_unused]], al::Buffer& ALBuf, AL
          */
         switch(DstType)
         {
-        case FmtUByte: return alignof(ALubyte);
-        case FmtShort: return alignof(ALshort);
-        case FmtInt: return alignof(ALint);
-        case FmtFloat: return alignof(ALfloat);
-        case FmtDouble: return alignof(ALdouble);
-        case FmtMulaw: return alignof(MulawSample);
-        case FmtAlaw: return alignof(AlawSample);
-        case FmtIMA4: break;
-        case FmtMSADPCM: break;
+        case FmtType::UByte: return alignof(ALubyte);
+        case FmtType::Short: return alignof(ALshort);
+        case FmtType::Int: return alignof(ALint);
+        case FmtType::Float: return alignof(ALfloat);
+        case FmtType::Double: return alignof(ALdouble);
+        case FmtType::Mulaw: return alignof(MulawSample);
+        case FmtType::Alaw: return alignof(AlawSample);
+        case FmtType::IMA4: break;
+        case FmtType::MSADPCM: break;
         }
         return 1;
     });
@@ -594,8 +596,8 @@ void PrepareUserPtr(al::Context& context [[maybe_unused]], al::Buffer& ALBuf, AL
     /* Convert the size in bytes to blocks using the unpack block alignment. */
     const auto NumChannels = ChannelsFromFmt(DstChannels, ambiorder);
     const auto bytesPerBlock = NumChannels *
-        ((DstType == FmtIMA4) ? (samplesPerBlock-1u)/2u + 4u :
-        (DstType == FmtMSADPCM) ? (samplesPerBlock-2u)/2u + 7u :
+        ((DstType == FmtType::IMA4) ? (samplesPerBlock-1u)/2u + 4u :
+        (DstType == FmtType::MSADPCM) ? (samplesPerBlock-2u)/2u + 7u :
         (samplesPerBlock * BytesFromFmt(DstType)));
     if((usrdatalen%bytesPerBlock) != 0)
         context.throw_error(AL_INVALID_VALUE,
@@ -627,15 +629,15 @@ void PrepareUserPtr(al::Context& context [[maybe_unused]], al::Buffer& ALBuf, AL
     };
     switch(DstType)
     {
-    case FmtUByte: do_realloc(SampleInfo<std::uint8_t>::silence()); break;
-    case FmtShort: do_realloc(SampleInfo<std::int16_t>::silence()); break;
-    case FmtInt: do_realloc(SampleInfo<std::int32_t>::silence()); break;
-    case FmtFloat: do_realloc(SampleInfo<float>::silence()); break;
-    case FmtDouble: do_realloc(SampleInfo<double>::silence()); break;
-    case FmtMulaw: do_realloc(SampleInfo<MulawSample>::silence()); break;
-    case FmtAlaw: do_realloc(SampleInfo<AlawSample>::silence()); break;
-    case FmtIMA4: do_realloc(SampleInfo<IMA4Data>::silence()); break;
-    case FmtMSADPCM: do_realloc(SampleInfo<MSADPCMData>::silence()); break;
+    case FmtType::UByte: do_realloc(SampleInfo<std::uint8_t>::silence()); break;
+    case FmtType::Short: do_realloc(SampleInfo<std::int16_t>::silence()); break;
+    case FmtType::Int: do_realloc(SampleInfo<std::int32_t>::silence()); break;
+    case FmtType::Float: do_realloc(SampleInfo<float>::silence()); break;
+    case FmtType::Double: do_realloc(SampleInfo<double>::silence()); break;
+    case FmtType::Mulaw: do_realloc(SampleInfo<MulawSample>::silence()); break;
+    case FmtType::Alaw: do_realloc(SampleInfo<AlawSample>::silence()); break;
+    case FmtType::IMA4: do_realloc(SampleInfo<IMA4Data>::silence()); break;
+    case FmtType::MSADPCM: do_realloc(SampleInfo<MSADPCMData>::silence()); break;
     }
 
 #if ALSOFT_EAX
@@ -648,7 +650,8 @@ void PrepareUserPtr(al::Context& context [[maybe_unused]], al::Buffer& ALBuf, AL
     ALBuf.mOriginalSize = usrdatalen;
     ALBuf.mAccess = 0;
 
-    ALBuf.mBlockAlign = (DstType == FmtIMA4 || DstType == FmtMSADPCM) ? samplesPerBlock : 1u;
+    ALBuf.mBlockAlign = (DstType == FmtType::IMA4 || DstType == FmtType::MSADPCM) ? samplesPerBlock
+        : 1u;
     ALBuf.mSampleRate = gsl::narrow_cast<ALuint>(freq);
     ALBuf.mChannels = DstChannels;
     ALBuf.mType = DstType;
@@ -672,100 +675,100 @@ auto DecomposeUserFormat(ALenum const format) noexcept -> std::optional<DecompRe
         ALenum format;
         DecompResult result;
     };
-    static constexpr std::array UserFmtList{
-        FormatMap{AL_FORMAT_MONO8,             {FmtMono, FmtUByte}  },
-        FormatMap{AL_FORMAT_MONO16,            {FmtMono, FmtShort}  },
-        FormatMap{AL_FORMAT_MONO_I32,          {FmtMono, FmtInt}    },
-        FormatMap{AL_FORMAT_MONO_FLOAT32,      {FmtMono, FmtFloat}  },
-        FormatMap{AL_FORMAT_MONO_DOUBLE_EXT,   {FmtMono, FmtDouble} },
-        FormatMap{AL_FORMAT_MONO_IMA4,         {FmtMono, FmtIMA4}   },
-        FormatMap{AL_FORMAT_MONO_MSADPCM_SOFT, {FmtMono, FmtMSADPCM}},
-        FormatMap{AL_FORMAT_MONO_MULAW,        {FmtMono, FmtMulaw}  },
-        FormatMap{AL_FORMAT_MONO_ALAW_EXT,     {FmtMono, FmtAlaw}   },
+    static constexpr auto UserFmtList = std::to_array<FormatMap>({
+        {AL_FORMAT_MONO8,             {FmtChannels::Mono, FmtType::UByte}  },
+        {AL_FORMAT_MONO16,            {FmtChannels::Mono, FmtType::Short}  },
+        {AL_FORMAT_MONO_I32,          {FmtChannels::Mono, FmtType::Int}    },
+        {AL_FORMAT_MONO_FLOAT32,      {FmtChannels::Mono, FmtType::Float}  },
+        {AL_FORMAT_MONO_DOUBLE_EXT,   {FmtChannels::Mono, FmtType::Double} },
+        {AL_FORMAT_MONO_IMA4,         {FmtChannels::Mono, FmtType::IMA4}   },
+        {AL_FORMAT_MONO_MSADPCM_SOFT, {FmtChannels::Mono, FmtType::MSADPCM}},
+        {AL_FORMAT_MONO_MULAW,        {FmtChannels::Mono, FmtType::Mulaw}  },
+        {AL_FORMAT_MONO_ALAW_EXT,     {FmtChannels::Mono, FmtType::Alaw}   },
 
-        FormatMap{AL_FORMAT_STEREO8,             {FmtStereo, FmtUByte}  },
-        FormatMap{AL_FORMAT_STEREO16,            {FmtStereo, FmtShort}  },
-        FormatMap{AL_FORMAT_STEREO_I32,          {FmtStereo, FmtInt}    },
-        FormatMap{AL_FORMAT_STEREO_FLOAT32,      {FmtStereo, FmtFloat}  },
-        FormatMap{AL_FORMAT_STEREO_DOUBLE_EXT,   {FmtStereo, FmtDouble} },
-        FormatMap{AL_FORMAT_STEREO_IMA4,         {FmtStereo, FmtIMA4}   },
-        FormatMap{AL_FORMAT_STEREO_MSADPCM_SOFT, {FmtStereo, FmtMSADPCM}},
-        FormatMap{AL_FORMAT_STEREO_MULAW,        {FmtStereo, FmtMulaw}  },
-        FormatMap{AL_FORMAT_STEREO_ALAW_EXT,     {FmtStereo, FmtAlaw}   },
+        {AL_FORMAT_STEREO8,             {FmtChannels::Stereo, FmtType::UByte}  },
+        {AL_FORMAT_STEREO16,            {FmtChannels::Stereo, FmtType::Short}  },
+        {AL_FORMAT_STEREO_I32,          {FmtChannels::Stereo, FmtType::Int}    },
+        {AL_FORMAT_STEREO_FLOAT32,      {FmtChannels::Stereo, FmtType::Float}  },
+        {AL_FORMAT_STEREO_DOUBLE_EXT,   {FmtChannels::Stereo, FmtType::Double} },
+        {AL_FORMAT_STEREO_IMA4,         {FmtChannels::Stereo, FmtType::IMA4}   },
+        {AL_FORMAT_STEREO_MSADPCM_SOFT, {FmtChannels::Stereo, FmtType::MSADPCM}},
+        {AL_FORMAT_STEREO_MULAW,        {FmtChannels::Stereo, FmtType::Mulaw}  },
+        {AL_FORMAT_STEREO_ALAW_EXT,     {FmtChannels::Stereo, FmtType::Alaw}   },
 
-        FormatMap{AL_FORMAT_REAR8,        {FmtRear, FmtUByte}},
-        FormatMap{AL_FORMAT_REAR16,       {FmtRear, FmtShort}},
-        FormatMap{AL_FORMAT_REAR32,       {FmtRear, FmtFloat}},
-        FormatMap{AL_FORMAT_REAR_I32,     {FmtRear, FmtInt}  },
-        FormatMap{AL_FORMAT_REAR_FLOAT32, {FmtRear, FmtFloat}},
-        FormatMap{AL_FORMAT_REAR_MULAW,   {FmtRear, FmtMulaw}},
+        {AL_FORMAT_REAR8,        {FmtChannels::Rear, FmtType::UByte}},
+        {AL_FORMAT_REAR16,       {FmtChannels::Rear, FmtType::Short}},
+        {AL_FORMAT_REAR32,       {FmtChannels::Rear, FmtType::Float}},
+        {AL_FORMAT_REAR_I32,     {FmtChannels::Rear, FmtType::Int}  },
+        {AL_FORMAT_REAR_FLOAT32, {FmtChannels::Rear, FmtType::Float}},
+        {AL_FORMAT_REAR_MULAW,   {FmtChannels::Rear, FmtType::Mulaw}},
 
-        FormatMap{AL_FORMAT_QUAD8_LOKI,  {FmtQuad, FmtUByte}},
-        FormatMap{AL_FORMAT_QUAD16_LOKI, {FmtQuad, FmtShort}},
+        {AL_FORMAT_QUAD8_LOKI,  {FmtChannels::Quad, FmtType::UByte}},
+        {AL_FORMAT_QUAD16_LOKI, {FmtChannels::Quad, FmtType::Short}},
 
-        FormatMap{AL_FORMAT_QUAD8,        {FmtQuad, FmtUByte}},
-        FormatMap{AL_FORMAT_QUAD16,       {FmtQuad, FmtShort}},
-        FormatMap{AL_FORMAT_QUAD32,       {FmtQuad, FmtFloat}},
-        FormatMap{AL_FORMAT_QUAD_I32,     {FmtQuad, FmtInt}  },
-        FormatMap{AL_FORMAT_QUAD_FLOAT32, {FmtQuad, FmtFloat}},
-        FormatMap{AL_FORMAT_QUAD_MULAW,   {FmtQuad, FmtMulaw}},
+        {AL_FORMAT_QUAD8,        {FmtChannels::Quad, FmtType::UByte}},
+        {AL_FORMAT_QUAD16,       {FmtChannels::Quad, FmtType::Short}},
+        {AL_FORMAT_QUAD32,       {FmtChannels::Quad, FmtType::Float}},
+        {AL_FORMAT_QUAD_I32,     {FmtChannels::Quad, FmtType::Int}  },
+        {AL_FORMAT_QUAD_FLOAT32, {FmtChannels::Quad, FmtType::Float}},
+        {AL_FORMAT_QUAD_MULAW,   {FmtChannels::Quad, FmtType::Mulaw}},
 
-        FormatMap{AL_FORMAT_51CHN8,        {FmtX51, FmtUByte}},
-        FormatMap{AL_FORMAT_51CHN16,       {FmtX51, FmtShort}},
-        FormatMap{AL_FORMAT_51CHN32,       {FmtX51, FmtFloat}},
-        FormatMap{AL_FORMAT_51CHN_I32,     {FmtX51, FmtInt}  },
-        FormatMap{AL_FORMAT_51CHN_FLOAT32, {FmtX51, FmtFloat}},
-        FormatMap{AL_FORMAT_51CHN_MULAW,   {FmtX51, FmtMulaw}},
+        {AL_FORMAT_51CHN8,        {FmtChannels::X51, FmtType::UByte}},
+        {AL_FORMAT_51CHN16,       {FmtChannels::X51, FmtType::Short}},
+        {AL_FORMAT_51CHN32,       {FmtChannels::X51, FmtType::Float}},
+        {AL_FORMAT_51CHN_I32,     {FmtChannels::X51, FmtType::Int}  },
+        {AL_FORMAT_51CHN_FLOAT32, {FmtChannels::X51, FmtType::Float}},
+        {AL_FORMAT_51CHN_MULAW,   {FmtChannels::X51, FmtType::Mulaw}},
 
-        FormatMap{AL_FORMAT_61CHN8,        {FmtX61, FmtUByte}},
-        FormatMap{AL_FORMAT_61CHN16,       {FmtX61, FmtShort}},
-        FormatMap{AL_FORMAT_61CHN32,       {FmtX61, FmtFloat}},
-        FormatMap{AL_FORMAT_61CHN_I32,     {FmtX61, FmtInt}  },
-        FormatMap{AL_FORMAT_61CHN_FLOAT32, {FmtX61, FmtFloat}},
-        FormatMap{AL_FORMAT_61CHN_MULAW,   {FmtX61, FmtMulaw}},
+        {AL_FORMAT_61CHN8,        {FmtChannels::X61, FmtType::UByte}},
+        {AL_FORMAT_61CHN16,       {FmtChannels::X61, FmtType::Short}},
+        {AL_FORMAT_61CHN32,       {FmtChannels::X61, FmtType::Float}},
+        {AL_FORMAT_61CHN_I32,     {FmtChannels::X61, FmtType::Int}  },
+        {AL_FORMAT_61CHN_FLOAT32, {FmtChannels::X61, FmtType::Float}},
+        {AL_FORMAT_61CHN_MULAW,   {FmtChannels::X61, FmtType::Mulaw}},
 
-        FormatMap{AL_FORMAT_71CHN8,        {FmtX71, FmtUByte}},
-        FormatMap{AL_FORMAT_71CHN16,       {FmtX71, FmtShort}},
-        FormatMap{AL_FORMAT_71CHN32,       {FmtX71, FmtFloat}},
-        FormatMap{AL_FORMAT_71CHN_I32,     {FmtX71, FmtInt}  },
-        FormatMap{AL_FORMAT_71CHN_FLOAT32, {FmtX71, FmtFloat}},
-        FormatMap{AL_FORMAT_71CHN_MULAW,   {FmtX71, FmtMulaw}},
+        {AL_FORMAT_71CHN8,        {FmtChannels::X71, FmtType::UByte}},
+        {AL_FORMAT_71CHN16,       {FmtChannels::X71, FmtType::Short}},
+        {AL_FORMAT_71CHN32,       {FmtChannels::X71, FmtType::Float}},
+        {AL_FORMAT_71CHN_I32,     {FmtChannels::X71, FmtType::Int}  },
+        {AL_FORMAT_71CHN_FLOAT32, {FmtChannels::X71, FmtType::Float}},
+        {AL_FORMAT_71CHN_MULAW,   {FmtChannels::X71, FmtType::Mulaw}},
 
-        FormatMap{AL_FORMAT_BFORMAT2D_8,       {FmtBFormat2D, FmtUByte}},
-        FormatMap{AL_FORMAT_BFORMAT2D_16,      {FmtBFormat2D, FmtShort}},
-        FormatMap{AL_FORMAT_BFORMAT2D_I32,     {FmtBFormat2D, FmtInt}  },
-        FormatMap{AL_FORMAT_BFORMAT2D_FLOAT32, {FmtBFormat2D, FmtFloat}},
-        FormatMap{AL_FORMAT_BFORMAT2D_MULAW,   {FmtBFormat2D, FmtMulaw}},
+        {AL_FORMAT_BFORMAT2D_8,       {FmtChannels::BFormat2D, FmtType::UByte}},
+        {AL_FORMAT_BFORMAT2D_16,      {FmtChannels::BFormat2D, FmtType::Short}},
+        {AL_FORMAT_BFORMAT2D_I32,     {FmtChannels::BFormat2D, FmtType::Int}  },
+        {AL_FORMAT_BFORMAT2D_FLOAT32, {FmtChannels::BFormat2D, FmtType::Float}},
+        {AL_FORMAT_BFORMAT2D_MULAW,   {FmtChannels::BFormat2D, FmtType::Mulaw}},
 
-        FormatMap{AL_FORMAT_BFORMAT3D_8,       {FmtBFormat3D, FmtUByte}},
-        FormatMap{AL_FORMAT_BFORMAT3D_16,      {FmtBFormat3D, FmtShort}},
-        FormatMap{AL_FORMAT_BFORMAT3D_I32,     {FmtBFormat3D, FmtInt}  },
-        FormatMap{AL_FORMAT_BFORMAT3D_FLOAT32, {FmtBFormat3D, FmtFloat}},
-        FormatMap{AL_FORMAT_BFORMAT3D_MULAW,   {FmtBFormat3D, FmtMulaw}},
+        {AL_FORMAT_BFORMAT3D_8,       {FmtChannels::BFormat3D, FmtType::UByte}},
+        {AL_FORMAT_BFORMAT3D_16,      {FmtChannels::BFormat3D, FmtType::Short}},
+        {AL_FORMAT_BFORMAT3D_I32,     {FmtChannels::BFormat3D, FmtType::Int}  },
+        {AL_FORMAT_BFORMAT3D_FLOAT32, {FmtChannels::BFormat3D, FmtType::Float}},
+        {AL_FORMAT_BFORMAT3D_MULAW,   {FmtChannels::BFormat3D, FmtType::Mulaw}},
 
-        FormatMap{AL_FORMAT_UHJ2CHN8_SOFT,        {FmtUHJ2, FmtUByte}  },
-        FormatMap{AL_FORMAT_UHJ2CHN16_SOFT,       {FmtUHJ2, FmtShort}  },
-        FormatMap{AL_FORMAT_UHJ2CHN_I32_SOFT,     {FmtUHJ2, FmtInt}    },
-        FormatMap{AL_FORMAT_UHJ2CHN_FLOAT32_SOFT, {FmtUHJ2, FmtFloat}  },
-        FormatMap{AL_FORMAT_UHJ2CHN_MULAW_SOFT,   {FmtUHJ2, FmtMulaw}  },
-        FormatMap{AL_FORMAT_UHJ2CHN_ALAW_SOFT,    {FmtUHJ2, FmtAlaw}   },
-        FormatMap{AL_FORMAT_UHJ2CHN_IMA4_SOFT,    {FmtUHJ2, FmtIMA4}   },
-        FormatMap{AL_FORMAT_UHJ2CHN_MSADPCM_SOFT, {FmtUHJ2, FmtMSADPCM}},
+        {AL_FORMAT_UHJ2CHN8_SOFT,        {FmtChannels::UHJ2, FmtType::UByte}  },
+        {AL_FORMAT_UHJ2CHN16_SOFT,       {FmtChannels::UHJ2, FmtType::Short}  },
+        {AL_FORMAT_UHJ2CHN_I32_SOFT,     {FmtChannels::UHJ2, FmtType::Int}    },
+        {AL_FORMAT_UHJ2CHN_FLOAT32_SOFT, {FmtChannels::UHJ2, FmtType::Float}  },
+        {AL_FORMAT_UHJ2CHN_MULAW_SOFT,   {FmtChannels::UHJ2, FmtType::Mulaw}  },
+        {AL_FORMAT_UHJ2CHN_ALAW_SOFT,    {FmtChannels::UHJ2, FmtType::Alaw}   },
+        {AL_FORMAT_UHJ2CHN_IMA4_SOFT,    {FmtChannels::UHJ2, FmtType::IMA4}   },
+        {AL_FORMAT_UHJ2CHN_MSADPCM_SOFT, {FmtChannels::UHJ2, FmtType::MSADPCM}},
 
-        FormatMap{AL_FORMAT_UHJ3CHN8_SOFT,        {FmtUHJ3, FmtUByte}},
-        FormatMap{AL_FORMAT_UHJ3CHN16_SOFT,       {FmtUHJ3, FmtShort}},
-        FormatMap{AL_FORMAT_UHJ3CHN_I32_SOFT,     {FmtUHJ3, FmtInt}  },
-        FormatMap{AL_FORMAT_UHJ3CHN_FLOAT32_SOFT, {FmtUHJ3, FmtFloat}},
-        FormatMap{AL_FORMAT_UHJ3CHN_MULAW_SOFT,   {FmtUHJ3, FmtMulaw}},
-        FormatMap{AL_FORMAT_UHJ3CHN_ALAW_SOFT,    {FmtUHJ3, FmtAlaw} },
+        {AL_FORMAT_UHJ3CHN8_SOFT,        {FmtChannels::UHJ3, FmtType::UByte}},
+        {AL_FORMAT_UHJ3CHN16_SOFT,       {FmtChannels::UHJ3, FmtType::Short}},
+        {AL_FORMAT_UHJ3CHN_I32_SOFT,     {FmtChannels::UHJ3, FmtType::Int}  },
+        {AL_FORMAT_UHJ3CHN_FLOAT32_SOFT, {FmtChannels::UHJ3, FmtType::Float}},
+        {AL_FORMAT_UHJ3CHN_MULAW_SOFT,   {FmtChannels::UHJ3, FmtType::Mulaw}},
+        {AL_FORMAT_UHJ3CHN_ALAW_SOFT,    {FmtChannels::UHJ3, FmtType::Alaw} },
 
-        FormatMap{AL_FORMAT_UHJ4CHN8_SOFT,        {FmtUHJ4, FmtUByte}},
-        FormatMap{AL_FORMAT_UHJ4CHN16_SOFT,       {FmtUHJ4, FmtShort}},
-        FormatMap{AL_FORMAT_UHJ4CHN_I32_SOFT,     {FmtUHJ4, FmtInt}  },
-        FormatMap{AL_FORMAT_UHJ4CHN_FLOAT32_SOFT, {FmtUHJ4, FmtFloat}},
-        FormatMap{AL_FORMAT_UHJ4CHN_MULAW_SOFT,   {FmtUHJ4, FmtMulaw}},
-        FormatMap{AL_FORMAT_UHJ4CHN_ALAW_SOFT,    {FmtUHJ4, FmtAlaw} },
-    };
+        {AL_FORMAT_UHJ4CHN8_SOFT,        {FmtChannels::UHJ4, FmtType::UByte}},
+        {AL_FORMAT_UHJ4CHN16_SOFT,       {FmtChannels::UHJ4, FmtType::Short}},
+        {AL_FORMAT_UHJ4CHN_I32_SOFT,     {FmtChannels::UHJ4, FmtType::Int}  },
+        {AL_FORMAT_UHJ4CHN_FLOAT32_SOFT, {FmtChannels::UHJ4, FmtType::Float}},
+        {AL_FORMAT_UHJ4CHN_MULAW_SOFT,   {FmtChannels::UHJ4, FmtType::Mulaw}},
+        {AL_FORMAT_UHJ4CHN_ALAW_SOFT,    {FmtChannels::UHJ4, FmtType::Alaw} },
+    });
 
     if(const auto iter = std::ranges::find(UserFmtList, format, &FormatMap::format);
         iter != UserFmtList.end())
@@ -957,8 +960,8 @@ try {
         context.throw_error(AL_INVALID_OPERATION, "Unpacking data into mapped buffer {}", buffer);
 
     const auto num_chans = albuf.channelsFromFmt();
-    const auto byte_align = (albuf.mType == FmtIMA4) ? ((align-1u)/2u + 4u) * num_chans :
-        (albuf.mType == FmtMSADPCM) ? ((align-2u)/2u + 7u) * num_chans :
+    const auto byte_align = (albuf.mType == FmtType::IMA4) ? ((align-1u)/2u + 4u) * num_chans :
+        (albuf.mType == FmtType::MSADPCM) ? ((align-2u)/2u + 7u) * num_chans :
         (align * albuf.bytesFromFmt() * num_chans);
 
     if(offset < 0 || length < 0)
@@ -1372,7 +1375,7 @@ try {
         return;
 
     case AL_BITS:
-        *value = (albuf.mType == FmtIMA4 || albuf.mType == FmtMSADPCM) ? 4
+        *value = (albuf.mType == FmtType::IMA4 || albuf.mType == FmtType::MSADPCM) ? 4
             : gsl::narrow_cast<ALint>(albuf.bytesFromFmt() * 8u);
         return;
 

@@ -10,25 +10,28 @@
 #include "opthelper_macros.hpp"
 
 
-constexpr auto IsBFormat(FmtChannels const chans) noexcept -> bool
-{ return chans == FmtBFormat2D || chans == FmtBFormat3D; }
+[[nodiscard]] constexpr auto IsBFormat(FmtChannels const chans) noexcept -> bool
+{ return chans == FmtChannels::BFormat2D || chans == FmtChannels::BFormat3D; }
 
 /* Super Stereo is considered part of the UHJ family here, since it goes
  * through similar processing as UHJ, both result in a B-Format signal, and
  * needs the same consideration as BHJ (three channel result with only two
  * channel input).
  */
-constexpr auto IsUHJ(FmtChannels const chans) noexcept -> bool
-{ return chans == FmtUHJ2 || chans == FmtUHJ3 || chans == FmtUHJ4 || chans == FmtSuperStereo; }
+[[nodiscard]] constexpr auto IsUHJ(FmtChannels const chans) noexcept -> bool
+{
+    return chans == FmtChannels::UHJ2 || chans == FmtChannels::UHJ3 || chans == FmtChannels::UHJ4
+        || chans == FmtChannels::SuperStereo;
+}
 
 /** Ambisonic formats are either B-Format or UHJ formats. */
-constexpr auto IsAmbisonic(FmtChannels const chans) noexcept -> bool
+[[nodiscard]] constexpr auto IsAmbisonic(FmtChannels const chans) noexcept -> bool
 { return IsBFormat(chans) || IsUHJ(chans); }
 
-constexpr auto Is2DAmbisonic(FmtChannels const chans) noexcept -> bool
+[[nodiscard]] constexpr auto Is2DAmbisonic(FmtChannels const chans) noexcept -> bool
 {
-    return chans == FmtBFormat2D || chans == FmtUHJ2 || chans == FmtUHJ3
-        || chans == FmtSuperStereo;
+    return chans == FmtChannels::BFormat2D || chans == FmtChannels::UHJ2
+        || chans == FmtChannels::UHJ3 || chans == FmtChannels::SuperStereo;
 }
 
 
@@ -51,8 +54,8 @@ struct BufferStorage {
     SampleVariant mData;
 
     unsigned mSampleRate{0u};
-    FmtChannels mChannels{FmtMono};
-    FmtType mType{FmtShort};
+    FmtChannels mChannels{FmtChannels::Mono};
+    FmtType mType{FmtType::Short};
     unsigned mSampleLen{0u};
     unsigned mBlockAlign{0u};
 
@@ -68,8 +71,8 @@ struct BufferStorage {
 
     [[nodiscard]] auto blockSizeFromFmt() const noexcept -> unsigned
     {
-        if(mType == FmtIMA4) return ((mBlockAlign-1)/2 + 4) * channelsFromFmt();
-        if(mType == FmtMSADPCM) return ((mBlockAlign-2)/2 + 7) * channelsFromFmt();
+        if(mType == FmtType::IMA4) return ((mBlockAlign-1)/2 + 4) * channelsFromFmt();
+        if(mType == FmtType::MSADPCM) return ((mBlockAlign-2)/2 + 7) * channelsFromFmt();
         return frameSizeFromFmt();
     }
 

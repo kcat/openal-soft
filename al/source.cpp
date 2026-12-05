@@ -693,8 +693,8 @@ void InitVoice(Voice& voice, al::Source& source, al::BufferQueueItem const *cons
 
     auto const *const buffer = BufferList->mBuffer.get();
     voice.mFrequency = buffer->mSampleRate;
-    if(buffer->mChannels == FmtStereo && source.mStereoMode == SourceStereo::Enhanced)
-        voice.mFmtChannels = FmtSuperStereo;
+    if(buffer->mChannels == FmtChannels::Stereo && source.mStereoMode == SourceStereo::Enhanced)
+        voice.mFmtChannels = FmtChannels::SuperStereo;
     else
         voice.mFmtChannels = buffer->mChannels;
     voice.mFrameStep = buffer->channelsFromFmt();
@@ -702,7 +702,7 @@ void InitVoice(Voice& voice, al::Source& source, al::BufferQueueItem const *cons
     voice.mSamplesPerBlock = buffer->mBlockAlign;
     voice.mAmbiLayout = IsUHJ(voice.mFmtChannels) ? AmbiLayout::FuMa : buffer->mAmbiLayout;
     voice.mAmbiScaling = IsUHJ(voice.mFmtChannels) ? AmbiScaling::N3D : buffer->mAmbiScaling;
-    voice.mAmbiOrder = (voice.mFmtChannels == FmtSuperStereo) ? 1 : buffer->mAmbiOrder;
+    voice.mAmbiOrder = (voice.mFmtChannels == FmtChannels::SuperStereo) ? 1 : buffer->mAmbiOrder;
 
     if(buffer->mCallback) voice.mFlags.set(VoiceFlag::IsCallback);
     else if(source.mSourceType == AL_STATIC) voice.mFlags.set(VoiceFlag::IsStatic);

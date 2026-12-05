@@ -376,7 +376,8 @@ void ConvolutionState::deviceUpdate(const DeviceBase *device, const BufferStorag
     mAmbiOrder = std::min(buffer->mAmbiOrder, MaxConvolveAmbiOrder);
 
     const auto realChannels = buffer->channelsFromFmt();
-    const auto numChannels = (mChannels == FmtUHJ2) ? 3u : ChannelsFromFmt(mChannels, mAmbiOrder);
+    const auto numChannels = (mChannels == FmtChannels::UHJ2) ? 3u
+        : ChannelsFromFmt(mChannels, mAmbiOrder);
 
     mChans.resize(numChannels);
 
@@ -513,8 +514,9 @@ void ConvolutionState::update(const ContextBase *context, const EffectSlotBase *
     const float gain{slot->Gain};
     if(IsAmbisonic(mChannels))
     {
-        auto const &device = context->mDevice;
-        if(mChannels == FmtUHJ2 && !std::holds_alternative<UhjPostProcess>(device.mPostProcess))
+        auto const& device = context->mDevice;
+        if(mChannels == FmtChannels::UHJ2
+            && !std::holds_alternative<UhjPostProcess>(device.mPostProcess))
         {
             mMix = &ConvolutionState::UpsampleMix;
             mChans[0].mHfScale = 1.0f;
@@ -547,7 +549,7 @@ void ConvolutionState::update(const ContextBase *context, const EffectSlotBase *
         al::Vector U{N.cross_product(V)};
         U.normalize();
 
-        const std::array mixmatrix{
+        auto const mixmatrix = std::array{
             std::array{1.0f,  0.0f,  0.0f,  0.0f},
             std::array{0.0f,  U[0], -U[1],  U[2]},
             std::array{0.0f, -V[0],  V[1], -V[2]},
@@ -577,19 +579,19 @@ void ConvolutionState::update(const ContextBase *context, const EffectSlotBase *
         auto chanmap = std::span<const ChanPosMap>{};
         switch(mChannels)
         {
-        case FmtMono: chanmap = MonoMap; break;
-        case FmtSuperStereo:
-        case FmtStereo: chanmap = StereoMap; break;
-        case FmtRear: chanmap = RearMap; break;
-        case FmtQuad: chanmap = QuadMap; break;
-        case FmtX51: chanmap = X51Map; break;
-        case FmtX61: chanmap = X61Map; break;
-        case FmtX71: chanmap = X71Map; break;
-        case FmtBFormat2D:
-        case FmtBFormat3D:
-        case FmtUHJ2:
-        case FmtUHJ3:
-        case FmtUHJ4:
+        case FmtChannels::Mono: chanmap = MonoMap; break;
+        case FmtChannels::SuperStereo:
+        case FmtChannels::Stereo: chanmap = StereoMap; break;
+        case FmtChannels::Rear: chanmap = RearMap; break;
+        case FmtChannels::Quad: chanmap = QuadMap; break;
+        case FmtChannels::X51: chanmap = X51Map; break;
+        case FmtChannels::X61: chanmap = X61Map; break;
+        case FmtChannels::X71: chanmap = X71Map; break;
+        case FmtChannels::BFormat2D:
+        case FmtChannels::BFormat3D:
+        case FmtChannels::UHJ2:
+        case FmtChannels::UHJ3:
+        case FmtChannels::UHJ4:
             break;
         }
 

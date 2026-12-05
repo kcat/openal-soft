@@ -16,7 +16,7 @@
 #endif
 
 /* HACK: MSVC seems to crash here with modules. */
-#if HAVE_CXXMODULES && !defined(_MSVC_STL_UPDATE)
+#if HAVE_CXXMODULES && !defined(_MSC_VER)
 import common.std;
 
 import core.cpu_caps;

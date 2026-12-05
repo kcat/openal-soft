@@ -3,6 +3,7 @@
 
 #include <concepts>
 #include <functional>
+#include <limits>
 #include <type_traits>
 
 #include "opthelper_macros.hpp"

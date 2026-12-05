@@ -63,6 +63,10 @@
 /* Define PFFFT_SIMD_DISABLE if you want to use scalar code instead of SIMD code */
 //#define PFFFT_SIMD_DISABLE
 
+/* Set to 1 to test the vector support macros */
+#define TEST_SIMD 0
+
+
 #if !defined(PFFFT_SIMD_DISABLE)
 #if (defined(__ppc__) || defined(__ppc64__) || defined(__powerpc__) || defined(__powerpc64__)) \
     && (defined(__VEC__) || defined(__ALTIVEC__))
@@ -102,7 +106,9 @@
 #if HAVE_CXXMODULES && !(defined(_MSC_VER) && _MSC_VER > 1944 && _MSC_VER <= 1952)
 import common.std;
 
+#if TEST_SIMD
 import fmtlib;
+#endif
 import gsl;
 import pffft;
 import zudl;
@@ -122,8 +128,10 @@ import zudl;
 #include <utility>
 #include <vector>
 
+#if TEST_SIMD
 #include "fmt/format.h"
 #include "fmt/ranges.h"
+#endif
 #include "gsl/gsl"
 #include "pffft.hpp"
 #include "zudl.hpp"
@@ -433,9 +441,6 @@ FORCE_INLINE auto vcplxmulconj(v4sf& ar, v4sf& ai, v4sf const br, v4sf const bi)
 }
 
 #if !defined(PFFFT_SIMD_DISABLE)
-
-/* detect bugs with the vector support macros */
-#define TEST_SIMD 0
 
 #if TEST_SIMD
 [[nodiscard]]

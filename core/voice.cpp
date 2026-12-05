@@ -5,7 +5,6 @@
 #include "core/bufferline.h"
 #include "core/filters/biquad.h"
 #include "core/filters/nfc.h"
-#include "core/filters/splitter.h"
 #include "core/resampler_limits.hpp"
 #include "opthelper_macros.hpp"
 
@@ -20,6 +19,7 @@ import core.context;
 import core.cpu_caps;
 import core.devformat;
 import core.device;
+import core.filters.splitter;
 import core.fmt_traits;
 import core.logging;
 import core.mixer;
@@ -59,6 +59,7 @@ import zudl;
 #include "core/cpu_caps.hpp"
 #include "core/devformat.hpp"
 #include "core/device.h"
+#include "core/filters/splitter.hpp"
 #include "core/fmt_traits.hpp"
 #include "core/logging.h"
 #include "core/mixer/defs.hpp"

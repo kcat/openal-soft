@@ -18,7 +18,7 @@
 #include "core/devformat.hpp"
 #include "core/filters/biquad.h"
 #include "core/filters/nfc.h"
-#include "core/filters/splitter.h"
+#include "core/filters/splitter.hpp"
 #include "core/mixer/defs.hpp"
 #include "core/mixer/hrtfdefs.hpp"
 #include "core/resampler_limits.hpp"

@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <span>
 
-#include "core/filters/splitter.h"
+#include "core/filters/splitter.hpp"
 
 
 using u8x2 = std::array<std::uint8_t, 2>;

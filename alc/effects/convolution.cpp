@@ -8,10 +8,9 @@
 #include <xmmintrin.h>
 #endif
 
+#include "alc/effects/base.h"
 #include "alcomplex.h"
-#include "base.h"
 #include "core/bufferline.h"
-#include "core/filters/splitter.h"
 #include "polyphase_resampler.h"
 #include "vecmat.h"
 
@@ -25,6 +24,7 @@ import core.devformat;
 import core.device;
 import core.effects.base;
 import core.effectslot;
+import core.filters.splitter;
 import core.fmt_traits;
 import core.mixer;
 import core.storage_formats;
@@ -61,6 +61,7 @@ import zudl;
 #include "core/device.h"
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
+#include "core/filters/splitter.hpp"
 #include "core/fmt_traits.hpp"
 #include "core/mixer.hpp"
 #include "core/storage_formats.hpp"

@@ -23,7 +23,6 @@
 #include <charconv>
 
 #include "core/filters/nfc.h"
-#include "core/filters/splitter.h"
 
 #if HAVE_CXXMODULES
 /* HACK: GCC 16 seems to have an issue when trying to use the StereoEncoding

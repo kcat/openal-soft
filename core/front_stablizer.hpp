@@ -5,8 +5,8 @@
 #include <cstddef>
 #include <memory>
 
-#include "bufferline.h"
-#include "filters/splitter.h"
+#include "core/bufferline.h"
+#include "core/filters/splitter.hpp"
 #include "flexarray.hpp"
 
 
@@ -14,15 +14,15 @@ class FrontStablizer {
     explicit FrontStablizer(std::size_t const numchans) : ChannelFilters{numchans} { }
 
 public:
-    alignas(16) std::array<float,BufferLineSize> MidDirect{};
-    alignas(16) std::array<float,BufferLineSize> Side{};
-    alignas(16) std::array<float,BufferLineSize> Temp{};
+    alignas(16) std::array<float, BufferLineSize> MidDirect{};
+    alignas(16) std::array<float, BufferLineSize> Side{};
+    alignas(16) std::array<float, BufferLineSize> Temp{};
 
     BandSplitter MidFilter;
     alignas(16) FloatBufferLine MidLF{};
     alignas(16) FloatBufferLine MidHF{};
 
-    al::FlexArray<BandSplitter,16> ChannelFilters;
+    al::FlexArray<BandSplitter, 16> ChannelFilters;
 
     static auto Create(std::size_t const numchans) -> std::unique_ptr<FrontStablizer>
     { return std::unique_ptr<FrontStablizer>{new(FamCount{numchans}) FrontStablizer{numchans}}; }

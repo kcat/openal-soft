@@ -1,5 +1,5 @@
-#ifndef CORE_FILTERS_SPLITTER_H
-#define CORE_FILTERS_SPLITTER_H
+#ifndef CORE_FILTERS_SPLITTER_HPP
+#define CORE_FILTERS_SPLITTER_HPP
 
 #include <span>
 
@@ -36,4 +36,4 @@ public:
     void processAllPass(std::span<float> samples) noexcept NONBLOCKING;
 };
 
-#endif /* CORE_FILTERS_SPLITTER_H */
+#endif /* CORE_FILTERS_SPLITTER_HPP */

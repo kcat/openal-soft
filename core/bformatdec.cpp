@@ -1,8 +1,7 @@
 
 #include "config.h"
 
-#include "bufferline.h"
-#include "filters/splitter.h"
+#include "core/bufferline.h"
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES

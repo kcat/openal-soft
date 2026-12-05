@@ -3,7 +3,7 @@
 
 #include "core/hrtf_loader.hpp"
 #include "core/hrtf_resource.hpp"
-#include "filters/splitter.h"
+#include "opthelper_macros.hpp"
 #include "polyphase_resampler.h"
 
 #if HAVE_CXXMODULES
@@ -11,6 +11,7 @@ import common.std;
 
 import alstring;
 import core.ambi_utils;
+import core.filters.splitter;
 import core.helpers;
 import core.hrtf;
 import core.hrtfstore;
@@ -51,6 +52,7 @@ import zudl;
 #include "alformatpath.hpp"
 #include "alstring.h"
 #include "core/ambi_utils.hpp"
+#include "core/filters/splitter.hpp"
 #include "core/helpers.hpp"
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"

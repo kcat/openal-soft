@@ -10,7 +10,7 @@
 #include "core/ambidefs.h"
 #include "core/bufferline.h"
 #include "core/devformat.hpp"
-#include "filters/splitter.h"
+#include "core/filters/splitter.hpp"
 #include "opthelper_macros.hpp"
 
 

@@ -1,14 +1,15 @@
-#ifndef CORE_FPU_CTRL_H
-#define CORE_FPU_CTRL_H
+#ifndef CORE_FPU_CTRL_HPP
+#define CORE_FPU_CTRL_HPP
 
 #include "opthelper_macros.hpp"
 
 class FPUCtl {
-    unsigned int sse_state{};
+    unsigned sse_state{};
     bool in_mode{};
 
-    static unsigned int Set() noexcept NONBLOCKING;
-    static void Reset(unsigned int state) noexcept NONBLOCKING;
+    [[nodiscard]]
+    static auto Set() noexcept NONBLOCKING -> unsigned;
+    static auto Reset(unsigned int state) noexcept NONBLOCKING -> void;
 
 public:
     FPUCtl() noexcept : sse_state{Set()}, in_mode{true} { }
@@ -31,4 +32,4 @@ public:
     }
 };
 
-#endif /* CORE_FPU_CTRL_H */
+#endif /* CORE_FPU_CTRL_HPP */

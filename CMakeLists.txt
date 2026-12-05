@@ -896,7 +896,7 @@ set(CORE_HDRS
     core/filters/nfc.h
     core/filters/splitter.h
     core/fmt_traits.hpp
-    core/fpu_ctrl.h
+    core/fpu_ctrl.hpp
     core/front_stablizer.hpp
     core/hrtf.hpp
     core/hrtf_loader.hpp
@@ -931,6 +931,7 @@ if(HAVE_CXXMODULES)
         core/effectslot.cppm
         core/except.cppm
         core/fmt_traits.cppm
+        core/fpu_ctrl.cppm
         core/front_stablizer.cppm
         core/helpers.cppm
         core/hrtf.cppm

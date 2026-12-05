@@ -22,7 +22,6 @@
 
 #include "alc/effects/base.h"
 #include "alc/inprogext.h"
-#include "core/fpu_ctrl.h"
 #include "direct_defs.h"
 
 #if ALSOFT_EAX
@@ -54,6 +53,7 @@ import atomic;
 import bitset;
 import core.effects.base;
 import core.except;
+import core.fpu_ctrl;
 import core.logging;
 import format;
 import gsl;
@@ -95,6 +95,7 @@ import zudl;
 #include "bitset.hpp"
 #include "core/effects/base.hpp"
 #include "core/except.hpp"
+#include "core/fpu_ctrl.hpp"
 #include "core/logging.h"
 #include "gsl/gsl"
 #include "intrusive_ptr.hpp"

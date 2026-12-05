@@ -2,7 +2,7 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include "fpu_ctrl.h"
+#include "opthelper_macros.hpp"
 
 #ifdef HAVE_INTRIN_H
 #include <intrin.h>
@@ -19,6 +19,12 @@
 #define _MM_DENORMALS_ZERO_ON 0x0040u  /* NOLINT(*-reserved-identifier) */
 #endif
 
+#if HAVE_CXXMODULES
+import core.fpu_ctrl;
+#else
+#include "core/fpu_ctrl.hpp"
+#endif
+
 #if !HAVE_SSE_INTRINSICS && HAVE_SSE
 #if HAVE_CXXMODULES
 import core.cpu_caps;
@@ -32,8 +38,8 @@ namespace {
 #if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
 [[gnu::target("sse")]]
 #endif
-[[maybe_unused]]
-auto disable_denormals() -> unsigned int
+[[maybe_unused, nodiscard]]
+auto disable_denormals() -> unsigned
 {
 #if HAVE_SSE_INTRINSICS && !defined(__powerpc64__)
     const auto state = _mm_getcsr();
@@ -67,7 +73,7 @@ auto disable_denormals() -> unsigned int
 [[gnu::target("sse")]]
 #endif
 [[maybe_unused]]
-void reset_fpu(unsigned const state [[maybe_unused]])
+auto reset_fpu(unsigned const state [[maybe_unused]]) -> void
 {
 #if (HAVE_SSE_INTRINSICS || HAVE_SSE) && !defined(__powerpc64__)
     _mm_setcsr(state);
@@ -77,7 +83,7 @@ void reset_fpu(unsigned const state [[maybe_unused]])
 } // namespace
 
 
-auto FPUCtl::Set() noexcept NONBLOCKING -> unsigned int
+auto FPUCtl::Set() noexcept NONBLOCKING -> unsigned
 {
 #if HAVE_SSE_INTRINSICS
     return disable_denormals();
@@ -92,7 +98,7 @@ auto FPUCtl::Set() noexcept NONBLOCKING -> unsigned int
 #endif
 }
 
-void FPUCtl::Reset(unsigned const state [[maybe_unused]]) noexcept NONBLOCKING
+auto FPUCtl::Reset(unsigned const state [[maybe_unused]]) noexcept NONBLOCKING -> void
 {
 #if HAVE_SSE_INTRINSICS
     reset_fpu(state);

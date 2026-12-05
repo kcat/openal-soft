@@ -5,7 +5,7 @@
 
 #include "core/bufferline.h"
 #include "core/resampler_limits.hpp"
-#include "fpu_ctrl.h"
+#include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -13,6 +13,7 @@ import common.std;
 import core.converter;
 import core.devformat;
 import core.device;
+import core.fpu_ctrl;
 import core.mixer.defs;
 import flexarray;
 import gsl;
@@ -34,6 +35,7 @@ import zudl;
 
 #include "core/converter.hpp"
 #include "core/devformat.hpp"
+#include "core/fpu_ctrl.hpp"
 #include "core/mixer/defs.hpp"
 #include "flexarray.hpp"
 #include "gsl/gsl"

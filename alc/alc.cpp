@@ -30,7 +30,6 @@
 
 #include "alc/effects/base.h"
 #include "core/filters/nfc.h"
-#include "core/fpu_ctrl.h"
 #include "core/mastering.h"
 #include "core/voice_change.h"
 #include "export_list.h"
@@ -67,6 +66,7 @@ import core.cpu_caps;
 import core.devformat;
 import core.effectslot;
 import core.except;
+import core.fpu_ctrl;
 import core.front_stablizer;
 import core.helpers;
 import core.hrtf;
@@ -148,6 +148,7 @@ import eax.effect;
 #include "core/devformat.hpp"
 #include "core/effectslot.h"
 #include "core/except.hpp"
+#include "core/fpu_ctrl.hpp"
 #include "core/front_stablizer.hpp"
 #include "core/helpers.hpp"
 #include "core/hrtf.hpp"

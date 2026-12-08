@@ -131,6 +131,21 @@ struct ContextBase {
             mActiveVoiceCount.load(std::memory_order_acquire)};
     }
 
+    /**
+     * Waits for any current asynchronous updating of the voice and effect slot
+     * properties to finish.
+     */
+    auto waitForCurrentUpdate() const noexcept BLOCKING -> void
+    {
+        if(auto const refcount = mUpdateCount.load(std::memory_order_acquire);
+            (refcount&1) != 0)
+        {
+            while(refcount == mUpdateCount.load(std::memory_order_acquire)) {
+                /* busy-wait */
+            }
+        }
+    }
+
 
     using EffectSlotArray = al::FlexArray<EffectSlotBase*>;
     /* This array is split in half. The front half is the list of activated

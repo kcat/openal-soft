@@ -325,9 +325,7 @@ void Context::applyAllUpdates()
      * updating to finish, before providing updates.
      */
     mHoldUpdates.store(true, std::memory_order_release);
-    while((mUpdateCount.load(std::memory_order_acquire)&1) != 0) {
-        /* busy-wait */
-    }
+    waitForCurrentUpdate();
 
 #if ALSOFT_EAX
     if(mEaxNeedsCommit)

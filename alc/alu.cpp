@@ -2258,7 +2258,7 @@ void ProcessContexts(DeviceBase const *const device, unsigned const SamplesToDo)
         {
             if(auto const vstate = voice->mPlayState.load(std::memory_order_acquire);
                 vstate != Voice::Stopped && vstate != Voice::Pending)
-                voice->mix(vstate, ctx, curtime, SamplesToDo);
+                voice->mix(vstate, *ctx, curtime, SamplesToDo);
         });
 
         /* Process effects. */

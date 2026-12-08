@@ -262,7 +262,7 @@ struct Voice {
     Voice(const Voice&) = delete;
     Voice& operator=(Voice const&) = delete;
 
-    void mix(State vstate, ContextBase *context, std::chrono::nanoseconds deviceTime,
+    void mix(State vstate, ContextBase& context, std::chrono::nanoseconds deviceTime,
         unsigned samplesToDo) noexcept NONBLOCKING;
 
     void prepare(DeviceBase *device);

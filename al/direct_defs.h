@@ -1,6 +1,7 @@
 #ifndef AL_DIRECT_DEFS_H
 #define AL_DIRECT_DEFS_H
 
+#include "alc/funcalias_macros.hpp"
 #include "opthelper_macros.hpp"
 
 namespace detail {
@@ -12,12 +13,6 @@ template<> constexpr
 auto DefaultVal<void>() noexcept -> void { }
 
 } /* namespace detail */
-
-#if defined(__linux__) && !defined(AL_LIBTYPE_STATIC) && __has_cpp_attribute(gnu::alias)
-#define DefineFuncAlias(Name) extern "C" DECL_HIDDEN [[gnu::alias(#Name)]] decltype(Name) Name##_;
-#else
-#define DefineFuncAlias(Name)
-#endif
 
 #define DECL_FUNC1(ATTR, R, Name, T1,n1)                                      \
 ATTR auto AL_APIENTRY Name(T1 n1) noexcept -> R                               \
@@ -192,7 +187,7 @@ FORCE_ALIGN auto AL_APIENTRY Name##Direct##Ext(ALCcontext *context, T1 n1,    \
 DefineFuncAlias(Name##Direct##Ext)
 
 #define DECL_FUNCEXT6(ATTR, R, Name,Ext, T1,n1, T2,n2, T3,n3, T4,n4, T5,n5,   \
-    T6,n6) \
+    T6,n6)                                                                    \
 ATTR auto AL_APIENTRY Name##Ext(T1 n1, T2 n2, T3 n3, T4 n4, T5 n5, T6 n6)     \
     noexcept -> R                                                             \
 {                                                                             \

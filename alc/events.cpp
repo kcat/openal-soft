@@ -1,6 +1,8 @@
 
 #include "config.h"
 
+#include "funcalias_macros.hpp"
+
 #if HAVE_CXXMODULES
 import common.std;
 import openal;
@@ -42,12 +44,6 @@ import zstring_view;
 
 
 namespace {
-
-#if defined(__linux__) && !defined(AL_LIBTYPE_STATIC) && __has_cpp_attribute(gnu::alias)
-#define DefineAlcAlias(X) extern "C" DECL_HIDDEN [[gnu::alias(#X)]] decltype(X) X##_;
-#else
-#define DefineAlcAlias(X)
-#endif
 
 using EventBitSet = al::bitset<alc::EventType>;
 auto gEventsEnabled = EventBitSet{};
@@ -120,7 +116,7 @@ FORCE_ALIGN auto ALC_APIENTRY alcEventIsSupportedSOFT(ALCenum const eventType,
     al::Device::SetGlobalError(ALC_INVALID_ENUM);
     return ALC_FALSE;
 }
-DefineAlcAlias(alcEventIsSupportedSOFT)
+DefineFuncAlias(alcEventIsSupportedSOFT)
 
 FORCE_ALIGN auto ALC_APIENTRY alcEventControlSOFT(ALCsizei const count, ALCenum const*const events,
     ALCboolean const enable) noexcept -> ALCboolean
@@ -165,7 +161,7 @@ FORCE_ALIGN auto ALC_APIENTRY alcEventControlSOFT(ALCsizei const count, ALCenum 
     else gEventsEnabled &= ~eventSet;
     return ALC_TRUE;
 }
-DefineAlcAlias(alcEventControlSOFT)
+DefineFuncAlias(alcEventControlSOFT)
 
 FORCE_ALIGN auto ALC_APIENTRY alcEventCallbackSOFT(ALCEVENTPROCTYPESOFT const callback,
     void *const userParam) noexcept -> void
@@ -174,4 +170,4 @@ FORCE_ALIGN auto ALC_APIENTRY alcEventCallbackSOFT(ALCEVENTPROCTYPESOFT const ca
     alc::EventCallback = callback;
     alc::EventUserPtr = userParam;
 }
-DefineAlcAlias(alcEventCallbackSOFT)
+DefineFuncAlias(alcEventCallbackSOFT)

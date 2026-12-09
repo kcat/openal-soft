@@ -1081,6 +1081,7 @@ set(ALC_HDRS
     alc/effects/base.h
     alc/events.hpp
     alc/export_list.h
+    alc/funcalias_macros.hpp
     alc/inprogext.h)
 if(HAVE_CXXMODULES)
     list(APPEND CORE_MODS

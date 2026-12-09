@@ -85,9 +85,9 @@ constexpr auto MaxModulationTime = 4.0f;
 constexpr auto DefaultModulationTime = 0.25f;
 constexpr auto MaxHFReference = 20'000.0f;
 
-#define MOD_FRACBITS 24
-#define MOD_FRACONE  (1<<MOD_FRACBITS)
-#define MOD_FRACMASK (MOD_FRACONE-1)
+constexpr auto Mod_FracBits = 24;
+constexpr auto Mod_FracOne = 1 << Mod_FracBits;
+constexpr auto Mod_FracMask = Mod_FracOne - 1;
 
 
 /* Max samples per process iteration. Used to limit the size needed for
@@ -461,7 +461,7 @@ struct EarlyReflections {
 
 
 struct Modulation {
-    /* The vibrato time is tracked with an index over a (MOD_FRACONE)
+    /* The vibrato time is tracked with an index over a (Mod_FracOne)
      * normalized range.
      */
     unsigned Index{0u}, Step{1u};
@@ -644,9 +644,9 @@ struct ReverbState final : EffectState {
     bool mUpmixOutput{false};
 
 
-    static constexpr auto DoMixRow(std::span<float> const OutBuffer,
-        const std::span<float const, 4> Gains,
-        const std::span<FloatBufferLine const, 4> InSamples) noexcept NONBLOCKING
+    static constexpr
+    auto DoMixRow(std::span<float> const OutBuffer, std::span<float const, 4> const Gains,
+        std::span<FloatBufferLine const, 4> const InSamples) noexcept NONBLOCKING
     {
         std::ranges::fill(OutBuffer, 0.0f);
         std::ignore = std::ranges::mismatch(Gains, InSamples,
@@ -1006,7 +1006,7 @@ void Modulation::updateModulator(float const modTime, float const modDepth, floa
      * appropriate step size to generate an LFO, which will vary the feedback
      * delay over time.
      */
-    Step = std::max(al::saturating_round<unsigned>(float{MOD_FRACONE} / (frequency*modTime)), 1u);
+    Step = std::max(al::saturating_round<unsigned>(float{Mod_FracOne} / (frequency*modTime)), 1u);
 
     /* The modulation depth effects the amount of frequency change over the
      * range of the sinus. It needs to be scaled by the modulation time so that
@@ -1699,11 +1699,11 @@ auto Modulation::calcDelays(std::size_t const todo) -> std::span<unsigned const>
     const auto delays = std::span{ModDelays}.first(todo);
     std::ranges::generate(delays, [step,depth,&idx]
     {
-        const auto x = static_cast<float>(idx&MOD_FRACMASK) * (1.0f/MOD_FRACONE);
+        const auto x = static_cast<float>(idx&Mod_FracMask) * float{1.0f/Mod_FracOne};
         /* Approximate sin(x*2pi). As long as it roughly fits a sinusoid shape
          * and stays within [-1...+1], it needn't be perfect.
          */
-        const auto lfo = !(idx&(MOD_FRACONE>>1))
+        const auto lfo = !(idx&(Mod_FracOne>>1))
             ? ((-16.0f * x * x) + (8.0f * x))
             : ((16.0f * x * x) + (-8.0f * x) + (-16.0f * x) + 8.0f);
         idx += step;

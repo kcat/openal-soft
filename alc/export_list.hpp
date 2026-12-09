@@ -1,5 +1,5 @@
-#ifndef ALC_EXPORT_LIST_H
-#define ALC_EXPORT_LIST_H
+#ifndef ALC_EXPORT_LIST_HPP
+#define ALC_EXPORT_LIST_HPP
 
 #include "config.h"
 
@@ -1299,4 +1299,4 @@ inline constexpr auto eaxEnumerations = std::array{
 #endif
 #undef DECL
 
-#endif /* ALC_EXPORT_LIST_H */
+#endif /* ALC_EXPORT_LIST_HPP */

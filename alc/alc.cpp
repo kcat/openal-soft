@@ -32,7 +32,6 @@
 #include "core/filters/nfc.h"
 #include "core/mastering.h"
 #include "core/voice_change.h"
-#include "export_list.h"
 #include "funcalias_macros.hpp"
 #include "inprogext.h"
 
@@ -56,6 +55,7 @@ import alc.alconfig;
 import alc.alu;
 import alc.context;
 import alc.device;
+import alc.export_list;
 import alstring;
 import atomic;
 import backends.base;
@@ -139,6 +139,7 @@ import eax.effect;
 #include "alc/backends/exception.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"
+#include "alc/export_list.hpp"
 #include "alformat.hpp"
 #include "alstring.h"
 #include "atomic.hpp"

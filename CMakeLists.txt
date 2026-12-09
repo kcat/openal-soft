@@ -1080,7 +1080,7 @@ set(ALC_HDRS
     alc/device.h
     alc/effects/base.h
     alc/events.hpp
-    alc/export_list.h
+    alc/export_list.hpp
     alc/funcalias_macros.hpp
     alc/inprogext.h)
 if(HAVE_CXXMODULES)
@@ -1089,7 +1089,8 @@ if(HAVE_CXXMODULES)
         alc/alu.cppm
         alc/context.cppm
         alc/device.cppm
-        alc/events.cppm)
+        alc/events.cppm
+        alc/export_list.cppm)
 endif()
 
 if(ALSOFT_EAX)
@@ -1761,6 +1762,8 @@ add_library(alsoft::common ALIAS alsoft.common)
 if(HAVE_CXXMODULES)
     add_library(alsoft.core-modules OBJECT EXCLUDE_FROM_ALL)
     target_sources(alsoft.core-modules PUBLIC FILE_SET CXX_MODULES FILES ${CORE_MODS})
+    target_compile_definitions(alsoft.core-modules PRIVATE AL_ALEXT_PROTOTYPES
+        "ALC_API=${EXPORT_DECL}" "AL_API=${EXPORT_DECL}" ${CPP_DEFS})
     target_include_directories(alsoft.core-modules PRIVATE
         ${INC_PATHS} ${OpenAL_BINARY_DIR} ${OpenAL_SOURCE_DIR} ${OpenAL_SOURCE_DIR}/include
         ${OpenAL_SOURCE_DIR}/common

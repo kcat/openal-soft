@@ -1,13 +1,12 @@
 
 #include "config.h"
 
-#include "biquad.h"
-
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
 
+import core.filters.biquad;
 import gsl;
 import numeric;
 
@@ -21,6 +20,7 @@ import numeric;
 #include <numbers>
 #include <ranges>
 
+#include "core/filters/biquad.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
 #endif

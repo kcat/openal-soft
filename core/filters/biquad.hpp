@@ -1,5 +1,5 @@
-#ifndef CORE_FILTERS_BIQUAD_H
-#define CORE_FILTERS_BIQUAD_H
+#ifndef CORE_FILTERS_BIQUAD_HPP
+#define CORE_FILTERS_BIQUAD_HPP
 
 #include <algorithm>
 #include <array>
@@ -216,4 +216,4 @@ struct DualBiquadInterp {
     { f0.dualProcess(f1, src, dst); }
 };
 
-#endif /* CORE_FILTERS_BIQUAD_H */
+#endif /* CORE_FILTERS_BIQUAD_HPP */

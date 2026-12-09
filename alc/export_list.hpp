@@ -396,8 +396,8 @@ struct FuncExport {
     std::string_view funcName;
     void *address;
 };
-#define DECL(x) FuncExport{#x, GetFuncPtr(x)}
-inline const auto alcFunctions = std::to_array({
+#define DECL(x) {.funcName=#x, .address=GetFuncPtr(x)}
+inline auto const alcFunctions = std::to_array<FuncExport>({
     /* NOLINTBEGIN(cppcoreguidelines-pro-type-reinterpret-cast) */
     DECL(alcCreateContext),
     DECL(alcMakeContextCurrent),
@@ -755,10 +755,11 @@ inline const auto alcFunctions = std::to_array({
     DECL(alGetPointervDirectEXT),
 
     /* Extra functions */
-    FuncExport{"alsoft_set_log_callback", reinterpret_cast<void*>(&alsoft_set_log_callback)},
+    {.funcName="alsoft_set_log_callback",
+        .address=reinterpret_cast<void*>(&alsoft_set_log_callback)},
 });
 #if ALSOFT_EAX
-inline const auto eaxFunctions = std::array{
+inline auto const eaxFunctions = std::to_array<FuncExport>({
     DECL(EAXGet),
     DECL(EAXSet),
     DECL(EAXGetBufferMode),
@@ -769,7 +770,7 @@ inline const auto eaxFunctions = std::array{
     DECL(EAXGetBufferModeDirect),
     DECL(EAXSetBufferModeDirect),
     /* NOLINTEND(cppcoreguidelines-pro-type-reinterpret-cast) */
-};
+});
 #endif
 #undef GetFuncPtr
 #undef DECL
@@ -778,8 +779,8 @@ struct EnumExport {
     std::string_view enumName;
     int value;
 };
-#define DECL(x) EnumExport{#x, (x)}
-inline constexpr auto alcEnumerations = std::to_array({
+#define DECL(x) {.enumName=#x, .value=x}
+inline auto constexpr alcEnumerations = std::to_array<EnumExport>({
     DECL(ALC_FALSE),
     DECL(ALC_TRUE),
 
@@ -880,7 +881,7 @@ inline constexpr auto alcEnumerations = std::to_array({
     DECL(ALC_EVENT_TYPE_DEVICE_REMOVED_SOFT),
 
 
-    EnumExport{ "AL_INVALID", -1 }, /* Deprecated enum */
+    {.enumName="AL_INVALID", .value=-1 }, /* Deprecated enum */
     DECL(AL_NONE),
     DECL(AL_FALSE),
     DECL(AL_TRUE),
@@ -1289,13 +1290,13 @@ inline constexpr auto alcEnumerations = std::to_array({
     DECL(AL_STOP_SOURCES_ON_DISCONNECT_SOFT),
 });
 #if ALSOFT_EAX
-inline constexpr auto eaxEnumerations = std::array{
+inline auto constexpr eaxEnumerations = std::to_array<EnumExport>({
     DECL(AL_EAX_RAM_SIZE),
     DECL(AL_EAX_RAM_FREE),
     DECL(AL_STORAGE_AUTOMATIC),
     DECL(AL_STORAGE_HARDWARE),
     DECL(AL_STORAGE_ACCESSIBLE),
-};
+});
 #endif
 #undef DECL
 

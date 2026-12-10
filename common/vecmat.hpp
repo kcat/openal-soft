@@ -1,12 +1,12 @@
-#ifndef COMMON_VECMAT_H
-#define COMMON_VECMAT_H
+#ifndef COMMON_VECMAT_HPP
+#define COMMON_VECMAT_HPP
 
 #include <array>
-#include <cmath>
 #include <cstddef>
 #include <limits>
 #include <span>
 
+#include "cemath.hpp"
 #include "opthelper_macros.hpp"
 
 
@@ -53,7 +53,7 @@ public:
         auto const length_sqr = float{mVals[0]*mVals[0] + mVals[1]*mVals[1] + mVals[2]*mVals[2]};
         if(length_sqr > std::numeric_limits<float>::epsilon())
         {
-            auto const length = std::sqrt(length_sqr);
+            auto const length = ce::sqrt(length_sqr);
             auto const inv_length = 1.0f / length;
             mVals[0] *= inv_length;
             mVals[1] *= inv_length;
@@ -122,4 +122,4 @@ public:
 
 } // namespace al
 
-#endif /* COMMON_VECMAT_H */
+#endif /* COMMON_VECMAT_HPP */

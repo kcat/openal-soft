@@ -17,7 +17,7 @@
 #include "flexarray.hpp"
 #include "opthelper_macros.hpp"
 #include "ringbuffer.hpp"
-#include "vecmat.h"
+#include "vecmat.hpp"
 
 struct DeviceBase;
 struct EffectSlotBase;

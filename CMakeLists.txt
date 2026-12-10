@@ -782,7 +782,7 @@ set(COMMON_HDRS
     common/ringbuffer.hpp
     common/spanstream.hpp
     common/tss.hpp
-    common/vecmat.h
+    common/vecmat.hpp
     common/vector.hpp
     common/zstring_view.hpp
     common/zudl.hpp
@@ -825,6 +825,7 @@ if(HAVE_CXXMODULES)
         common/phase_shifter.cppm
         common/ringbuffer.cppm
         common/spanstream.cppm
+        common/vecmat.cppm
         common/vector.cppm
         common/zstring_view.cppm
         common/zudl.cppm

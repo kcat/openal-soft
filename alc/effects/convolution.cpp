@@ -12,7 +12,6 @@
 #include "alcomplex.h"
 #include "core/bufferline.h"
 #include "polyphase_resampler.h"
-#include "vecmat.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -33,6 +32,7 @@ import gsl;
 import intrusive_ptr;
 import numeric;
 import pffft;
+import vecmat;
 import vector;
 import zudl;
 #include "gsl_macros.hpp"
@@ -70,6 +70,7 @@ import zudl;
 #include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "pffft.hpp"
+#include "vecmat.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"
 #endif

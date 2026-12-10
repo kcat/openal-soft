@@ -27,7 +27,6 @@
 #include "core/mastering.h"
 #include "core/resampler_limits.hpp"
 #include "core/voice_change.h"
-#include "vecmat.h"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -66,6 +65,7 @@ import format;
 import gsl;
 import numeric;
 import opthelpers;
+import vecmat;
 import zudl;
 #include "gsl_macros.hpp"
 
@@ -124,6 +124,7 @@ import zudl;
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
+#include "vecmat.hpp"
 #include "zudl.hpp"
 #endif
 

@@ -4,7 +4,6 @@
 #if defined(_WIN32)
 #include <stdlib.h>
 #endif
-#include <string>
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -20,6 +19,7 @@ import opthelpers;
 
 #include <cstdlib>
 #include <optional>
+#include <string>
 
 #include "envutils.hpp"
 #include "zstring_view.hpp"

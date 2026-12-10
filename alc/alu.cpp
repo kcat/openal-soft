@@ -428,10 +428,10 @@ void DeviceBase::Process(StablizerPostProcess const &proc, std::size_t const Sam
      * is panned 1/3rd toward center and the high-frequency signal is panned
      * 1/4th toward center. These values can be tweaked.
      */
-    auto const mid_lf = std::cos(1.0f/3.0f * (std::numbers::pi_v<float>*0.5f));
-    auto const mid_hf = std::cos(1.0f/4.0f * (std::numbers::pi_v<float>*0.5f));
-    auto const center_lf = std::sin(1.0f/3.0f * (std::numbers::pi_v<float>*0.5f));
-    auto const center_hf = std::sin(1.0f/4.0f * (std::numbers::pi_v<float>*0.5f));
+    auto constexpr mid_lf = gsl::narrow_cast<float>(ce::cos(1.0/3.0 * (std::numbers::pi*0.5)));
+    auto constexpr mid_hf = gsl::narrow_cast<float>(ce::cos(1.0/4.0 * (std::numbers::pi*0.5)));
+    auto constexpr center_lf = gsl::narrow_cast<float>(ce::sin(1.0/3.0 * (std::numbers::pi*0.5)));
+    auto constexpr center_hf = gsl::narrow_cast<float>(ce::sin(1.0/4.0 * (std::numbers::pi*0.5)));
     auto const centerout = std::span{RealOut.Buffer[cidx]}.first(SamplesToDo);
     for(auto i = 0_uz;i < SamplesToDo;++i)
     {

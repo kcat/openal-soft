@@ -7,5 +7,6 @@ export module alc.version_strings;
 export {
     using ::GetLibraryVersionString;
     using ::GetBuildVersionString;
-    using ::GetCommitVersionString;
+    using ::GetBuildCommitHashString;
+    using ::GetBuildBranchString;
 }

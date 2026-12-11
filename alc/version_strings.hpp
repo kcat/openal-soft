@@ -2,6 +2,7 @@
 #define ALC_VERSION_STRINGS_HPP
 
 #include "opthelper_macros.hpp"
+#include "zstring_view.hpp"
 
 #if __has_cpp_attribute(gnu::const)
 #define GNU_CONST [[gnu::const]]
@@ -10,12 +11,15 @@
 #endif
 
 GNU_CONST [[nodiscard]]
-auto GetLibraryVersionString() noexcept -> char const*;
+auto GetLibraryVersionString() noexcept -> al::zstring_view;
 
 GNU_CONST [[nodiscard]]
-auto GetBuildVersionString() noexcept -> char const*;
+auto GetBuildVersionString() noexcept -> al::zstring_view;
 
 GNU_CONST [[nodiscard]]
-auto GetCommitVersionString() noexcept -> char const*;
+auto GetBuildCommitHashString() noexcept -> al::zstring_view;
+
+GNU_CONST [[nodiscard]]
+auto GetBuildBranchString() noexcept -> al::zstring_view;
 
 #endif /* ALC_VERSION_STRINGS_HPP */

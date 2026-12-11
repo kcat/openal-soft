@@ -522,7 +522,7 @@ auto alGetString_(al::Context& context, ALenum pname) noexcept -> gsl::czstring
     case AL_VERSION:
         if(auto const &device = *context.mALDevice; !device.mVersionOverride.empty())
             return device.mVersionOverride.c_str();
-        return GetLibraryVersionString();
+        return GetLibraryVersionString().c_str();
     case AL_RENDERER:
         if(auto const &device = *context.mALDevice; !device.mRendererOverride.empty())
             return device.mRendererOverride.c_str();
@@ -618,7 +618,7 @@ AL_API auto AL_APIENTRY alsoft_get_version() noexcept -> const ALchar*
 {
     static const auto spoof = al::getenv("ALSOFT_SPOOF_VERSION");
     if(spoof) return spoof->c_str();
-    return GetBuildVersionString();
+    return GetBuildVersionString().c_str();
 }
 
 

@@ -429,7 +429,8 @@ void alc_initconfig()
         al_open_logfile(al::char_as_u8(*logfile));
 #endif
 
-    TRACE("Initializing library v{}-{}", GetBuildVersionString(), GetCommitVersionString());
+    TRACE("Initializing library v{}-{} {}", GetBuildVersionString(), GetBuildCommitHashString(),
+        GetBuildBranchString());
     TRACE("{}", fmt::format("Supported backends: {}",
         fmt::join(BackendList | std::views::transform(&BackendInfo::name), ", ")));
 

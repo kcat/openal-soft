@@ -412,13 +412,22 @@ void alc_initconfig()
 {
     if(const auto loglevel = al::getenv("ALSOFT_LOGLEVEL"))
     {
-        const auto lvl = strtol(loglevel->c_str(), nullptr, 0);
-        if(lvl >= al::to_underlying(LogLevel::Trace))
-            gLogLevel = LogLevel::Trace;
-        else if(lvl <= al::to_underlying(LogLevel::Disable))
-            gLogLevel = LogLevel::Disable;
-        else
-            gLogLevel = gsl::narrow_cast<LogLevel>(lvl);
+        try {
+            auto endpos = std::size_t{};
+            auto const lvl = std::stoi(*loglevel, &endpos);
+            if(endpos < loglevel->size())
+                ERR("Excess characters in ALSOFT_LOGLEVEL: \"{}\"",
+                    std::string_view{*loglevel}.substr(endpos));
+            else if(lvl >= al::to_underlying(LogLevel::Trace))
+                gLogLevel = LogLevel::Trace;
+            else if(lvl <= al::to_underlying(LogLevel::Disable))
+                gLogLevel = LogLevel::Disable;
+            else
+                gLogLevel = gsl::narrow_cast<LogLevel>(lvl);
+        }
+        catch(std::exception& e) {
+            ERR("Caught exception parsing ALSOFT_LOGLEVEL: {}", e.what());
+        }
     }
 
 #ifdef _WIN32

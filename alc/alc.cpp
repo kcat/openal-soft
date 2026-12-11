@@ -84,6 +84,7 @@ import gsl;
 import intrusive_ptr;
 import numeric;
 import opthelpers;
+import zstring_view;
 import zudl;
 #include "gsl_macros.hpp"
 
@@ -168,6 +169,7 @@ import eax.effect;
 #include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
+#include "zstring_view.hpp"
 #include "zudl.hpp"
 #if ALSOFT_EAX
 #include "al/eax/effect.hpp"
@@ -197,6 +199,7 @@ auto APIENTRY DllMain(HINSTANCE module, DWORD reason, LPVOID /*reserved*/) -> BO
 namespace {
 
 using namespace std::string_view_literals;
+using namespace al::zstring_view_literals;
 using std::chrono::seconds;
 using std::chrono::nanoseconds;
 
@@ -284,12 +287,12 @@ constinit auto BackendList = std::to_array<BackendInfo>({
 });
 
 
-[[nodiscard]] constexpr auto GetNoErrorString() noexcept { return "No Error"; }
-[[nodiscard]] constexpr auto GetInvalidDeviceString() noexcept { return "Invalid Device"; }
-[[nodiscard]] constexpr auto GetInvalidContextString() noexcept { return "Invalid Context"; }
-[[nodiscard]] constexpr auto GetInvalidEnumString() noexcept { return "Invalid Enum"; }
-[[nodiscard]] constexpr auto GetInvalidValueString() noexcept { return "Invalid Value"; }
-[[nodiscard]] constexpr auto GetOutOfMemoryString() noexcept { return "Out of Memory"; }
+[[nodiscard]] constexpr auto GetNoErrorString() noexcept { return "No Error"_zsv; }
+[[nodiscard]] constexpr auto GetInvalidDeviceString() noexcept { return "Invalid Device"_zsv; }
+[[nodiscard]] constexpr auto GetInvalidContextString() noexcept { return "Invalid Context"_zsv; }
+[[nodiscard]] constexpr auto GetInvalidEnumString() noexcept { return "Invalid Enum"_zsv; }
+[[nodiscard]] constexpr auto GetInvalidValueString() noexcept { return "Invalid Value"_zsv; }
+[[nodiscard]] constexpr auto GetOutOfMemoryString() noexcept { return "Out of Memory"_zsv; }
 
 [[nodiscard]] constexpr auto GetDefaultName() noexcept { return "OpenAL Soft\0"; }
 
@@ -325,7 +328,7 @@ constexpr auto DitherRNGSeed = 22222u;
 /************************************************
  * ALC information
  ************************************************/
-[[nodiscard]] constexpr auto GetNoDeviceExtString() noexcept -> gsl::czstring
+[[nodiscard]] constexpr auto GetNoDeviceExtString() noexcept -> al::zstring_view
 {
     return "ALC_ENUMERATE_ALL_EXT "
         "ALC_ENUMERATION_EXT "
@@ -336,9 +339,9 @@ constexpr auto DitherRNGSeed = 22222u;
         "ALC_SOFT_loopback "
         "ALC_SOFT_loopback_bformat "
         "ALC_SOFT_reopen_device "
-        "ALC_SOFT_system_events";
+        "ALC_SOFT_system_events"_zsv;
 }
-[[nodiscard]] constexpr auto GetExtensionString() noexcept -> gsl::czstring
+[[nodiscard]] constexpr auto GetExtensionString() noexcept -> al::zstring_view
 {
     return "ALC_ENUMERATE_ALL_EXT "
         "ALC_ENUMERATION_EXT "
@@ -358,13 +361,13 @@ constexpr auto DitherRNGSeed = 22222u;
         "ALC_SOFT_pause_device "
         "ALC_SOFT_reopen_device "
         "ALC_SOFT_system_events "
-        "ALC_SOFTX_auxiliary_slot_request";
+        "ALC_SOFTX_auxiliary_slot_request"_zsv;
 }
 
 /* Returns the above NoDeviceExt string as an array of string_views. */
 [[nodiscard]] consteval auto GetNoDeviceExtArray() noexcept
 {
-    constexpr auto extlist = std::string_view{GetNoDeviceExtString()};
+    constexpr auto extlist = GetNoDeviceExtString();
     auto ret = std::array<std::string_view, std::ranges::count(extlist, ' ')+1>{};
     std::ranges::transform(extlist | std::views::split(' '), ret.begin(),
         [](std::ranges::contiguous_range auto&& namerange) -> std::string_view
@@ -374,7 +377,7 @@ constexpr auto DitherRNGSeed = 22222u;
 /* Returns the above Extension string as an array of string_views. */
 [[nodiscard]] consteval auto GetExtensionArray() noexcept
 {
-    constexpr auto extlist = std::string_view{GetExtensionString()};
+    constexpr auto extlist = GetExtensionString();
     auto ret = std::array<std::string_view, std::ranges::count(extlist, ' ')+1>{};
     std::ranges::transform(extlist | std::views::split(' '), ret.begin(),
         [](std::ranges::contiguous_range auto&& namerange) -> std::string_view
@@ -2128,12 +2131,12 @@ ALC_API auto ALC_APIENTRY alcGetString(ALCdevice *Device, ALCenum param) noexcep
 try {
     switch(param)
     {
-    case ALC_NO_ERROR: return GetNoErrorString();
-    case ALC_INVALID_ENUM: return GetInvalidEnumString();
-    case ALC_INVALID_VALUE: return GetInvalidValueString();
-    case ALC_INVALID_DEVICE: return GetInvalidDeviceString();
-    case ALC_INVALID_CONTEXT: return GetInvalidContextString();
-    case ALC_OUT_OF_MEMORY: return GetOutOfMemoryString();
+    case ALC_NO_ERROR: return GetNoErrorString().c_str();
+    case ALC_INVALID_ENUM: return GetInvalidEnumString().c_str();
+    case ALC_INVALID_VALUE: return GetInvalidValueString().c_str();
+    case ALC_INVALID_DEVICE: return GetInvalidDeviceString().c_str();
+    case ALC_INVALID_CONTEXT: return GetInvalidContextString().c_str();
+    case ALC_OUT_OF_MEMORY: return GetOutOfMemoryString().c_str();
 
     case ALC_DEVICE_SPECIFIER:
         return GetDefaultName();
@@ -2204,8 +2207,8 @@ try {
 
     case ALC_EXTENSIONS:
         if(!Device)
-            return GetNoDeviceExtString();
-        return GetExtensionString();
+            return GetNoDeviceExtString().c_str();
+        return GetExtensionString().c_str();
 
     case ALC_HRTF_SPECIFIER_SOFT:
         {
@@ -3075,7 +3078,7 @@ try {
         return nullptr;
     }
 
-    auto devname = std::string_view{deviceName ? deviceName : ""};
+    auto devname = deviceName ? std::string_view{deviceName} : std::string_view{};
     if(!devname.empty())
     {
         TRACE("Opening playback device \"{}\"", devname);
@@ -3098,9 +3101,11 @@ try {
             devname = {};
         else
         {
-            constexpr auto prefix = GetDevicePrefix();
-            if(!prefix.empty() && devname.size() > prefix.size() && devname.starts_with(prefix))
-                devname = devname.substr(prefix.size());
+            if constexpr(constexpr auto prefix = GetDevicePrefix(); not prefix.empty())
+            {
+                if(devname.size() > prefix.size() && devname.starts_with(prefix))
+                    devname = devname.substr(prefix.size());
+            }
         }
     }
     else
@@ -3269,9 +3274,11 @@ try {
             devname = {};
         else
         {
-            constexpr auto prefix = GetDevicePrefix();
-            if(!prefix.empty() && devname.size() > prefix.size() && devname.starts_with(prefix))
-                devname = devname.substr(prefix.size());
+            if constexpr(constexpr auto prefix = GetDevicePrefix(); not prefix.empty())
+            {
+                if(devname.size() > prefix.size() && devname.starts_with(prefix))
+                    devname = devname.substr(prefix.size());
+            }
         }
     }
     else
@@ -3743,9 +3750,11 @@ try {
             devname = {};
         else
         {
-            constexpr auto prefix = GetDevicePrefix();
-            if(!prefix.empty() && devname.size() > prefix.size() && devname.starts_with(prefix))
-                devname = devname.substr(prefix.size());
+            if constexpr(constexpr auto prefix = GetDevicePrefix(); not prefix.empty())
+            {
+                if(devname.size() > prefix.size() && devname.starts_with(prefix))
+                    devname = devname.substr(prefix.size());
+            }
         }
     }
 

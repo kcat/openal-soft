@@ -42,6 +42,7 @@ import format;
 import gsl;
 import numeric;
 import opthelpers;
+import zstring_view;
 import zudl;
 #if ALSOFT_EAX
 import eax.alapi;
@@ -80,6 +81,7 @@ import eax.alapi;
 #include "gsl/gsl"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
+#include "zstring_view.hpp"
 #include "zudl.hpp"
 #if ALSOFT_EAX
 #include "al/eax/alapi.hpp"
@@ -89,44 +91,55 @@ import eax.alapi;
 
 namespace {
 
+using namespace al::zstring_view_literals;
 using ALvoidptr = ALvoid*;
 
-[[nodiscard]] constexpr auto GetVendorString() noexcept { return "OpenAL Community"; }
-[[nodiscard]] constexpr auto GetRendererString() noexcept { return "OpenAL Soft"; }
+[[nodiscard]] constexpr
+auto GetVendorString() noexcept -> al::zstring_view { return "OpenAL Community"_zsv; }
+[[nodiscard]] constexpr
+auto GetRendererString() noexcept -> al::zstring_view { return "OpenAL Soft"_zsv; }
 
 /* Error Messages */
-[[nodiscard]] constexpr auto GetNoErrorString() noexcept { return "No Error"; }
-[[nodiscard]] constexpr auto GetInvalidNameString() noexcept { return "Invalid Name"; }
-[[nodiscard]] constexpr auto GetInvalidEnumString() noexcept { return "Invalid Enum"; }
-[[nodiscard]] constexpr auto GetInvalidValueString() noexcept { return "Invalid Value"; }
-[[nodiscard]] constexpr auto GetInvalidOperationString() noexcept { return "Invalid Operation"; }
-[[nodiscard]] constexpr auto GetOutOfMemoryString() noexcept { return "Out of Memory"; }
-[[nodiscard]] constexpr auto GetStackOverflowString() noexcept { return "Stack Overflow"; }
-[[nodiscard]] constexpr auto GetStackUnderflowString() noexcept { return "Stack Underflow"; }
+[[nodiscard]] constexpr
+auto GetNoErrorString() noexcept -> al::zstring_view { return "No Error"_zsv; }
+[[nodiscard]] constexpr
+auto GetInvalidNameString() noexcept -> al::zstring_view { return "Invalid Name"_zsv; }
+[[nodiscard]] constexpr
+auto GetInvalidEnumString() noexcept -> al::zstring_view { return "Invalid Enum"_zsv; }
+[[nodiscard]] constexpr
+auto GetInvalidValueString() noexcept -> al::zstring_view { return "Invalid Value"_zsv; }
+[[nodiscard]] constexpr
+auto GetInvalidOperationString() noexcept -> al::zstring_view { return "Invalid Operation"_zsv; }
+[[nodiscard]] constexpr
+auto GetOutOfMemoryString() noexcept -> al::zstring_view { return "Out of Memory"_zsv; }
+[[nodiscard]] constexpr
+auto GetStackOverflowString() noexcept -> al::zstring_view { return "Stack Overflow"_zsv; }
+[[nodiscard]] constexpr
+auto GetStackUnderflowString() noexcept -> al::zstring_view { return "Stack Underflow"_zsv; }
 
 /* Resampler strings */
 template<Resampler rtype> [[nodiscard]] consteval
-auto GetResamplerName() noexcept -> const ALchar*
+auto GetResamplerName() noexcept -> al::zstring_view
 {
-    if constexpr(rtype == Resampler::Point) return "Nearest";
-    else if constexpr(rtype == Resampler::Linear) return "Linear";
-    else if constexpr(rtype == Resampler::Spline) return "Cubic Spline";
-    else if constexpr(rtype == Resampler::Gaussian) return "4-point Gaussian";
-    else if constexpr(rtype == Resampler::FastBSinc12) return "11th order Sinc (fast)";
-    else if constexpr(rtype == Resampler::BSinc12) return "11th order Sinc";
-    else if constexpr(rtype == Resampler::FastBSinc24) return "23rd order Sinc (fast)";
-    else if constexpr(rtype == Resampler::BSinc24) return "23rd order Sinc";
-    else if constexpr(rtype == Resampler::FastBSinc48) return "47th order Sinc (fast)";
-    else if constexpr(rtype == Resampler::BSinc48) return "47th order Sinc";
+    if constexpr(rtype == Resampler::Point) return "Nearest"_zsv;
+    else if constexpr(rtype == Resampler::Linear) return "Linear"_zsv;
+    else if constexpr(rtype == Resampler::Spline) return "Cubic Spline"_zsv;
+    else if constexpr(rtype == Resampler::Gaussian) return "4-point Gaussian"_zsv;
+    else if constexpr(rtype == Resampler::FastBSinc12) return "11th order Sinc (fast)"_zsv;
+    else if constexpr(rtype == Resampler::BSinc12) return "11th order Sinc"_zsv;
+    else if constexpr(rtype == Resampler::FastBSinc24) return "23rd order Sinc (fast)"_zsv;
+    else if constexpr(rtype == Resampler::BSinc24) return "23rd order Sinc"_zsv;
+    else if constexpr(rtype == Resampler::FastBSinc48) return "47th order Sinc (fast)"_zsv;
+    else if constexpr(rtype == Resampler::BSinc48) return "47th order Sinc"_zsv;
     else
     {
         static_assert(al::dependent_false_v<rtype>, "Invalid resampler type");
-        return "";
+        return {};
     }
 }
 
 [[nodiscard]] constexpr
-auto GetResamplerName(Resampler const rtype) -> const ALchar*
+auto GetResamplerName(Resampler const rtype) -> al::zstring_view
 {
 #define HANDLE_RESAMPLER(r) case r: return GetResamplerName<r>()
     switch(rtype)
@@ -518,7 +531,7 @@ auto alGetString_(al::Context& context, ALenum pname) noexcept -> gsl::czstring
     case AL_VENDOR:
         if(auto const &device = *context.mALDevice; !device.mVendorOverride.empty())
             return device.mVendorOverride.c_str();
-        return GetVendorString();
+        return GetVendorString().c_str();
     case AL_VERSION:
         if(auto const &device = *context.mALDevice; !device.mVersionOverride.empty())
             return device.mVersionOverride.c_str();
@@ -526,16 +539,16 @@ auto alGetString_(al::Context& context, ALenum pname) noexcept -> gsl::czstring
     case AL_RENDERER:
         if(auto const &device = *context.mALDevice; !device.mRendererOverride.empty())
             return device.mRendererOverride.c_str();
-        return GetRendererString();
+        return GetRendererString().c_str();
     case AL_EXTENSIONS: return context.mExtensionsString.c_str();
-    case AL_NO_ERROR: return GetNoErrorString();
-    case AL_INVALID_NAME: return GetInvalidNameString();
-    case AL_INVALID_ENUM: return GetInvalidEnumString();
-    case AL_INVALID_VALUE: return GetInvalidValueString();
-    case AL_INVALID_OPERATION: return GetInvalidOperationString();
-    case AL_OUT_OF_MEMORY: return GetOutOfMemoryString();
-    case AL_STACK_OVERFLOW_EXT: return GetStackOverflowString();
-    case AL_STACK_UNDERFLOW_EXT: return GetStackUnderflowString();
+    case AL_NO_ERROR: return GetNoErrorString().c_str();
+    case AL_INVALID_NAME: return GetInvalidNameString().c_str();
+    case AL_INVALID_ENUM: return GetInvalidEnumString().c_str();
+    case AL_INVALID_VALUE: return GetInvalidValueString().c_str();
+    case AL_INVALID_OPERATION: return GetInvalidOperationString().c_str();
+    case AL_OUT_OF_MEMORY: return GetOutOfMemoryString().c_str();
+    case AL_STACK_OVERFLOW_EXT: return GetStackOverflowString().c_str();
+    case AL_STACK_UNDERFLOW_EXT: return GetStackUnderflowString().c_str();
     }
     context.setError(AL_INVALID_VALUE, "Invalid string property {:#04x}", as_unsigned(pname));
     return nullptr;
@@ -587,7 +600,7 @@ auto alGetStringiSOFT_(al::Context& context, ALenum pname, ALsizei index) noexce
     {
     case AL_RESAMPLER_NAME_SOFT:
         if(index >= 0 && index <= al::to_underlying(Resampler::Max))
-            return GetResamplerName(gsl::narrow_cast<Resampler>(index));
+            return GetResamplerName(gsl::narrow_cast<Resampler>(index)).c_str();
         context.setError(AL_INVALID_VALUE, "Resampler name index {} out of range", index);
         return nullptr;
     }

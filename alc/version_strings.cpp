@@ -13,12 +13,9 @@ import zstring_view;
 #if !defined(_MSC_VER)
 #if __has_cpp_attribute(gnu::const)
 #define GNU_CONST [[gnu::const]]
-#else
-#define GNU_CONST
 #endif
-
-#else
-
+#endif
+#if !defined(GNU_CONST)
 #define GNU_CONST
 #endif
 
@@ -46,15 +43,19 @@ auto GetBuildVersionString() noexcept -> al::zstring_view { return MAKE_ZSV(ALSO
 GNU_CONST [[nodiscard]]
 auto GetBuildCommitHashString() noexcept -> al::zstring_view
 {
-    auto constexpr commit_string = MAKE_ZSV(ALSOFT_GIT_COMMIT_HASH);
-    if constexpr(commit_string.empty()) return "unknown"_zsv;
-    else return commit_string;
+    if constexpr(auto constexpr commit_string = MAKE_ZSV(ALSOFT_GIT_COMMIT_HASH);
+        not commit_string.empty())
+        return commit_string;
+    else
+        return "unknown"_zsv;
 }
 
 GNU_CONST [[nodiscard]]
 auto GetBuildBranchString() noexcept -> al::zstring_view
 {
-    auto constexpr branch_string = MAKE_ZSV(ALSOFT_GIT_BRANCH);
-    if constexpr(branch_string.empty()) return "unknown"_zsv;
-    else return branch_string;
+    if constexpr(auto constexpr branch_string = MAKE_ZSV(ALSOFT_GIT_BRANCH);
+        not branch_string.empty())
+        return branch_string;
+    else
+        return "unknown"_zsv;
 }

@@ -8,12 +8,9 @@
 #if !defined(_MSC_VER)
 #if __has_cpp_attribute(gnu::const)
 #define GNU_CONST [[gnu::const]]
-#else
-#define GNU_CONST
 #endif
-
-#else
-
+#endif
+#if !defined(GNU_CONST)
 #define GNU_CONST
 #endif
 

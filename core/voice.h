@@ -17,7 +17,7 @@
 #include "core/decoderbase.hpp"
 #include "core/devformat.hpp"
 #include "core/filters/biquad.hpp"
-#include "core/filters/nfc.h"
+#include "core/filters/nfc.hpp"
 #include "core/filters/splitter.hpp"
 #include "core/mixer/defs.hpp"
 #include "core/mixer/hrtfdefs.hpp"

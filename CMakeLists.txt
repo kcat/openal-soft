@@ -894,7 +894,7 @@ set(CORE_HDRS
     core/effectslot.h
     core/encoderbase.hpp
     core/filters/biquad.hpp
-    core/filters/nfc.h
+    core/filters/nfc.hpp
     core/filters/splitter.hpp
     core/fmt_traits.hpp
     core/fpu_ctrl.hpp
@@ -932,6 +932,7 @@ if(HAVE_CXXMODULES)
         core/effectslot.cppm
         core/except.cppm
         core/filters/biquad.cppm
+        core/filters/nfc.cppm
         core/filters/splitter.cppm
         core/fmt_traits.cppm
         core/fpu_ctrl.cppm

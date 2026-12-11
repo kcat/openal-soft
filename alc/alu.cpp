@@ -23,7 +23,6 @@
 
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
-#include "core/filters/nfc.h"
 #include "core/mastering.h"
 #include "core/resampler_limits.hpp"
 #include "core/voice_change.h"
@@ -49,6 +48,7 @@ import core.device;
 import core.effects.base;
 import core.effectslot;
 import core.filters.biquad;
+import core.filters.nfc;
 import core.fpu_ctrl;
 import core.front_stablizer;
 import core.hrtf;
@@ -109,6 +109,7 @@ import zudl;
 #include "core/effects/base.hpp"
 #include "core/effectslot.h"
 #include "core/filters/biquad.hpp"
+#include "core/filters/nfc.hpp"
 #include "core/fpu_ctrl.hpp"
 #include "core/front_stablizer.hpp"
 #include "core/hrtf.hpp"

@@ -1,5 +1,5 @@
-#ifndef CORE_FILTERS_NFC_H
-#define CORE_FILTERS_NFC_H
+#ifndef CORE_FILTERS_NFC_HPP
+#define CORE_FILTERS_NFC_HPP
 
 #include <array>
 #include <span>
@@ -89,4 +89,4 @@ public:
     { fourth.process(src, dst); }
 };
 
-#endif /* CORE_FILTERS_NFC_H */
+#endif /* CORE_FILTERS_NFC_HPP */

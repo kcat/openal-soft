@@ -19,7 +19,7 @@
 #include "core/decoderbase.hpp"
 #include "core/devformat.hpp"
 #include "core/encoderbase.hpp"
-#include "core/filters/nfc.h"
+#include "core/filters/nfc.hpp"
 #include "core/mixer/hrtfdefs.hpp"
 #include "core/mixparams.hpp"
 #include "core/resampler_limits.hpp"

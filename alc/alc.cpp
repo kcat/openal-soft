@@ -27,7 +27,6 @@
 #endif
 
 #include "alc/effects/base.h"
-#include "core/filters/nfc.h"
 #include "core/mastering.h"
 #include "core/voice_change.h"
 #include "funcalias_macros.hpp"
@@ -66,6 +65,7 @@ import core.cpu_caps;
 import core.devformat;
 import core.effectslot;
 import core.except;
+import core.filters.nfc;
 import core.fpu_ctrl;
 import core.front_stablizer;
 import core.helpers;
@@ -152,6 +152,7 @@ import eax.effect;
 #include "core/devformat.hpp"
 #include "core/effectslot.h"
 #include "core/except.hpp"
+#include "core/filters/nfc.hpp"
 #include "core/fpu_ctrl.hpp"
 #include "core/front_stablizer.hpp"
 #include "core/helpers.hpp"

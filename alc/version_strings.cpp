@@ -9,7 +9,8 @@ import common.std;
 import alc.version_strings;
 import zstring_view;
 
-#if __has_cpp_attribute(gnu::const)
+/* MSVC doesn't like 'const' as an attribute name to check here. */
+#if !defined(_MSC_VER) && __has_cpp_attribute(gnu::const)
 #define GNU_CONST [[gnu::const]]
 #else
 #define GNU_CONST

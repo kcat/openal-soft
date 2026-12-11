@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include <charconv>
-
 #if HAVE_CXXMODULES
 /* HACK: GCC 16 seems to have an issue when trying to use the StereoEncoding
  * enum in an optional when it's defined through the module. Including the
@@ -63,6 +61,7 @@ import zudl;
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdint>

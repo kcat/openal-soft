@@ -6,6 +6,7 @@ module;
 #include <bit>
 #include <bitset>
 #include <cctype>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <compare>
@@ -381,6 +382,13 @@ export namespace std {
     using std::ispunct;
     using std::tolower;
     using std::toupper;
+
+    /* charconv */
+    using std::chars_format;
+    using std::from_chars_result;
+    using std::to_chars_result;
+    using std::from_chars;
+    using std::to_chars;
 
     /* chrono */
     namespace chrono {

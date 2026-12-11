@@ -33,6 +33,7 @@ import alc.context;
 import alc.device;
 import alc.version_strings;
 import atomic;
+import core.except;
 import core.logging;
 import core.mixer.defs;
 import core.voice;
@@ -54,6 +55,7 @@ import eax.alapi;
 #include <deque>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -70,6 +72,7 @@ import eax.alapi;
 #include "alc/version_strings.hpp"
 #include "alformat.hpp"
 #include "atomic.hpp"
+#include "core/except.hpp"
 #include "core/logging.h"
 #include "core/mixer/defs.hpp"
 #include "core/voice.h"
@@ -220,17 +223,28 @@ struct PropertyCastType<ALboolean> {
 
 
 template<typename T>
-void GetValue(al::Context &context, ALenum const pname, T *const values) noexcept
+auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+{
+    return [=,&context](std::size_t const expect) -> void
+    {
+        if(values.size() == expect) [[likely]] return;
+        context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+            as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+    };
+}
+
+
+template<typename T>
+auto GetValue(al::Context& context, ALenum const pname, std::span<T> const values) -> void
 {
     static constexpr auto cast_value = PropertyCastType<T>{};
-
-    if(!values) [[unlikely]]
-        return context.setError(AL_INVALID_VALUE, "NULL pointer");
+    auto CheckSize = GetSizeChecker(context, pname, values);
 
     switch(PropertyValue{pname})
     {
     case PropertyValue::DopplerFactor:
-        *values = cast_value(context.mDopplerFactor);
+        CheckSize(1);
+        values[0] = cast_value(context.mDopplerFactor);
         return;
 
     case PropertyValue::DopplerVelocity:
@@ -239,66 +253,80 @@ void GetValue(al::Context &context, ALenum const pname, T *const values) noexcep
                 DebugSeverity::Medium,
                 "AL_DOPPLER_VELOCITY is deprecated in AL 1.1, use AL_SPEED_OF_SOUND; "
                 "AL_DOPPLER_VELOCITY -> AL_SPEED_OF_SOUND / 343.3f");
-        *values = cast_value(context.mDopplerVelocity);
+        CheckSize(1);
+        values[0] = cast_value(context.mDopplerVelocity);
         return;
 
     case PropertyValue::SpeedOfSound:
-        *values = cast_value(context.mSpeedOfSound);
+        CheckSize(1);
+        values[0] = cast_value(context.mSpeedOfSound);
         return;
 
     case PropertyValue::GainLimit:
-        *values = cast_value(GainMixMax / context.mGainBoost);
+        CheckSize(1);
+        values[0] = cast_value(GainMixMax / context.mGainBoost);
         return;
 
     case PropertyValue::DeferredUpdates:
-        *values = cast_value(context.mDeferUpdates ? AL_TRUE : AL_FALSE);
+        CheckSize(1);
+        values[0] = cast_value(context.mDeferUpdates ? AL_TRUE : AL_FALSE);
         return;
 
     case PropertyValue::DistanceModel:
-        *values = cast_value(ALenumFromDistanceModel(context.mDistanceModel));
+        CheckSize(1);
+        values[0] = cast_value(ALenumFromDistanceModel(context.mDistanceModel));
         return;
 
     case PropertyValue::NumResamplers:
-        *values = cast_value(al::to_underlying(Resampler::Max) + 1);
+        CheckSize(1);
+        values[0] = cast_value(al::to_underlying(Resampler::Max) + 1);
         return;
 
     case PropertyValue::DefaultResampler:
-        *values = cast_value(al::to_underlying(ResamplerDefault));
+        CheckSize(1);
+        values[0] = cast_value(al::to_underlying(ResamplerDefault));
         return;
 
     case PropertyValue::DebugLoggedMessages:
     {
+        CheckSize(1);
         auto debuglock = std::lock_guard{context.mDebugCbLock};
-        *values = cast_value(context.mDebugLog.size());
+        values[0] = cast_value(context.mDebugLog.size());
         return;
     }
 
     case PropertyValue::DebugNextLoggedMessageLength:
     {
+        CheckSize(1);
         auto debuglock = std::lock_guard{context.mDebugCbLock};
-        *values = cast_value(context.mDebugLog.empty() ? 0_uz
+        values[0] = cast_value(context.mDebugLog.empty() ? 0_uz
             : (context.mDebugLog.front().mMessage.size()+1));
         return;
     }
 
     case PropertyValue::MaxDebugMessageLength:
-        *values = cast_value(MaxDebugMessageLength);
+        CheckSize(1);
+        values[0] = cast_value(MaxDebugMessageLength);
         return;
 
     case PropertyValue::MaxDebugLoggedMessages:
-        *values = cast_value(MaxDebugLoggedMessages);
+        CheckSize(1);
+        values[0] = cast_value(MaxDebugLoggedMessages);
         return;
 
     case PropertyValue::MaxDebugGroupStackDepth:
-        *values = cast_value(MaxDebugGroupDepth);
+        CheckSize(1);
+        values[0] = cast_value(MaxDebugGroupDepth);
         return;
 
     case PropertyValue::MaxLabelLength:
-        *values = cast_value(MaxObjectLabelLength);
+        CheckSize(1);
+        values[0] = cast_value(MaxObjectLabelLength);
         return;
 
     case PropertyValue::ContextFlags:
-        *values = cast_value(context.mContextFlags.to_ulong());
+        CheckSize(1);
+        values[0] = cast_value(context.mContextFlags.to_ulong());
         return;
 
 #if ALSOFT_EAX
@@ -307,16 +335,18 @@ void GetValue(al::Context &context, ALenum const pname, T *const values) noexcep
     case PropertyValue::EaxRamSize:
         if(eax_g_is_enabled)
         {
-            *values = cast_value(eax_x_ram_max_size);
+            CheckSize(1);
+            values[0] = cast_value(eax_x_ram_max_size);
             return;
         }
         [[fallthrough]];
     case PropertyValue::EaxRamFree:
         if(eax_g_is_enabled)
         {
+            CheckSize(1);
             auto &device = *context.mALDevice;
             auto devlock = std::lock_guard{device.BufferLock};
-            *values = cast_value(device.eax_x_ram_free_size);
+            values[0] = cast_value(device.eax_x_ram_free_size);
             return;
         }
         ERR(EAX_ERROR);
@@ -325,35 +355,87 @@ void GetValue(al::Context &context, ALenum const pname, T *const values) noexcep
 #undef EAX_ERROR
 #endif // ALSOFT_EAX
     }
-    context.setError(AL_INVALID_ENUM, "Invalid context property {:#04x}", as_unsigned(pname));
+    context.throw_error(AL_INVALID_ENUM, "Invalid context property {:#04x}", as_unsigned(pname));
 }
 
 template<>
-void GetValue(al::Context &context, ALenum const pname, ALvoid **const values) noexcept
+auto GetValue(al::Context &context, ALenum const pname, std::span<ALvoid*> const values) -> void
 {
-    if(!values) [[unlikely]]
-        return context.setError(AL_INVALID_VALUE, "NULL pointer");
+    auto CheckSize = GetSizeChecker(context, pname, values);
 
     switch(PropertyPtrValue{pname})
     {
     case PropertyPtrValue::EventCallbackFunction:
+        CheckSize(1);
         /* NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast) */
-        *values = reinterpret_cast<void*>(context.mEventCb);
+        values[0] = reinterpret_cast<void*>(context.mEventCb);
         return;
     case PropertyPtrValue::EventCallbackUserParam:
-        *values = context.mEventParam;
+        CheckSize(1);
+        values[0] = context.mEventParam;
         return;
 
     case PropertyPtrValue::DebugCallbackFunction:
+        CheckSize(1);
         /* NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast) */
-        *values = reinterpret_cast<void*>(context.mDebugCb);
+        values[0] = reinterpret_cast<void*>(context.mDebugCb);
         return;
     case PropertyPtrValue::DebugCallbackUserParam:
-        *values = context.mDebugParam;
+        CheckSize(1);
+        values[0] = context.mDebugParam;
         return;
     }
-    context.setError(AL_INVALID_ENUM, "Invalid context pointer property {:#04x}",
+    context.throw_error(AL_INVALID_ENUM, "Invalid context pointer property {:#04x}",
         as_unsigned(pname));
+}
+
+
+[[nodiscard]] constexpr
+auto NumValsByProp(ALenum const pname) noexcept -> unsigned
+{
+    switch(PropertyValue{pname})
+    {
+    case PropertyValue::DopplerFactor:
+    case PropertyValue::DopplerVelocity:
+    case PropertyValue::SpeedOfSound:
+    case PropertyValue::GainLimit:
+    case PropertyValue::DeferredUpdates:
+    case PropertyValue::DistanceModel:
+    case PropertyValue::NumResamplers:
+    case PropertyValue::DefaultResampler:
+    case PropertyValue::DebugLoggedMessages:
+    case PropertyValue::DebugNextLoggedMessageLength:
+    case PropertyValue::MaxDebugMessageLength:
+    case PropertyValue::MaxDebugLoggedMessages:
+    case PropertyValue::MaxDebugGroupStackDepth:
+    case PropertyValue::MaxLabelLength:
+    case PropertyValue::ContextFlags:
+        return 1;
+#if ALSOFT_EAX
+    case PropertyValue::EaxRamSize:
+    case PropertyValue::EaxRamFree:
+        if(eax_g_is_enabled)
+            return 1;
+        return 0;
+#endif // ALSOFT_EAX
+    }
+    switch(PropertyPtrValue{pname})
+    {
+    case PropertyPtrValue::EventCallbackFunction:
+    case PropertyPtrValue::EventCallbackUserParam:
+    case PropertyPtrValue::DebugCallbackFunction:
+    case PropertyPtrValue::DebugCallbackUserParam:
+        return 1;
+    }
+    return 0;
+}
+
+template<typename T>
+auto GetValue(al::Context& context, ALenum const pname, T*const values) -> void
+{
+    if(!values) [[unlikely]]
+        context.throw_error(AL_INVALID_ENUM, "NULL pointer");
+    GetValue(context, pname, std::span{values, NumValsByProp(pname)});
 }
 
 
@@ -364,7 +446,6 @@ void UpdateProps(al::Context &context)
     else
         context.mPropsDirty = true;
 }
-
 
 void alEnable_(al::Context& context, ALenum const capability) noexcept
 {
@@ -547,33 +628,55 @@ DECL_FUNC(AL_API, ALboolean, alIsEnabled, ALenum,capability)
 
 #define DECL_GETFUNC(DECL, R, Name, Ext)                                      \
 DECL auto AL_APIENTRY Name##Ext(ALenum pname) noexcept -> R                   \
-{                                                                             \
+try {                                                                         \
     auto value = R{};                                                         \
-    auto context = GetContextRef();                                           \
-    if(context) [[likely]]                                                    \
-        GetValue(*context, pname, &value);                                    \
+    if(auto context = GetContextRef()) [[likely]]                             \
+        GetValue(*context, pname, std::span{&value, 1});                      \
     return value;                                                             \
+}                                                                             \
+catch(al::base_exception&) {                                                  \
+    return R{};                                                               \
+}                                                                             \
+catch(std::exception &e) {                                                    \
+    ERR("Caught exception: {}", e.what());                                    \
+    return R{};                                                               \
 }                                                                             \
 DefineFuncAlias(Name##Ext)                                                    \
 FORCE_ALIGN auto AL_APIENTRY Name##Direct##Ext(ALCcontext *context,           \
     ALenum pname) noexcept -> R                                               \
-{                                                                             \
+try {                                                                         \
     auto value = R{};                                                         \
-    GetValue(*al::verify_context(context), pname, &value);                    \
+    GetValue(*al::verify_context(context), pname, std::span{&value, 1});      \
     return value;                                                             \
 }                                                                             \
+catch(al::base_exception&) {                                                  \
+    return R{};                                                               \
+}                                                                             \
+catch(std::exception &e) {                                                    \
+    ERR("Caught exception: {}", e.what());                                    \
+    return R{};                                                               \
+}                                                                             \
 DefineFuncAlias(Name##Direct##Ext)                                            \
-DECL auto AL_APIENTRY Name##v##Ext(ALenum pname, R *values) noexcept -> void  \
-{                                                                             \
-    auto context = GetContextRef();                                           \
-    if(context) [[likely]]                                                    \
+DECL auto AL_APIENTRY Name##v##Ext(ALenum pname, R* values) noexcept -> void  \
+try {                                                                         \
+    if(auto context = GetContextRef()) [[likely]]                             \
         GetValue(*context, pname, values);                                    \
+}                                                                             \
+catch(al::base_exception&) {                                                  \
+}                                                                             \
+catch(std::exception &e) {                                                    \
+    ERR("Caught exception: {}", e.what());                                    \
 }                                                                             \
 DefineFuncAlias(Name##v##Ext)                                                 \
 FORCE_ALIGN auto AL_APIENTRY Name##v##Direct##Ext(ALCcontext *context,        \
-    ALenum pname, R *values) noexcept -> void                                 \
-{                                                                             \
+    ALenum pname, R* values) noexcept -> void                                 \
+try {                                                                         \
     GetValue(*al::verify_context(context), pname, values);                    \
+}                                                                             \
+catch(al::base_exception&) {                                                  \
+}                                                                             \
+catch(std::exception &e) {                                                    \
+    ERR("Caught exception: {}", e.what());                                    \
 }                                                                             \
 DefineFuncAlias(Name##v##Direct##Ext)
 

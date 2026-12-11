@@ -142,6 +142,7 @@ import eax.effect;
 #include "alc/export_list.hpp"
 #include "alc/version_strings.hpp"
 #include "alformat.hpp"
+#include "alformatzsv.hpp"
 #include "alstring.h"
 #include "atomic.hpp"
 #include "core/ambidefs.h"
@@ -169,7 +170,6 @@ import eax.effect;
 #include "intrusive_ptr.hpp"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
-#include "zstring_view.hpp"
 #include "zudl.hpp"
 #if ALSOFT_EAX
 #include "al/eax/effect.hpp"

@@ -22,8 +22,6 @@
 #include "config_backends.h"
 #include "config_simd.h"
 
-#include "version.h"
-
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -56,6 +54,7 @@ import alc.alu;
 import alc.context;
 import alc.device;
 import alc.export_list;
+import alc.version_strings;
 import alstring;
 import atomic;
 import backends.base;
@@ -140,6 +139,7 @@ import eax.effect;
 #include "alc/context.hpp"
 #include "alc/device.h"
 #include "alc/export_list.hpp"
+#include "alc/version_strings.hpp"
 #include "alformat.hpp"
 #include "alstring.h"
 #include "atomic.hpp"
@@ -429,9 +429,7 @@ void alc_initconfig()
         al_open_logfile(al::char_as_u8(*logfile));
 #endif
 
-    TRACE("Initializing library v{}-{} {}", ALSOFT_VERSION,
-        std::string_view{ALSOFT_GIT_COMMIT_HASH}.empty() ? "unknown" : ALSOFT_GIT_COMMIT_HASH,
-        std::string_view{ALSOFT_GIT_BRANCH}.empty() ? "unknown" : ALSOFT_GIT_BRANCH);
+    TRACE("Initializing library v{}-{}", GetBuildVersionString(), GetCommitVersionString());
     TRACE("{}", fmt::format("Supported backends: {}",
         fmt::join(BackendList | std::views::transform(&BackendInfo::name), ", ")));
 

@@ -20,8 +20,6 @@
 
 #include "config.h"
 
-#include "version.h"
-
 #include "alc/inprogext.h"
 #include "direct_defs.h"
 
@@ -33,6 +31,7 @@ import al.iface;
 import alc.alu;
 import alc.context;
 import alc.device;
+import alc.version_strings;
 import atomic;
 import core.logging;
 import core.mixer.defs;
@@ -68,6 +67,7 @@ import eax.alapi;
 #include "alc/alu.hpp"
 #include "alc/context.hpp"
 #include "alc/device.h"
+#include "alc/version_strings.hpp"
 #include "alformat.hpp"
 #include "atomic.hpp"
 #include "core/logging.h"
@@ -89,7 +89,6 @@ namespace {
 using ALvoidptr = ALvoid*;
 
 [[nodiscard]] constexpr auto GetVendorString() noexcept { return "OpenAL Community"; }
-[[nodiscard]] constexpr auto GetVersionString() noexcept { return "1.1 ALSOFT " ALSOFT_VERSION; }
 [[nodiscard]] constexpr auto GetRendererString() noexcept { return "OpenAL Soft"; }
 
 /* Error Messages */
@@ -442,7 +441,7 @@ auto alGetString_(al::Context& context, ALenum pname) noexcept -> gsl::czstring
     case AL_VERSION:
         if(auto const &device = *context.mALDevice; !device.mVersionOverride.empty())
             return device.mVersionOverride.c_str();
-        return GetVersionString();
+        return GetLibraryVersionString();
     case AL_RENDERER:
         if(auto const &device = *context.mALDevice; !device.mRendererOverride.empty())
             return device.mRendererOverride.c_str();
@@ -538,7 +537,7 @@ AL_API auto AL_APIENTRY alsoft_get_version() noexcept -> const ALchar*
 {
     static const auto spoof = al::getenv("ALSOFT_SPOOF_VERSION");
     if(spoof) return spoof->c_str();
-    return ALSOFT_VERSION;
+    return GetBuildVersionString();
 }
 
 

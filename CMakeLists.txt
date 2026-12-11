@@ -1074,7 +1074,8 @@ set(ALC_SRCS
     alc/effects/reverb.cpp
     alc/effects/vmorpher.cpp
     alc/events.cpp
-    alc/panning.cpp)
+    alc/panning.cpp
+    alc/version_strings.cpp)
 set(ALC_HDRS
     alc/alu.hpp
     alc/alconfig.hpp
@@ -1084,7 +1085,8 @@ set(ALC_HDRS
     alc/events.hpp
     alc/export_list.hpp
     alc/funcalias_macros.hpp
-    alc/inprogext.h)
+    alc/inprogext.h
+    alc/version_strings.hpp)
 if(HAVE_CXXMODULES)
     list(APPEND CORE_MODS
         alc/alconfig.cppm
@@ -1092,7 +1094,8 @@ if(HAVE_CXXMODULES)
         alc/context.cppm
         alc/device.cppm
         alc/events.cppm
-        alc/export_list.cppm)
+        alc/export_list.cppm
+        alc/version_strings.cppm)
 endif()
 
 if(ALSOFT_EAX)

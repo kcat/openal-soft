@@ -288,14 +288,19 @@ constinit auto BackendList = std::to_array<BackendInfo>({
 });
 
 
+/* The default name string is the enumerated basic device names (currently only
+ * one), with two null chars at the end (one explicit, the second implied by
+ * the string literal). The returned string view doesn't count either in its
+ * length.
+ */
+[[nodiscard]] constexpr
+auto GetDefaultName() noexcept { return al::zstring_view{"OpenAL Soft\0"}; }
 [[nodiscard]] constexpr auto GetNoErrorString() noexcept { return "No Error"_zsv; }
 [[nodiscard]] constexpr auto GetInvalidDeviceString() noexcept { return "Invalid Device"_zsv; }
 [[nodiscard]] constexpr auto GetInvalidContextString() noexcept { return "Invalid Context"_zsv; }
 [[nodiscard]] constexpr auto GetInvalidEnumString() noexcept { return "Invalid Enum"_zsv; }
 [[nodiscard]] constexpr auto GetInvalidValueString() noexcept { return "Invalid Value"_zsv; }
 [[nodiscard]] constexpr auto GetOutOfMemoryString() noexcept { return "Out of Memory"_zsv; }
-
-[[nodiscard]] constexpr auto GetDefaultName() noexcept { return "OpenAL Soft\0"; }
 
 #ifdef _WIN32
 [[nodiscard]] constexpr auto GetDevicePrefix() noexcept { return "OpenAL Soft on "sv; }
@@ -2140,7 +2145,7 @@ try {
     case ALC_OUT_OF_MEMORY: return GetOutOfMemoryString().c_str();
 
     case ALC_DEVICE_SPECIFIER:
-        return GetDefaultName();
+        return GetDefaultName().c_str();
 
     case ALC_ALL_DEVICES_SPECIFIER:
         if(!Device)
@@ -2156,7 +2161,7 @@ try {
                 return nullptr;
             }
             if(dev->Type == DeviceType::Loopback)
-                return GetDefaultName();
+                return GetDefaultName().c_str();
 
             auto statelock = std::lock_guard{dev->StateLock};
             return dev->mDeviceName.c_str();
@@ -2182,7 +2187,7 @@ try {
 
     /* Default devices are always first in the list */
     case ALC_DEFAULT_DEVICE_SPECIFIER:
-        return GetDefaultName();
+        return GetDefaultName().c_str();
 
     case ALC_DEFAULT_ALL_DEVICES_SPECIFIER:
         if(alcAllDevicesList.empty())

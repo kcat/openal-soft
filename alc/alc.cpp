@@ -27,7 +27,6 @@
 #endif
 
 #include "alc/effects/base.h"
-#include "core/mastering.h"
 #include "core/voice_change.h"
 #include "funcalias_macros.hpp"
 #include "inprogext.h"
@@ -71,6 +70,7 @@ import core.front_stablizer;
 import core.helpers;
 import core.hrtf;
 import core.logging;
+import core.mastering;
 import core.mixer.hrtfdefs;
 import core.mixparams;
 import core.tsmefilter;
@@ -158,6 +158,7 @@ import eax.effect;
 #include "core/helpers.hpp"
 #include "core/hrtf.hpp"
 #include "core/logging.h"
+#include "core/mastering.hpp"
 #include "core/mixer/hrtfdefs.hpp"
 #include "core/mixparams.hpp"
 #include "core/tsmefilter.hpp"

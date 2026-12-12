@@ -23,7 +23,6 @@
 
 #include "core/bsinc_defs.h"
 #include "core/bufferline.h"
-#include "core/mastering.h"
 #include "core/resampler_limits.hpp"
 #include "core/voice_change.h"
 
@@ -53,6 +52,7 @@ import core.fpu_ctrl;
 import core.front_stablizer;
 import core.hrtf;
 import core.hrtfstore;
+import core.mastering;
 import core.mixer;
 import core.mixer.defs;
 import core.mixer.hrtfdefs;
@@ -68,6 +68,7 @@ import opthelpers;
 import vecmat;
 import zudl;
 #include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -114,6 +115,7 @@ import zudl;
 #include "core/front_stablizer.hpp"
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"
+#include "core/mastering.hpp"
 #include "core/mixer/defs.hpp"
 #include "core/mixer/hrtfdefs.hpp"
 #include "core/mixer.hpp"

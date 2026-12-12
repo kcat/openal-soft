@@ -1,5 +1,5 @@
-#ifndef CORE_MASTERING_H
-#define CORE_MASTERING_H
+#ifndef CORE_MASTERING_HPP
+#define CORE_MASTERING_HPP
 
 #include <array>
 #include <cstdint>
@@ -116,4 +116,4 @@ public:
 };
 using CompressorPtr = std::unique_ptr<Compressor>;
 
-#endif /* CORE_MASTERING_H */
+#endif /* CORE_MASTERING_HPP */

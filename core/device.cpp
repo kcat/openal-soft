@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include "core/mastering.h"
-
 #if HAVE_CXXMODULES
 /* HACK: GCC 16 seems to have an issue when trying to instantiate
  * FlexArray<ContextBase*>::Create. Including the device header seems to work
@@ -20,6 +18,7 @@ import core.device;
 import core.front_stablizer;
 import core.hrtf;
 import core.hrtfstore;
+import core.mastering;
 import flexarray;
 import gsl;
 
@@ -36,6 +35,7 @@ import gsl;
 #include "core/front_stablizer.hpp"
 #include "core/hrtf.hpp"
 #include "core/hrtfstore.hpp"
+#include "core/mastering.hpp"
 #include "flexarray.hpp"
 #include "gsl/gsl"
 #endif

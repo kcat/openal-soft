@@ -1,13 +1,14 @@
 
 #include "config.h"
 
-#include "mastering.h"
-
+#include "core/bufferline.h"
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
 
+import core.mastering;
+import gsl;
 import numeric;
 
 #else
@@ -21,6 +22,8 @@ import numeric;
 #include <ranges>
 #include <span>
 
+#include "core/mastering.hpp"
+#include "gsl/gsl"
 #include "numeric.hpp"
 #endif
 

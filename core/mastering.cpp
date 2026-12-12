@@ -31,11 +31,18 @@ import numeric;
 static_assert((BufferLineSize & (BufferLineSize-1)) == 0, "BufferLineSize is not a power of 2");
 
 struct SlidingHold {
-    alignas(16) std::array<float, BufferLineSize> mValues;
-    std::array<unsigned, BufferLineSize> mExpiries;
-    unsigned mLowerIndex;
-    unsigned mUpperIndex;
-    unsigned mLength;
+    alignas(16) std::array<float, BufferLineSize> mValues{};
+    std::array<unsigned, BufferLineSize> mExpiries{};
+    unsigned mLowerIndex{};
+    unsigned mUpperIndex{};
+    unsigned mLength{};
+
+    explicit constexpr
+    SlidingHold(unsigned const hold) noexcept : mLength{hold}
+    {
+        mValues[0] = -std::numeric_limits<float>::infinity();
+        mExpiries[0] = hold;
+    }
 };
 
 
@@ -115,33 +122,37 @@ void ShiftSlidingHold(SlidingHold *Hold, unsigned const n)
 
 auto Compressor::Create(Params const& params) -> std::unique_ptr<Compressor>
 {
-    const auto lookAhead = gsl::narrow_cast<unsigned>(std::clamp(
-        std::round(params.LookAheadTime*params.SampleRate), 0.0f, float{BufferLineSize-1}));
-    const auto hold = gsl::narrow_cast<unsigned>(std::clamp(
-        std::round(params.HoldTime*params.SampleRate), 0.0f, float{BufferLineSize-1}));
+    return std::make_unique<Compressor>(PrivateToken{}, params);
+}
 
-    auto Comp = std::make_unique<Compressor>(PrivateToken{});
-    Comp->mAuto.Knee = params.AutoFlags.test(Flags::AutoKnee);
-    Comp->mAuto.Attack = params.AutoFlags.test(Flags::AutoAttack);
-    Comp->mAuto.Release = params.AutoFlags.test(Flags::AutoRelease);
-    Comp->mAuto.PostGain = params.AutoFlags.test(Flags::AutoPostGain);
-    Comp->mAuto.Declip = params.AutoFlags.test(Flags::AutoPostGain)
+Compressor::Compressor(PrivateToken, Params const& params)
+{
+    const auto lookAhead = std::clamp(al::saturating_round<unsigned>(
+        params.LookAheadTime*params.SampleRate), 0u, unsigned{BufferLineSize-1});
+    const auto hold = std::clamp(al::saturating_round<unsigned>(
+        params.HoldTime*params.SampleRate), 0u, unsigned{BufferLineSize-1});
+
+    mAuto.Knee = params.AutoFlags.test(Flags::AutoKnee);
+    mAuto.Attack = params.AutoFlags.test(Flags::AutoAttack);
+    mAuto.Release = params.AutoFlags.test(Flags::AutoRelease);
+    mAuto.PostGain = params.AutoFlags.test(Flags::AutoPostGain);
+    mAuto.Declip = params.AutoFlags.test(Flags::AutoPostGain)
         && params.AutoFlags.test(Flags::AutoDeclip);
-    Comp->mLookAhead = lookAhead;
-    Comp->mPreGain = std::pow(10.0f, params.PreGainDb / 20.0f);
-    Comp->mPostGain = gsl::narrow_cast<float>(std::log(10.0)/20.0 * params.PostGainDb);
-    Comp->mThreshold = gsl::narrow_cast<float>(std::log(10.0)/20.0 * params.ThresholdDb);
-    Comp->mSlope = 1.0f/std::max(1.0f, params.Ratio) - 1.0f;
-    Comp->mKnee = gsl::narrow_cast<float>(std::max(0.0, std::log(10.0)/20.0 * params.KneeDb));
-    Comp->mAttack = std::max(1.0f, params.AttackTime * params.SampleRate);
-    Comp->mRelease = std::max(1.0f, params.ReleaseTime * params.SampleRate);
+    mLookAhead = lookAhead;
+    mPreGain = std::pow(10.0f, params.PreGainDb / 20.0f);
+    mPostGain = gsl::narrow_cast<float>(std::log(10.0)/20.0 * params.PostGainDb);
+    mThreshold = gsl::narrow_cast<float>(std::log(10.0)/20.0 * params.ThresholdDb);
+    mSlope = 1.0f/std::max(1.0f, params.Ratio) - 1.0f;
+    mKnee = gsl::narrow_cast<float>(std::max(0.0, std::log(10.0)/20.0 * params.KneeDb));
+    mAttack = std::max(1.0f, params.AttackTime * params.SampleRate);
+    mRelease = std::max(1.0f, params.ReleaseTime * params.SampleRate);
 
     /* Knee width automation actually treats the compressor as a limiter. By
      * varying the knee width, it can effectively be seen as applying
      * compression over a wide range of ratios.
      */
     if(params.AutoFlags.test(Flags::AutoKnee))
-        Comp->mSlope = -1.0f;
+        mSlope = -1.0f;
 
     if(lookAhead > 0)
     {
@@ -150,23 +161,14 @@ auto Compressor::Create(Params const& params) -> std::unique_ptr<Compressor>
          * just given to it.
          */
         if(hold > 1)
-        {
-            Comp->mHold = std::make_unique<SlidingHold>();
-            Comp->mHold->mValues[0] = -std::numeric_limits<float>::infinity();
-            Comp->mHold->mExpiries[0] = hold;
-            Comp->mHold->mLength = hold;
-        }
-        Comp->mDelay.resize(params.NumChans, FloatBufferLine{});
+            mHold = std::make_unique<SlidingHold>(hold);
+        mDelay.resize(params.NumChans, FloatBufferLine{});
     }
 
-    Comp->mCrestCoeff = std::exp(-1.0f / (0.200f * params.SampleRate)); // 200ms
-    Comp->mGainEstimate = Comp->mThreshold * -0.5f * Comp->mSlope;
-    Comp->mAdaptCoeff = std::exp(-1.0f / (2.0f * params.SampleRate)); // 2s
-
-    return Comp;
+    mCrestCoeff = std::exp(-1.0f / (0.200f * params.SampleRate)); // 200ms
+    mGainEstimate = mThreshold * -0.5f * mSlope;
+    mAdaptCoeff = std::exp(-1.0f / (2.0f * params.SampleRate)); // 2s
 }
-
-Compressor::Compressor(PrivateToken) { }
 Compressor::~Compressor() = default;
 
 

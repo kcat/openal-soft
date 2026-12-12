@@ -141,14 +141,15 @@ using namespace std::string_view_literals;
 
 [[nodiscard]]
 auto InitConeScale() noexcept -> float
-{
+try {
     auto ret = 1.0f;
-    if(auto const optval = al::getenv("__ALSOFT_HALF_ANGLE_CONES"))
-    {
-        if(al::ci_equal(*optval, "true"sv) or strtol(optval->c_str(), nullptr, 0) == 1)
-            ret *= 0.5f;
-    }
+    if(auto const optval = al::getenv("__ALSOFT_HALF_ANGLE_CONES");
+        optval and (al::ci_equal(*optval, "true"sv) or std::stoi(*optval) == 1))
+        ret *= 0.5f;
     return ret;
+}
+catch(...) {
+    return 1.0f;
 }
 /* Cone scalar */
 auto const ConeScale = InitConeScale();

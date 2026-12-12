@@ -541,20 +541,23 @@ void alc_initconfig()
 
     {
         auto compatflags = CompatFlagBitset{};
-        static constexpr auto checkflag = [](gsl::czstring const envname,
+        static constexpr auto checkflag = [](al::zstring_view const envname,
             std::string_view const optname) -> bool
         {
-            if(auto const optval = al::getenv(envname))
-            {
-                return al::ci_equal(*optval, "true"sv)
-                    or strtol(optval->c_str(), nullptr, 0) == 1;
+            try {
+                if(auto const optval = al::getenv(envname))
+                    return al::ci_equal(*optval, "true"sv) or std::stoi(*optval) == 1;
+            }
+            catch(std::exception& e) {
+                ERR("Exception checking {} flag: {}", optname, e.what());
             }
             return ConfigValueBool({}, "game_compat", optname).value_or(false);
         };
-        sBufferSubDataCompat = checkflag("__ALSOFT_ENABLE_SUB_DATA_EXT", "enable-sub-data-ext"sv);
-        compatflags.set(CompatFlags::ReverseX, checkflag("__ALSOFT_REVERSE_X", "reverse-x"sv));
-        compatflags.set(CompatFlags::ReverseY, checkflag("__ALSOFT_REVERSE_Y", "reverse-y"sv));
-        compatflags.set(CompatFlags::ReverseZ, checkflag("__ALSOFT_REVERSE_Z", "reverse-z"sv));
+        sBufferSubDataCompat = checkflag("__ALSOFT_ENABLE_SUB_DATA_EXT"_zsv,
+            "enable-sub-data-ext"sv);
+        compatflags.set(CompatFlags::ReverseX, checkflag("__ALSOFT_REVERSE_X"_zsv, "reverse-x"sv));
+        compatflags.set(CompatFlags::ReverseY, checkflag("__ALSOFT_REVERSE_Y"_zsv, "reverse-y"sv));
+        compatflags.set(CompatFlags::ReverseZ, checkflag("__ALSOFT_REVERSE_Z"_zsv, "reverse-z"sv));
 
         aluInit(compatflags, ConfigValueF32({}, "game_compat"sv, "nfc-scale"sv).value_or(1.0f));
     }
@@ -607,8 +610,7 @@ void alc_initconfig()
     }
 
     if(auto traperr = al::getenv("ALSOFT_TRAP_ERROR"); traperr
-        and (al::ci_equal(*traperr, "true"sv)
-            or std::strtol(traperr->c_str(), nullptr, 0) == 1))
+        and (al::ci_equal(*traperr, "true"sv) or std::strtol(traperr->c_str(), nullptr, 0) == 1))
     {
         TrapALError  = true;
         al::Device::sTrapALCError = true;
@@ -618,14 +620,14 @@ void alc_initconfig()
         traperr = al::getenv("ALSOFT_TRAP_AL_ERROR");
         if(traperr)
             TrapALError = al::ci_equal(*traperr, "true"sv)
-                or strtol(traperr->c_str(), nullptr, 0) == 1;
+                or std::strtol(traperr->c_str(), nullptr, 0) == 1;
         else
             TrapALError = ConfigValueBool({}, {}, "trap-al-error"sv).value_or(false);
 
         traperr = al::getenv("ALSOFT_TRAP_ALC_ERROR");
         if(traperr)
             al::Device::sTrapALCError = al::ci_equal(*traperr, "true"sv)
-                or strtol(traperr->c_str(), nullptr, 0) == 1;
+                or std::strtol(traperr->c_str(), nullptr, 0) == 1;
         else
             al::Device::sTrapALCError = ConfigValueBool({}, {}, "trap-alc-error"sv)
                 .value_or(false);
@@ -777,7 +779,7 @@ void alc_initconfig()
         if(auto optval = al::getenv("ALSOFT_EAX_TRACE_COMMITS"))
         {
             EaxTraceCommits = al::ci_equal(*optval, "true"sv)
-                or strtol(optval->c_str(), nullptr, 0) == 1;
+                or std::strtol(optval->c_str(), nullptr, 0) == 1;
         }
         else
             EaxTraceCommits = ConfigValueBool({}, "eax"sv, "trace-commits"sv).value_or(false);

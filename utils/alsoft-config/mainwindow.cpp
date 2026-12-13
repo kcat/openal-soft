@@ -187,8 +187,9 @@ QString getDefaultConfigName()
     auto base = std::invoke([]() -> QString
     {
         auto buffer = WCharBufferPtr{};
-        if(const auto hr = SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DONT_UNEXPAND,
-            nullptr, al::out_ptr(buffer)); SUCCEEDED(hr))
+        auto const hr = SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DONT_UNEXPAND,
+            nullptr, al::out_ptr(buffer));
+        if(SUCCEEDED(hr))
             return QString::fromWCharArray(buffer.get());
         return QString{};
     });
@@ -213,8 +214,9 @@ QString getBaseDataPath()
     auto base = std::invoke([]() -> QString
     {
         auto buffer = WCharBufferPtr{};
-        if(const auto hr = SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DONT_UNEXPAND,
-            nullptr, al::out_ptr(buffer)); SUCCEEDED(hr))
+        auto const hr = SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DONT_UNEXPAND,
+            nullptr, al::out_ptr(buffer));
+        if(SUCCEEDED(hr))
             return QString::fromWCharArray(buffer.get());
         return QString{};
     });

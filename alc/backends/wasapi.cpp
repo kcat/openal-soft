@@ -399,8 +399,8 @@ auto GetDeviceNameAndGuid(const DeviceHandle &device) -> NameGUIDPair
 #if !ALSOFT_UWP
 auto GetDeviceFormfactor(IMMDevice *device) -> EndpointFormFactor
 {
-    ComPtr<IPropertyStore> ps;
-    HRESULT hr{device->OpenPropertyStore(STGM_READ, al::out_ptr(ps))};
+    auto ps = ComPtr<IPropertyStore>{};
+    auto hr = device->OpenPropertyStore(STGM_READ, al::out_ptr(ps));
     if(FAILED(hr))
     {
         WARN("OpenPropertyStore failed: {:#x}", as_unsigned(hr));
@@ -619,9 +619,9 @@ struct DeviceEnumHelper final : private IMMNotificationClient {
         std::vector<DevMap>{}.swap(list);
 
 #if !ALSOFT_UWP
-        ComPtr<IMMDeviceCollection> coll;
-        HRESULT hr{mEnumerator->EnumAudioEndpoints(flowdir, DEVICE_STATE_ACTIVE,
-            al::out_ptr(coll))};
+        auto coll = ComPtr<IMMDeviceCollection>{};
+        auto hr = mEnumerator->EnumAudioEndpoints(flowdir, DEVICE_STATE_ACTIVE,
+            al::out_ptr(coll));
         if(FAILED(hr))
         {
             ERR("Failed to enumerate audio endpoints: {:#x}", as_unsigned(hr));
@@ -638,11 +638,12 @@ struct DeviceEnumHelper final : private IMMNotificationClient {
         if(SUCCEEDED(hr))
         {
             auto devid = unique_coptr<WCHAR>{};
-            if(auto const hr2 = device->GetId(al::out_ptr(devid)); SUCCEEDED(hr2))
+            auto const hr2 = device->GetId(al::out_ptr(devid));
+            if(SUCCEEDED(hr2))
                 defaultId = devid.get();
             else
                 ERR("Failed to get device id: {:#x}", as_unsigned(hr));
-            device = nullptr;
+            device.reset();
         }
 
         for(UINT i{0};i < count;++i)
@@ -652,11 +653,12 @@ struct DeviceEnumHelper final : private IMMNotificationClient {
                 continue;
 
             auto devid = unique_coptr<WCHAR>{};
-            if(auto const hr2 = device->GetId(al::out_ptr(devid)); SUCCEEDED(hr2))
+            auto const hr2 = device->GetId(al::out_ptr(devid));
+            if(SUCCEEDED(hr2))
                 std::ignore = AddDevice(device, devid.get(), list);
             else
                 ERR("Failed to get device id: {:#x}", as_unsigned(hr));
-            device = nullptr;
+            device.reset();
         }
 #else
         const auto deviceRole = Windows::Media::Devices::AudioDeviceRole::Default;
@@ -949,9 +951,9 @@ struct DeviceHelper final : public IActivateAudioInterfaceCompletionHandler {
     auto activateAudioClient(_In_ DeviceHandle const &device, _In_ REFIID iid, void **ppv)
         -> HRESULT
     {
-        ComPtr<IActivateAudioInterfaceAsyncOperation> asyncOp;
-        HRESULT hr{ActivateAudioInterfaceAsync(device.Id().data(), iid, nullptr, this,
-            al::out_ptr(asyncOp))};
+        auto asyncOp = ComPtr<IActivateAudioInterfaceAsyncOperation>{};
+        auto hr = ActivateAudioInterfaceAsync(device.Id().data(), iid, nullptr, this,
+            al::out_ptr(asyncOp));
         if(FAILED(hr))
             return hr;
 
@@ -959,15 +961,15 @@ struct DeviceHelper final : public IActivateAudioInterfaceCompletionHandler {
          * can take an indefinite amount of time since it can require user
          * input.
          */
-        DWORD res{WaitForSingleObjectEx(mActiveClientEvent, INFINITE, FALSE)};
+        auto res = WaitForSingleObjectEx(mActiveClientEvent, INFINITE, FALSE);
         if(res != WAIT_OBJECT_0)
         {
             ERR("WaitForSingleObjectEx error: {:#x}", res);
             return E_FAIL;
         }
 
-        HRESULT hrActivateRes{E_FAIL};
-        ComPtr<IUnknown> punkAudioIface;
+        auto hrActivateRes = E_FAIL;
+        auto punkAudioIface = ComPtr<IUnknown>{};
         hr = asyncOp->GetActivateResult(&hrActivateRes, al::out_ptr(punkAudioIface));
         if(SUCCEEDED(hr)) hr = hrActivateRes;
         if(FAILED(hr)) return hr;

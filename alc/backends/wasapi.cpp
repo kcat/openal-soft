@@ -149,7 +149,7 @@ using std::chrono::nanoseconds;
 using std::chrono::milliseconds;
 using std::chrono::seconds;
 
-using ReferenceTime = std::chrono::duration<REFERENCE_TIME,std::ratio<1,10'000'000>>;
+using ReferenceTime = std::chrono::duration<REFERENCE_TIME, std::ratio<1, 10'000'000>>;
 
 
 #define MONO SPEAKER_FRONT_CENTER
@@ -254,13 +254,12 @@ public:
     template<typename T> [[nodiscard]]
     auto value() const -> T
     {
-        if constexpr(std::is_same_v<T,unsigned>)
+        if constexpr(std::is_same_v<T, unsigned>)
         {
             Expects(mProp.vt == VT_UI4 || mProp.vt == VT_UINT);
             return mProp.uintVal;
         }
-        else if constexpr(std::is_same_v<T,std::wstring_view> || std::is_same_v<T,std::wstring>
-            || std::is_same_v<T,LPWSTR> || std::is_same_v<T,LPCWSTR>)
+        else if constexpr(std::is_same_v<T, std::wstring> || std::is_same_v<T, std::wstring_view>)
         {
             Expects(mProp.vt == VT_LPWSTR);
             return mProp.pwszVal;

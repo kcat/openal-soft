@@ -18,6 +18,7 @@
 #ifndef ZSTRING_VIEW_INCLUDED
 #define ZSTRING_VIEW_INCLUDED
 
+#include <array>
 #include <cstddef>
 #include <string>
 #include <string_view>
@@ -431,7 +432,8 @@ namespace al {
         // Private constructor, needed by suffix()
         explicit constexpr basic_zstring_view(underlying_type const v) noexcept : m_view{v} { }
 
-        underlying_type m_view{""};
+        static auto constexpr empty_string = std::array<CharT, 1>{};
+        underlying_type m_view{empty_string.data()};
     };
 
 

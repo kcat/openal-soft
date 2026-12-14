@@ -87,6 +87,7 @@ import inout_ptr;
 import numeric;
 import opthelpers;
 import ringbuffer;
+import zstring_view;
 import zudl;
 #include "gsl_macros.hpp"
 #include "opthelper_macros.hpp"
@@ -129,6 +130,7 @@ import zudl;
 #include "numeric.hpp"
 #include "opthelpers.hpp"
 #include "ringbuffer.hpp"
+#include "zstring_view.hpp"
 #include "zudl.hpp"
 #endif
 
@@ -284,6 +286,12 @@ struct DevMap {
     std::string endpoint_guid; // obtained from PKEY_AudioEndpoint_GUID , set to "Unknown device GUID" if absent.
     std::wstring devid;
 
+    template<std::convertible_to<std::string> T0, std::convertible_to<std::string> T1,
+        std::convertible_to<std::wstring> T2>
+    DevMap(T0&& t0, T1&& t1, T2&& t2)
+        : name{std::forward<T0>(t0)}, endpoint_guid{std::forward<T1>(t1)}
+        , devid{std::forward<T2>(t2)}
+    { }
     NOINLINE ~DevMap() = default;
 };
 
@@ -541,32 +549,35 @@ struct DeviceEnumHelper final : private IMMNotificationClient {
     }
 #else
     /** ----------------------- IMMNotificationClient ------------ */
-    STDMETHODIMP OnDeviceStateChanged(LPCWSTR deviceId, DWORD newState) noexcept override
+    STDMETHODIMP OnDeviceStateChanged(LPCWSTR const deviceId, DWORD const newState) noexcept
+        override
     {
         TRACE("OnDeviceStateChanged({}, {:#x})", deviceId ? wstr_to_utf8(deviceId)
             : std::string{"<null>"}, newState);
 
+        auto const devid = deviceId ? al::wzstring_view{deviceId} : al::wzstring_view{};
         if(!(newState&DEVICE_STATE_ACTIVE))
-            return DeviceRemoved(deviceId);
-        return DeviceAdded(deviceId);
+            return DeviceRemoved(devid);
+        return DeviceAdded(devid);
     }
 
-    STDMETHODIMP OnDeviceAdded(LPCWSTR deviceId) noexcept override
+    STDMETHODIMP OnDeviceAdded(LPCWSTR const deviceId) noexcept override
     {
         TRACE("OnDeviceAdded({})", deviceId ? wstr_to_utf8(deviceId) : std::string{"<null>"});
-        return DeviceAdded(deviceId);
+        return DeviceAdded(deviceId ? al::wzstring_view{deviceId} : al::wzstring_view{});
     }
 
-    STDMETHODIMP OnDeviceRemoved(LPCWSTR deviceId) noexcept override
+    STDMETHODIMP OnDeviceRemoved(LPCWSTR const deviceId) noexcept override
     {
         TRACE("OnDeviceRemoved({})", deviceId ? wstr_to_utf8(deviceId) : std::string{"<null>"});
-        return DeviceRemoved(deviceId);
+        return DeviceRemoved(deviceId ? al::wzstring_view{deviceId} : al::wzstring_view{});
     }
 
     /* NOLINTNEXTLINE(clazy-function-args-by-ref) */
     STDMETHODIMP OnPropertyValueChanged(LPCWSTR /*pwstrDeviceId*/, const PROPERTYKEY /*key*/) noexcept override { return S_OK; }
 
-    STDMETHODIMP OnDefaultDeviceChanged(EDataFlow flow, ERole role, LPCWSTR defaultDeviceId) noexcept override
+    STDMETHODIMP OnDefaultDeviceChanged(EDataFlow const flow, ERole const role,
+        LPCWSTR const defaultDeviceId) noexcept override
     {
         TRACE("OnDefaultDeviceChanged({}, {}, {})", al::to_underlying(flow),
             al::to_underlying(role), defaultDeviceId ? wstr_to_utf8(defaultDeviceId)
@@ -697,20 +708,21 @@ struct DeviceEnumHelper final : private IMMNotificationClient {
     }
 
 private:
-    static bool AddDevice(const DeviceHandle &device, const WCHAR *devid, std::vector<DevMap> &list)
+    [[nodiscard]] static
+    auto AddDevice(DeviceHandle const& device, std::wstring_view const devid,
+        std::vector<DevMap>& list) -> bool
     {
-        for(auto &entry : list)
-        {
-            if(entry.devid == devid)
-                return false;
-        }
+        /* Skip if we have this device ID already. */
+        if(auto const iter = std::ranges::find(list, devid, &DevMap::devid); iter != list.end())
+            return false;
 
         auto [name, guid] = GetDeviceNameAndGuid(device);
         auto count = 1;
         auto newname = name;
         while(checkName(list, newname))
             newname = al::format("{} #{}", name, ++count);
-        const auto &newentry = list.emplace_back(std::move(newname), std::move(guid), devid);
+        const auto &newentry = list.emplace_back(std::move(newname), std::move(guid),
+            al::assign_result{[devid] { return std::wstring{devid}; }});
 
         TRACE(R"(Got device "{}", "{}", "{}")", newentry.name, newentry.endpoint_guid,
             wstr_to_utf8(newentry.devid));
@@ -718,10 +730,10 @@ private:
     }
 
 #if !ALSOFT_UWP
-    auto DeviceAdded(LPCWSTR const deviceId) const noexcept -> HRESULT
+    auto DeviceAdded(al::wzstring_view const deviceId) const noexcept -> HRESULT
     {
         auto device = ComPtr<IMMDevice>{};
-        auto hr = mEnumerator->GetDevice(deviceId, al::out_ptr(device));
+        auto hr = mEnumerator->GetDevice(deviceId.c_str(), al::out_ptr(device));
         if(FAILED(hr))
         {
             ERR("Failed to get device: {:#x}", as_unsigned(hr));
@@ -768,7 +780,7 @@ private:
         return S_OK;
     }
 
-    static auto DeviceRemoved(LPCWSTR const deviceId) noexcept -> HRESULT
+    static auto DeviceRemoved(al::wzstring_view const deviceId) noexcept -> HRESULT
     {
         auto const devlock = DeviceListLock{gDeviceList};
         for(auto const flowdir : std::array{eRender, eCapture})

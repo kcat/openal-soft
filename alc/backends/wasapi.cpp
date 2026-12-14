@@ -818,8 +818,7 @@ private:
     static inline std::condition_variable mMsgCond;
     static inline bool mQuit{false};
 
-    [[nodiscard]]
-    static bool quit()
+    [[nodiscard]] static auto quit() -> bool
     {
         auto lock = std::unique_lock{mMsgLock};
         mMsgCond.wait(lock, []{return mQuit;});
@@ -827,12 +826,22 @@ private:
     }
 
 public:
-    static void messageHandler(std::promise<HRESULT> *promise);
+    static auto set_quit() -> void
+    {
+        {
+            auto lock = std::unique_lock{mMsgLock};
+            mQuit = true;
+        }
+        mMsgCond.notify_all();
+    }
+
+    static void messageHandler(std::optional<std::promise<HRESULT>> promise);
 };
 
 /* Manages a DeviceEnumHelper on its own thread, to track available devices. */
-void DeviceEnumHelper::messageHandler(std::promise<HRESULT> *promise)
+void DeviceEnumHelper::messageHandler(std::optional<std::promise<HRESULT>> promise)
 {
+    Expects(promise.has_value());
     TRACE("Starting watcher thread");
 
     const auto com = ComWrapper{COINIT_MULTITHREADED};
@@ -847,23 +856,26 @@ void DeviceEnumHelper::messageHandler(std::promise<HRESULT> *promise)
     try {
         auto devlock = DeviceListLock{gDeviceList};
 
-        auto hr = helper.emplace().init();
+        auto const hr = helper.emplace().init();
         promise->set_value(hr);
-        promise = nullptr;
+        promise.reset();
         if(FAILED(hr))
             return;
 
-        auto defaultId = helper->probeDevices(eRender, devlock.getPlaybackList());
-        if(!defaultId.empty()) devlock.setPlaybackDefaultId(defaultId);
+        if(auto const defaultId = helper->probeDevices(eRender, devlock.getPlaybackList());
+            not defaultId.empty())
+            devlock.setPlaybackDefaultId(defaultId);
 
-        defaultId = helper->probeDevices(eCapture, devlock.getCaptureList());
-        if(!defaultId.empty()) devlock.setCaptureDefaultId(defaultId);
+        if(auto const defaultId = helper->probeDevices(eCapture, devlock.getCaptureList());
+            not defaultId.empty())
+            devlock.setCaptureDefaultId(defaultId);
     }
-    catch(std::exception &e) {
+    catch(std::exception& e) {
         ERR("Exception probing devices: {}", e.what());
         if(promise)
             promise->set_value(E_FAIL);
     }
+    promise.reset();
 
     TRACE("Watcher thread started");
     gInitDone.store(true, std::memory_order_release);
@@ -872,6 +884,7 @@ void DeviceEnumHelper::messageHandler(std::promise<HRESULT> *promise)
     while(!quit()) {
         /* Do nothing. */
     }
+    TRACE("Watcher thread quit");
 }
 
 
@@ -973,8 +986,8 @@ struct DeviceHelper final : public IActivateAudioInterfaceCompletionHandler {
          * can take an indefinite amount of time since it can require user
          * input.
          */
-        auto res = WaitForSingleObjectEx(mActiveClientEvent, INFINITE, FALSE);
-        if(res != WAIT_OBJECT_0)
+        if(auto const res = WaitForSingleObjectEx(mActiveClientEvent, INFINITE, FALSE);
+            res != WAIT_OBJECT_0)
         {
             ERR("WaitForSingleObjectEx error: {:#x}", res);
             return E_FAIL;
@@ -3063,8 +3076,10 @@ auto WasapiBackendFactory::init() -> bool
         std::promise<HRESULT> promise;
         auto future = promise.get_future();
 
-        std::thread{&DeviceEnumHelper::messageHandler, &promise}.detach();
+        std::thread{&DeviceEnumHelper::messageHandler, std::move(promise)}.detach();
         InitResult = future.get();
+        if(FAILED(InitResult))
+            DeviceEnumHelper::set_quit();
     }
     catch(...) {
     }

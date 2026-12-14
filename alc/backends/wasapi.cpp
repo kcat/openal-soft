@@ -109,6 +109,7 @@ import zudl;
 #include <string>
 #include <string_view>
 #include <thread>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -266,10 +267,9 @@ public:
         }
     }
 
-    void setBlob(const std::span<std::byte> data)
+    void setBlob(std::span<std::byte> const data)
     {
-        if constexpr(sizeof(std::size_t) > sizeof(ULONG))
-            Expects(data.size() <= std::numeric_limits<ULONG>::max());
+        Expects(std::in_range<ULONG>(data.size()));
         clear();
         mProp.vt = VT_BLOB;
         mProp.blob.cbSize = gsl::narrow_cast<ULONG>(data.size());

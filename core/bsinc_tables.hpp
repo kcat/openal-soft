@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <numbers>
+#include <numeric>
 #include <ranges>
 #include <span>
 #include <stdexcept>
@@ -349,8 +350,6 @@ struct BSincFilterArray {
         }
         Ensures(idx == hdr.total_size);
     }
-
-    [[nodiscard]] constexpr auto getTable() const noexcept { return std::span{mTable}; }
 };
 
 inline auto const bsinc12_filter = BSincFilterArray<bsinc12_hdr>{};
@@ -371,12 +370,11 @@ auto GenerateBSincTable(BSincFilterArray<hdr> const& filter) noexcept -> BSincTa
     auto ret = BSincTable{};
     ret.scaleBase = gsl::narrow_cast<float>(hdr.scaleBase);
     ret.scaleRange = gsl::narrow_cast<float>(1.0 / (1.0 - hdr.scaleBase));
-    for(const auto i : std::views::iota(0_uz, BSincScaleCount))
-        ret.m[i] = (hdr.m[i]+3u) & ~3u;
-    ret.filterOffset[0] = 0;
-    for(const auto i : std::views::iota(1_uz, BSincScaleCount))
-        ret.filterOffset[i] = ret.filterOffset[i-1] + ret.m[i-1]*4u*BSincPhaseCount;
-    ret.Tab = filter.getTable();
+    std::ranges::transform(hdr.m, ret.m.begin(),
+        [](std::uint32_t const m) { return (m+3u) & ~3u; });
+    std::transform_exclusive_scan(ret.m.begin(), ret.m.end(), ret.filterOffset.begin(), 0u,
+        std::plus{}, [](std::uint32_t const m) { return m*4u*BSincPhaseCount; });
+    ret.Tab = filter.mTable;
     return ret;
 }
 

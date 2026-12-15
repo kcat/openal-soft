@@ -29,10 +29,10 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.mixer.defs;
 import gsl;
-import numeric;
 
 #else
 

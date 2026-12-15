@@ -38,6 +38,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.ambi_utils;
 import core.context;
@@ -47,8 +48,6 @@ import core.effectslot;
 import core.mixer;
 import core.mixparams;
 import intrusive_ptr;
-import numeric;
-import zudl;
 
 #else
 

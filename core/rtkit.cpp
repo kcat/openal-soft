@@ -33,7 +33,6 @@
 #include "config.h"
 
 #include <dbus/dbus.h>
-#include <functional>
 #include <unistd.h>
 #include <sys/types.h>
 #ifdef __linux__
@@ -44,18 +43,17 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.logging;
 import core.rtkit;
 import dlopennote;
-import dynload;
-import expected;
 import gsl;
-import zstring_view;
 #include "dlopennote_macros.hpp"
 
 #else
 
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string_view>

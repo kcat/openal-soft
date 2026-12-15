@@ -44,6 +44,7 @@
 #include "alc/device.h"
 #endif
 import common.std;
+import common.stdext;
 import openal;
 
 import al.iface;
@@ -76,16 +77,11 @@ import core.mixparams;
 import core.tsmefilter;
 import core.uhjfilter;
 import core.voice;
-import envutils;
 import flexarray;
 import fmtlib;
-import format;
 import gsl;
 import intrusive_ptr;
-import numeric;
 import opthelpers;
-import zstring_view;
-import zudl;
 #include "gsl_macros.hpp"
 
 #if ALSOFT_EAX

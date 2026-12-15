@@ -65,6 +65,7 @@ DEFINE_GUID(KSDATAFORMAT_SUBTYPE_IEEE_FLOAT, 0x00000003, 0x0000, 0x0010, 0x80, 0
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alc.events;
 import alstring;
@@ -75,13 +76,8 @@ import core.devformat;
 import core.device;
 import core.helpers;
 import core.logging;
-import dynload;
-import format;
 import gsl;
-import inout_ptr;
-import numeric;
 import ringbuffer;
-import zstring_view;
 
 #else
 

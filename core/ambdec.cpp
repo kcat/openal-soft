@@ -6,16 +6,12 @@
  */
 #if HAVE_CXXMODULES && (defined(__INTEL_COMPILER) || defined(__clang__) || !defined(__GNUC__) || __GNUC__ > 16)
 import common.std;
+import common.stdext;
 
 import alstring;
 import core.ambdec;
 import core.ambi_utils;
-import expected;
-import filesystem;
-import format;
 import gsl;
-import numeric;
-import zudl;
 
 #else
 

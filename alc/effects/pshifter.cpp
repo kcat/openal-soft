@@ -26,6 +26,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.ambi_utils;
 import core.device;
@@ -35,11 +36,9 @@ import core.mixer;
 import core.mixer.defs;
 import core.mixparams;
 import intrusive_ptr;
-import numeric;
 import pffft;
 import vector;
 import window.hann;
-import zudl;
 
 #else
 

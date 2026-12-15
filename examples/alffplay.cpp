@@ -51,17 +51,14 @@ struct SwsContext;
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 
 import alhelpers;
 import alstring;
 import fmtlib;
 import gsl;
-import inout_ptr;
-import numeric;
 import opthelpers;
-import zstring_view;
-import zudl;
 #include "opthelper_macros.hpp"
 
 /* AL_APIENTRY is needed, but not exported from the module. */

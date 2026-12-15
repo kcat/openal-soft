@@ -26,6 +26,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alc.alconfig;
 import alc.events;
@@ -36,15 +37,9 @@ import core.device;
 import core.helpers;
 import core.logging;
 import dlopennote;
-import dynload;
-import filesystem;
-import format;
 import gsl;
-import numeric;
 import opthelpers;
 import ringbuffer;
-import zstring_view;
-import zudl;
 #include "dlopennote_macros.hpp"
 #include "opthelper_macros.hpp"
 

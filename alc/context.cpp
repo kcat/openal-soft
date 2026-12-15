@@ -18,6 +18,7 @@ import eax.validator;
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 
 import al.iface;
@@ -25,18 +26,15 @@ import alc.alu;
 import alc.context;
 import alc.device;
 import backends.base;
-import bitset;
 import core.async_event;
 import core.devformat;
 import core.logging;
 import fmtlib;
 import gsl;
 import intrusive_ptr;
-import numeric;
 import opthelpers;
 import ringbuffer;
 import vecmat;
-import zudl;
 
 #else
 

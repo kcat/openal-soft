@@ -36,6 +36,7 @@ DIAGNOSTIC_POP;
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alc.events;
 import backends.base;
@@ -43,12 +44,9 @@ import backends.exception;
 import core.devformat;
 import core.device;
 import core.logging;
-import format;
 import gsl;
-import numeric;
 import opthelpers;
 import ringbuffer;
-import zudl;
 
 #else
 

@@ -42,6 +42,7 @@ import eax.validator;
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 
 import al.iface;
@@ -50,17 +51,13 @@ import alc.context;
 import alc.device;
 import almalloc;
 import atomic;
-import bitset;
 import core.effects.base;
 import core.except;
 import core.fpu_ctrl;
 import core.logging;
-import format;
 import gsl;
 import intrusive_ptr;
-import numeric;
 import opthelpers;
-import zudl;
 
 #else
 

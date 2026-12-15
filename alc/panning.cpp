@@ -29,6 +29,7 @@
 #include "alc/device.h"
 #endif
 import common.std;
+import common.stdext;
 import openal;
 
 import alc.alconfig;
@@ -52,9 +53,7 @@ import core.mixparams;
 import core.tsmefilter;
 import core.uhjfilter;
 import gsl;
-import numeric;
 import opthelpers;
-import zudl;
 #include "gsl_macros.hpp"
 
 #else

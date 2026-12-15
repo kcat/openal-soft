@@ -5,8 +5,8 @@ module;
 export module core.hrtfstore;
 
 import common.std;
+import common.stdext;
 import core.mixer.hrtfdefs;
-import filesystem;
 import gsl;
 import intrusive_ptr;
 

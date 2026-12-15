@@ -28,11 +28,11 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alc.alu;
 import alstring;
 import atomic;
-import cemath;
 import core.ambi_utils;
 import core.async_event;
 import core.bformatdec;
@@ -60,13 +60,9 @@ import core.mixparams;
 import core.storage_formats;
 import core.uhjfilter;
 import core.voice;
-import envutils;
-import format;
 import gsl;
-import numeric;
 import opthelpers;
 import vecmat;
-import zudl;
 #include "gsl_macros.hpp"
 #include "opthelper_macros.hpp"
 

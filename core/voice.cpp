@@ -8,6 +8,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alstring;
 import core.ambi_utils;
@@ -29,8 +30,6 @@ import core.storage_formats;
 import core.uhjfilter;
 import core.voice;
 import gsl;
-import numeric;
-import zudl;
 #include "gsl_macros.hpp"
 
 #else

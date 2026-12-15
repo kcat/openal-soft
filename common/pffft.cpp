@@ -102,13 +102,13 @@
 /* HACK: MSVC doesn't like compiling this with modules. */
 #if HAVE_CXXMODULES && !(defined(_MSC_VER) && _MSC_VER <= 1952)
 import common.std;
+import common.stdext;
 
 #if TEST_SIMD
 import fmtlib;
 #endif
 import gsl;
 import pffft;
-import zudl;
 #include "gsl_macros.hpp"
 
 #else

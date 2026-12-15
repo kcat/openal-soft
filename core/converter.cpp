@@ -9,6 +9,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.converter;
 import core.devformat;
@@ -17,9 +18,7 @@ import core.fpu_ctrl;
 import core.mixer.defs;
 import flexarray;
 import gsl;
-import numeric;
 import opthelpers;
-import zudl;
 #include "gsl_macros.hpp"
 
 #else

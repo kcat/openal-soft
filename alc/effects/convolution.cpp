@@ -15,6 +15,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.ambi_utils;
 import core.buffer_storage;
@@ -30,11 +31,9 @@ import core.storage_formats;
 import core.uhjfilter;
 import gsl;
 import intrusive_ptr;
-import numeric;
 import pffft;
 import vecmat;
 import vector;
-import zudl;
 #include "gsl_macros.hpp"
 
 #else

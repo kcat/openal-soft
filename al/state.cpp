@@ -25,6 +25,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 
 import al.iface;
@@ -37,13 +38,8 @@ import core.except;
 import core.logging;
 import core.mixer.defs;
 import core.voice;
-import envutils;
-import format;
 import gsl;
-import numeric;
 import opthelpers;
-import zstring_view;
-import zudl;
 #if ALSOFT_EAX
 import eax.alapi;
 #endif // ALSOFT_EAX

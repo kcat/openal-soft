@@ -8,11 +8,11 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.device;
 import core.logging;
 import gsl;
-import zudl;
 #include "gsl_macros.hpp"
 
 #else

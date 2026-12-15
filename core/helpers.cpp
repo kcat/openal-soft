@@ -37,19 +37,13 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alstring;
 import core.helpers;
 import core.logging;
-import envutils;
-import filesystem;
-import numeric;
-import zstring_view;
-#if defined(_WIN32)
-import inout_ptr;
-#elif HAVE_RTKIT
+#if !defined(_WIN32) && HAVE_RTKIT
 import core.rtkit;
-import expected;
 #endif
 
 #else

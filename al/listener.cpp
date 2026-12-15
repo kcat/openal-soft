@@ -24,6 +24,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 #include "openal_apientry.h"
 
@@ -32,8 +33,6 @@ import alc.context;
 import core.except;
 import core.logging;
 import gsl;
-import numeric;
-import zudl;
 
 #else
 

@@ -40,6 +40,7 @@ import eax.validator;
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 
 import al.iface;
@@ -53,12 +54,9 @@ import core.logging;
 import core.mixer.defs;
 import core.storage_formats;
 import core.voice;
-import format;
 import gsl;
 import intrusive_ptr;
-import numeric;
 import opthelpers;
-import zudl;
 #include "gsl_macros.hpp"
 #include "opthelper_macros.hpp"
 

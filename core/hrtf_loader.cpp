@@ -5,17 +5,15 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.hrtf;
 import core.hrtfstore;
 import core.logging;
 import core.mixer.hrtfdefs;
 import fmtlib;
-import format;
 import gsl;
-import numeric;
 import opthelpers;
-import zudl;
 #include "gsl_macros.hpp"
 
 #else

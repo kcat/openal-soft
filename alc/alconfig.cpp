@@ -38,17 +38,14 @@ using namespace winrt;
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alc.alconfig;
 import alstring;
 import core.helpers;
 import core.logging;
-import envutils;
-import filesystem;
 import fmtlib;
 import gsl;
-import inout_ptr;
-import numeric;
 
 #else
 

@@ -37,6 +37,7 @@ namespace {
 #endif
 
 import common.std;
+import common.stdext;
 import openal;
 
 import al.iface;
@@ -48,12 +49,9 @@ import core.fmt_traits;
 import core.logging;
 import core.storage_formats;
 import core.voice;
-import format;
 import gsl;
-import numeric;
 import opthelpers;
 import vector;
-import zudl;
 #if ALSOFT_EAX
 import eax.alapi;
 #endif

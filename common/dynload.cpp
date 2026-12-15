@@ -3,14 +3,11 @@
 
 #if HAVE_DYNLOAD
 
-#include <string>
-
 #ifdef _WIN32
 #include <windows.h>
 
 #if HAVE_CXXMODULES
 import alstring;
-import format;
 import gsl;
 
 #else
@@ -26,11 +23,12 @@ import gsl;
 #endif
 
 #if HAVE_CXXMODULES
-import dynload;
-import expected;
-import zstring_view;
+import common.std;
+import common.stdext;
 
 #else
+
+#include <string>
 
 #include "dynload.hpp"
 #include "expected.hpp"

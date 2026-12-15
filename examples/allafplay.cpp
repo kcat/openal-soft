@@ -65,17 +65,14 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 
 import alhelpers;
 import alstring;
-import filesystem;
 import fmtlib;
 import gsl;
-import numeric;
 import opthelpers;
-import zstring_view;
-import zudl;
 
 #else
 

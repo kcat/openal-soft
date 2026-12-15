@@ -5,9 +5,9 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alc.version_strings;
-import zstring_view;
 
 /* MSVC doesn't like 'const' as an attribute name to check here. */
 #if !defined(_MSC_VER)

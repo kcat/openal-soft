@@ -5,6 +5,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 #include "openal_apientry.h"
 
@@ -15,10 +16,8 @@ import core.async_event;
 import core.effects.base;
 import core.except;
 import core.logging;
-import format;
 import gsl;
 import intrusive_ptr;
-import numeric;
 
 #else
 

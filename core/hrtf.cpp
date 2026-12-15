@@ -8,6 +8,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alstring;
 import core.ambi_utils;
@@ -17,14 +18,9 @@ import core.hrtf;
 import core.hrtfstore;
 import core.logging;
 import core.mixer.hrtfdefs;
-import filesystem;
 import flexarray;
-import format;
 import gsl;
-import numeric;
 import opthelpers;
-import spanstream;
-import zudl;
 #include "gsl_macros.hpp"
 
 #else

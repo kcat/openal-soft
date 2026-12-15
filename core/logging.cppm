@@ -5,8 +5,7 @@ module;
 export module core.logging;
 
 import common.std;
-import filesystem;
-import format;
+import common.stdext;
 import gsl;
 
 export {

@@ -5,10 +5,10 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.filters.biquad;
 import gsl;
-import numeric;
 
 #else
 

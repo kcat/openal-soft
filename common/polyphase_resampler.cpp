@@ -5,9 +5,9 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import gsl;
-import numeric;
 
 #else
 

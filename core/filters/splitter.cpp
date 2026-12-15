@@ -9,10 +9,10 @@
  */
 #if HAVE_CXXMODULES && !(defined(_MSC_VER) && _MSC_VER > 1944 && _MSC_VER <= 1952)
 import common.std;
+import common.stdext;
 
 import core.filters.splitter;
 import gsl;
-import numeric;
 #include "gsl_macros.hpp"
 
 #else

@@ -8,13 +8,12 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.mixer.defs;
 import core.mixer.hrtfbase;
 import core.mixer.hrtfdefs;
 import gsl;
-import numeric;
-import zudl;
 
 #else
 

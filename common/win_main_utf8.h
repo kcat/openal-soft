@@ -66,11 +66,10 @@ int my_main(int, char**);
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import fmtlib;
 import gsl;
-import zstring_view;
-import zudl;
 
 #else
 

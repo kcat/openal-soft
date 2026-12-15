@@ -7,9 +7,8 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
-import envutils;
-import zstring_view;
 #if defined(_WIN32)
 import alstring;
 import opthelpers;

@@ -70,6 +70,7 @@ DEFINE_PROPERTYKEY(PKEY_AudioEndpoint_GUID, 0x1da5d803, 0xd492, 0x4edd, 0x8c, 0x
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alc.alconfig;
 import alc.events;
@@ -81,14 +82,9 @@ import core.converter;
 import core.devformat;
 import core.device;
 import core.logging;
-import format;
 import gsl;
-import inout_ptr;
-import numeric;
 import opthelpers;
 import ringbuffer;
-import zstring_view;
-import zudl;
 #include "gsl_macros.hpp"
 #include "opthelper_macros.hpp"
 

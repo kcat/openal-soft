@@ -6,10 +6,10 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import core.bformatdec;
 import core.mixer;
-import zudl;
 
 #else
 

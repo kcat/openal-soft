@@ -26,6 +26,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alc.alconfig;
 import alc.events;
@@ -36,9 +37,7 @@ import core.ambi_utils;
 import core.devformat;
 import core.device;
 import core.logging;
-import filesystem;
 import gsl;
-import zudl;
 
 #else
 

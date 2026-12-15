@@ -4,6 +4,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 #include "openal_apientry.h"
 
@@ -12,12 +13,8 @@ import alc.context;
 import alc.device;
 import core.except;
 import core.logging;
-import format;
 import gsl;
-import numeric;
 import opthelpers;
-import zstring_view;
-import zudl;
 
 #else
 

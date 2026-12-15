@@ -30,6 +30,7 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 #include "openal_apientry.h"
 
@@ -38,12 +39,8 @@ import alc.alconfig;
 import alc.context;
 import core.except;
 import core.logging;
-import envutils;
-import format;
 import gsl;
-import numeric;
 import zstring_view;
-import zudl;
 
 #else
 

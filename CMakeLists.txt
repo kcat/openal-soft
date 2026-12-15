@@ -825,6 +825,7 @@ if(HAVE_CXXMODULES)
         common/phase_shifter.cppm
         common/ringbuffer.cppm
         common/spanstream.cppm
+        common/stdext.cppm
         common/vecmat.cppm
         common/vector.cppm
         common/zstring_view.cppm

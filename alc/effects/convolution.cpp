@@ -31,10 +31,11 @@ import core.storage_formats;
 import core.uhjfilter;
 import gsl;
 import intrusive_ptr;
+import opthelpers;
 import pffft;
 import vecmat;
 import vector;
-#include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -68,6 +69,7 @@ import vector;
 #include "gsl/gsl"
 #include "intrusive_ptr.hpp"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #include "pffft.hpp"
 #include "vecmat.hpp"
 #include "vector.hpp"
@@ -112,12 +114,12 @@ namespace {
  */
 
 
-template<typename T>
-inline void LoadSampleArray(const std::span<float> dstSamples,
-    const std::span<const T> srcData, const size_t channel, const size_t srcstep) noexcept
+template<typename T> inline
+void LoadSampleArray(const std::span<float> dstSamples, const std::span<const T> srcData,
+    const size_t channel, const size_t srcstep) noexcept
 {
     using TypeTraits = SampleInfo<T>;
-    Expects(channel < srcstep);
+    assert_check(channel < srcstep);
 
     auto ssrc = srcData.begin();
     std::advance(ssrc, channel);

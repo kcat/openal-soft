@@ -15,6 +15,7 @@
 #include "core/resampler_limits.hpp"
 #include "cemath.hpp"
 #include "gsl/gsl"
+#include "opthelpers.hpp"
 #include "zudl.hpp"
 
 
@@ -348,7 +349,7 @@ struct BSincFilterArray {
                 idx += count;
             }
         }
-        Ensures(idx == hdr.total_size);
+        assert_check(idx == hdr.total_size);
     }
 };
 

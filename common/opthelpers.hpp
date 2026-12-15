@@ -5,6 +5,10 @@
 #include <functional>
 #include <limits>
 #include <type_traits>
+#if defined(_MSVC_STL_UPDATE)
+#include <crtdbg.h>
+#include <intrin.h>
+#endif
 
 #include "opthelper_macros.hpp"
 
@@ -59,5 +63,47 @@ struct assign_result {
 };
 
 } // namespace al
+
+namespace al::detail {
+#if defined(__GLIBCXX__) || defined(_LIBCPP_VERSION) || !defined(_MSVC_STL_UPDATE)
+    using char_t = char;
+#else
+    using char_t = wchar_t;
+#endif
+
+    [[noreturn]] inline
+    auto assert_failure(char_t const* fname [[maybe_unused]], int const linenum [[maybe_unused]],
+        char_t const*const funcname [[maybe_unused]],
+        char_t const*const condition [[maybe_unused]]) noexcept -> void
+    {
+        /* Touching internals to report assertion failures for libstdc++,
+         * libc++, and MS STL, without relying on assert() that's compiled away
+         * with NDEBUG.
+         */
+#if defined(__GLIBCXX__)
+#if defined(_GLIBCXX_VERBOSE_ASSERT)
+        std::__glibcxx_assert_fail(fname, linenum, funcname, condition);
+#else
+        __builtin_abort();
+#endif
+
+#elif defined(_LIBCPP_VERSION)
+
+        std::__libcpp_verbose_abort("%s:%d: %s: Assertion '%s' failed\n", fname, linenum, funcname,
+            condition);
+
+#elif defined(_MSVC_STL_UPDATE)
+
+        if(_CrtDbgReportW(2/*_CRT_ASSERT*/, fname, linenum, nullptr, L"%s: Assertion '%s' failed",
+            funcname, condition) == 1)
+            __debugbreak();
+        __fastfail(5/*FAST_FAIL_INVALID_ARG*/);
+
+#else
+
+        std::abort();
+#endif
+    }
+}
 
 #endif /* OPTHELPERS_HPP */

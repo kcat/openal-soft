@@ -109,7 +109,6 @@ import fmtlib;
 #endif
 import gsl;
 import pffft;
-#include "gsl_macros.hpp"
 
 #else
 
@@ -401,7 +400,7 @@ auto valigned(T* ptr) noexcept
 {
     constexpr auto alignmask = std::uintptr_t{SimdSize*sizeof(float) - 1};
     /* NOLINTBEGIN(cppcoreguidelines-pro-type-reinterpret-cast) */
-    Expects((reinterpret_cast<std::uintptr_t>(ptr) & alignmask) == 0);
+    assert_check((reinterpret_cast<std::uintptr_t>(ptr) & alignmask) == 0);
     DIAGNOSTIC_PUSH
     std_pragma("GCC diagnostic ignored \"-Wignored-attributes\"")
     using ret_t = std::conditional_t<std::is_const_v<T>, v4sf const, v4sf>;
@@ -453,47 +452,47 @@ auto validate_pffft_simd() -> bool
     auto t_v = vzero();
     auto t_f = std::bit_cast<float4>(t_v);
     fmt::println("VZERO={}", t_f);
-    Expects((t_f == std::array{0.0f, 0.0f, 0.0f, 0.0f}));
+    assert_check((t_f == std::array{0.0f, 0.0f, 0.0f, 0.0f}));
 
     t_v = vadd(a1_v, a2_v);
     t_f = std::bit_cast<float4>(t_v);
     fmt::println("VADD(4:7,8:11)={}", t_f);
-    Expects((t_f == std::array{12.0f, 14.0f, 16.0f, 18.0f}));
+    assert_check((t_f == std::array{12.0f, 14.0f, 16.0f, 18.0f}));
 
     t_v = vmul(a1_v, a2_v);
     t_f = std::bit_cast<float4>(t_v);
     fmt::println("VMUL(4:7,8:11)={}", t_f);
-    Expects((t_f == std::array{32.0f, 45.0f, 60.0f, 77.0f}));
+    assert_check((t_f == std::array{32.0f, 45.0f, 60.0f, 77.0f}));
 
     t_v = vmadd(a1_v, a2_v, a0_v);
     t_f = std::bit_cast<float4>(t_v);
     fmt::println("VMADD(4:7,8:11,0:3)={}", t_f);
-    Expects((t_f == std::array{32.0f, 46.0f, 62.0f, 80.0f}));
+    assert_check((t_f == std::array{32.0f, 46.0f, 62.0f, 80.0f}));
 
     auto u_v = v4sf{};
     interleave2(a1_v, a2_v, t_v, u_v);
     t_f = std::bit_cast<float4>(t_v);
     auto u_f = std::bit_cast<float4>(u_v);
     fmt::println("INTERLEAVE2(4:7,8:11)={} {}", t_f, u_f);
-    Expects((t_f == std::array{4.0f, 8.0f, 5.0f, 9.0f}));
-    Expects((u_f == std::array{6.0f, 10.0f, 7.0f, 11.0f}));
+    assert_check((t_f == std::array{4.0f, 8.0f, 5.0f, 9.0f}));
+    assert_check((u_f == std::array{6.0f, 10.0f, 7.0f, 11.0f}));
 
     uninterleave2(a1_v, a2_v, t_v, u_v);
     t_f = std::bit_cast<float4>(t_v);
     u_f = std::bit_cast<float4>(u_v);
     fmt::println("UNINTERLEAVE2(4:7,8:11)={} {}", t_f, u_f);
-    Expects((t_f == std::array{4.0f, 6.0f, 8.0f, 10.0f}));
-    Expects((u_f == std::array{5.0f, 7.0f, 9.0f, 11.0f}));
+    assert_check((t_f == std::array{4.0f, 6.0f, 8.0f, 10.0f}));
+    assert_check((u_f == std::array{5.0f, 7.0f, 9.0f, 11.0f}));
 
     t_v = ld_ps1(15.0f);
     t_f = std::bit_cast<float4>(t_v);
     fmt::println("LD_PS1(15)={}", t_f);
-    Expects((t_f == std::array{15.0f, 15.0f, 15.0f, 15.0f}));
+    assert_check((t_f == std::array{15.0f, 15.0f, 15.0f, 15.0f}));
 
     t_v = vswaphl(a1_v, a2_v);
     t_f = std::bit_cast<float4>(t_v);
     fmt::println("VSWAPHL(4:7,8:11)={}", t_f);
-    Expects((t_f == std::array{8.0f, 9.0f, 6.0f, 7.0f}));
+    assert_check((t_f == std::array{8.0f, 9.0f, 6.0f, 7.0f}));
 
     vtranspose4(a0_v, a1_v, a2_v, a3_v);
     auto a0_f = std::bit_cast<float4>(a0_v);
@@ -501,10 +500,10 @@ auto validate_pffft_simd() -> bool
     auto a2_f = std::bit_cast<float4>(a2_v);
     auto a3_f = std::bit_cast<float4>(a3_v);
     fmt::println("VTRANSPOSE4(0:3,4:7,8:11,12:15)={} {} {} {}", a0_f, a1_f, a2_f, a3_f);
-    Expects((a0_f == std::array{0.0f, 4.0f, 8.0f, 12.0f}));
-    Expects((a1_f == std::array{1.0f, 5.0f, 9.0f, 13.0f}));
-    Expects((a2_f == std::array{2.0f, 6.0f, 10.0f, 14.0f}));
-    Expects((a3_f == std::array{3.0f, 7.0f, 11.0f, 15.0f}));
+    assert_check((a0_f == std::array{0.0f, 4.0f, 8.0f, 12.0f}));
+    assert_check((a1_f == std::array{1.0f, 5.0f, 9.0f, 13.0f}));
+    assert_check((a2_f == std::array{2.0f, 6.0f, 10.0f, 14.0f}));
+    assert_check((a3_f == std::array{3.0f, 7.0f, 11.0f, 15.0f}));
 
     return true;
 }
@@ -570,7 +569,7 @@ NOINLINE
 void passf3_ps(const std::size_t ido, const std::size_t l1, const v4sf *cc, v4sf *RESTRICT ch,
     const float *const wa1, const float fsign)
 {
-    Expects(ido > 2);
+    assert_check(ido > 2);
 
     const auto taur = ld_ps1(-0.5f);
     const auto taui = ld_ps1(0.866025403784439f*fsign);
@@ -701,7 +700,7 @@ void passf5_ps(const std::size_t ido, const std::size_t l1, const v4sf *cc, v4sf
     auto ch_ref = [&ch,ido,l1](std::size_t const a_1, std::size_t const a_3) noexcept -> auto&
     { return ch[(a_3-1)*l1*ido + a_1 + 1]; };
 
-    Expects(ido > 2);
+    assert_check(ido > 2);
 
     const auto wa2 = wa1 + ido;
     const auto wa3 = wa2 + ido;
@@ -1322,7 +1321,7 @@ NOINLINE
 auto rfftf1_ps(const std::size_t n, const v4sf *input_readonly, v4sf *work1, v4sf *work2,
     const float *wa, const std::span<unsigned const, 15> ifac) -> v4sf*
 {
-    Expects(work1 != work2);
+    assert_check(work1 != work2);
 
     const auto *in = input_readonly;
     auto *out = in == work2 ? work1 : work2;
@@ -1366,7 +1365,7 @@ NOINLINE
 v4sf *rfftb1_ps(const std::size_t n, const v4sf *input_readonly, v4sf *work1, v4sf *work2,
     const float *wa, const std::span<unsigned const, 15> ifac)
 {
-    Expects(work1 != work2);
+    assert_check(work1 != work2);
 
     const auto *in = input_readonly;
     auto *out = in == work2 ? work1 : work2;
@@ -1409,7 +1408,7 @@ v4sf *rfftb1_ps(const std::size_t n, const v4sf *input_readonly, v4sf *work1, v4
 v4sf *cfftf1_ps(const std::size_t n, const v4sf *input_readonly, v4sf *work1, v4sf *work2,
     const float *wa, const std::span<unsigned const, 15> ifac, const float fsign)
 {
-    Expects(work1 != work2);
+    assert_check(work1 != work2);
 
     const auto *in = input_readonly;
     auto *out = in == work2 ? work1 : work2;
@@ -1572,24 +1571,24 @@ struct alignas(V4sfAlignment) PFFFT_Setup {
 
 auto pffft_new_setup(unsigned const N, pffft_mode const transform) -> PFFFTSetupPtr
 {
-    Expects(transform == pffft_mode::real || transform == pffft_mode::complex);
+    assert_check(transform == pffft_mode::real || transform == pffft_mode::complex);
     /* unfortunately, the fft size must be a multiple of 16 for complex FFTs
      * and 32 for real FFTs -- a lot of stuff would need to be rewritten to
      * handle other cases (or maybe just switch to a scalar fft, I don't know..)
      */
     if(transform == pffft_mode::real)
     {
-        Expects(N >= 2u*SimdSize*SimdSize);
-        Expects((N%(2u*SimdSize*SimdSize)) == 0);
+        assert_check(N >= 2u*SimdSize*SimdSize);
+        assert_check((N%(2u*SimdSize*SimdSize)) == 0);
     }
     else
     {
-        Expects(N >= SimdSize*SimdSize);
-        Expects((N%(SimdSize*SimdSize)) == 0);
+        assert_check(N >= SimdSize*SimdSize);
+        assert_check((N%(SimdSize*SimdSize)) == 0);
     }
 
     const auto Ncvec = unsigned{(transform == pffft_mode::real ? N/2 : N) / SimdSize};
-    Expects(Ncvec > 0u);
+    assert_check(Ncvec > 0u);
 
     const auto storelen = sizeof(PFFFT_Setup) + 2_zu*Ncvec*sizeof(v4sf);
     auto storage = static_cast<gsl::owner<std::byte*>>(::operator new(storelen, V4sfAlignVal));
@@ -1706,7 +1705,7 @@ void unreversed_copy(const std::size_t N, const v4sf *in, v4sf *RESTRICT out, co
 void pffft_cplx_finalize(const std::size_t Ncvec, const v4sf *in, v4sf *RESTRICT out,
     const v4sf *e)
 {
-    Expects(in != out);
+    assert_check(in != out);
 
     const auto dk = std::size_t{Ncvec/SimdSize}; // number of 4x4 matrix blocks
     for(auto k = 0_uz;k < dk;++k)
@@ -1770,7 +1769,7 @@ void pffft_cplx_finalize(const std::size_t Ncvec, const v4sf *in, v4sf *RESTRICT
 void pffft_cplx_preprocess(const std::size_t Ncvec, const v4sf *in, v4sf *RESTRICT out,
     const v4sf *e)
 {
-    Expects(in != out);
+    assert_check(in != out);
 
     const auto dk = std::size_t{Ncvec/SimdSize}; // number of 4x4 matrix blocks
     for(auto k = 0_uz;k < dk;++k)
@@ -1885,7 +1884,7 @@ void pffft_real_finalize(const std::size_t Ncvec, const v4sf *in, v4sf *RESTRICT
 {
     constexpr auto s = std::numbers::sqrt2_v<float>/2.0f;
 
-    Expects(in != out);
+    assert_check(in != out);
     const auto dk = std::size_t{Ncvec / SimdSize}; // number of 4x4 matrix blocks
     /* fftpack order is f0r f1r f1i f2r f2i ... f(n-1)r f(n-1)i f(n)r */
 
@@ -1987,7 +1986,7 @@ void pffft_real_preprocess(const std::size_t Ncvec, const v4sf *in, v4sf *RESTRI
 {
     constexpr auto sqrt2 = std::numbers::sqrt2_v<float>;
 
-    Expects(in != out);
+    assert_check(in != out);
     const auto dk = std::size_t{Ncvec / SimdSize}; // number of 4x4 matrix blocks
     /* fftpack order is f0r f1r f1i f2r f2i ... f(n-1)r f(n-1)i f(n)r */
 
@@ -2081,8 +2080,8 @@ void pffft_zreorder_internal(PFFFT_Setup const* setup, v4sf const* vin, v4sf*RES
 void pffft_transform_internal(PFFFT_Setup const* setup, v4sf const* vinput, v4sf*const voutput,
     v4sf* scratch, pffft_direction const direction, bool const ordered)
 {
-    Expects(scratch != nullptr);
-    Expects(voutput != scratch);
+    assert_check(scratch != nullptr);
+    assert_check(voutput != scratch);
 
     const auto Ncvec = std::size_t{setup->Ncvec};
     const auto nf_odd = (setup->ifac[1]&1) != 0;
@@ -2157,7 +2156,7 @@ void pffft_transform_internal(PFFFT_Setup const* setup, v4sf const* vinput, v4sf
     if(buff[ib] != voutput)
     {
         /* extra copy required -- this situation should only happen when finput == foutput */
-        Expects(vinput == voutput);
+        assert_check(vinput == voutput);
         for(auto k = 0_uz;k < Ncvec;++k)
         {
             const auto a = buff[ib][2*k];
@@ -2280,7 +2279,7 @@ void pffft_zconvolve_accumulate_internal(PFFFT_Setup const* s, v4sf const*RESTRI
 void pffft_zreorder(PFFFT_Setup const*const setup, float const*const in, float*const out,
     pffft_direction const direction) noexcept NONBLOCKING
 {
-    Expects(in != out);
+    assert_check(in != out);
     pffft_zreorder_internal(setup, valigned(in), valigned(out), direction);
 }
 
@@ -2322,7 +2321,7 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const float *input, floa
     const auto Ncvec = std::size_t{setup->Ncvec};
     const auto nf_odd = (setup->ifac[1]&1) != 0;
 
-    Expects(scratch != nullptr);
+    assert_check(scratch != nullptr);
 
     /* z-domain data for complex transforms is already ordered without SIMD. */
     if(setup->transform == pffft_mode::complex)
@@ -2361,7 +2360,7 @@ void pffft_transform_internal(const PFFFT_Setup *setup, const float *input, floa
     if(buff[ib] != output)
     {
         // extra copy required -- this situation should happens only when finput == foutput
-        Expects(input == output);
+        assert_check(input == output);
         std::ranges::copy(std::span{buff[ib], Ncvec*2_uz}, output);
     }
 }

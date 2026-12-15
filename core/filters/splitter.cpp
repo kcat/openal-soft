@@ -12,8 +12,6 @@ import common.std;
 import common.stdext;
 
 import core.filters.splitter;
-import gsl;
-#include "gsl_macros.hpp"
 
 #else
 
@@ -23,7 +21,6 @@ import gsl;
 #include <numbers>
 
 #include "core/filters/splitter.hpp"
-#include "gsl/gsl"
 #include "numeric.hpp"
 #endif
 
@@ -50,7 +47,7 @@ void BandSplitter::process(std::span<float const> const input, std::span<float> 
     auto lp_z2 = mLpZ2;
     auto ap_z1 = mApZ1;
 
-    Expects(lpout.size() >= input.size());
+    assert_check(lpout.size() >= input.size());
     auto lpiter = lpout.begin();
     std::ranges::transform(input, hpout.begin(),
         [ap_coeff,lp_coeff,&lp_z1,&lp_z2,&ap_z1,&lpiter](float const in) noexcept -> float

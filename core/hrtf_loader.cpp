@@ -14,7 +14,7 @@ import core.mixer.hrtfdefs;
 import fmtlib;
 import gsl;
 import opthelpers;
-#include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -565,7 +565,7 @@ auto LoadHrtf02(std::istream &data) -> std::unique_ptr<HrtfStore>
                 | std::views::take(field.evCount), elevs_end).out;
             return ebase + field.evCount;
         });
-        Ensures(elevs_.begin() == elevs_end);
+        assert_check(elevs_.begin() == elevs_end);
 
         /* Reestablish the IR offset for each elevation index, given the new
          * ordering of elevations.
@@ -603,8 +603,8 @@ auto LoadHrtf02(std::istream &data) -> std::unique_ptr<HrtfStore>
 
             return ebase + field.evCount;
         });
-        Ensures(coeffs_.begin() == coeffs_end);
-        Ensures(delays_.begin() == delays_end);
+        assert_check(coeffs_.begin() == coeffs_end);
+        assert_check(delays_.begin() == delays_end);
 
         fields = std::move(fields_);
         elevs = std::move(elevs_);

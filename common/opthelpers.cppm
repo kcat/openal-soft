@@ -15,4 +15,8 @@ export namespace al {
     using al::dereference;
 
     using al::assign_result;
+
+    namespace detail {
+        using detail::assert_failure;
+    }
 }

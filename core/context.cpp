@@ -3,6 +3,7 @@
 
 #include "context.h"
 #include "effectslot.h"
+#include "opthelper_macros.hpp"
 #include "voice.h"
 #include "voice_change.h"
 
@@ -12,8 +13,6 @@ import common.stdext;
 
 import core.device;
 import core.logging;
-import gsl;
-#include "gsl_macros.hpp"
 
 #else
 
@@ -26,7 +25,6 @@ import gsl;
 
 #include "core/device.h"
 #include "core/logging.h"
-#include "gsl/gsl"
 #include "zudl.hpp"
 #endif
 
@@ -36,7 +34,7 @@ static_assert(std::atomic<ContextBase::AsyncEventBitset>::is_always_lock_free, "
 #endif
 
 ContextBase::ContextBase(DeviceBase &device) : mDevice{device}
-{ Expects(mEnabledEvts.is_lock_free()); }
+{ assert_check(mEnabledEvts.is_lock_free()); }
 
 ContextBase::~ContextBase()
 {

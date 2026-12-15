@@ -29,8 +29,9 @@ import core.effects.base;
 import core.logging;
 import gsl;
 import numeric;
+import opthelpers;
 import zudl;
-#include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -50,6 +51,7 @@ import zudl;
 #include "core/logging.h"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #include "zudl.hpp"
 #endif
 
@@ -930,7 +932,7 @@ void EaxReverbCommitter::fail(const std::string_view message)
 
 void EaxReverbCommitter::translate(const EAX_REVERBPROPERTIES& src, EAXREVERBPROPERTIES& dst) noexcept
 {
-    Expects(src.environment <= EAX1REVERB_MAXENVIRONMENT);
+    assert_check(src.environment <= EAX1REVERB_MAXENVIRONMENT);
     dst = EAXREVERB_PRESETS[src.environment];
     dst.flDecayTime = src.fDecayTime_sec;
     dst.flDecayHFRatio = src.fDamping;
@@ -939,7 +941,7 @@ void EaxReverbCommitter::translate(const EAX_REVERBPROPERTIES& src, EAXREVERBPRO
 
 void EaxReverbCommitter::translate(const EAX20LISTENERPROPERTIES& src, EAXREVERBPROPERTIES& dst) noexcept
 {
-    Expects(src.dwEnvironment <= EAX1REVERB_MAXENVIRONMENT);
+    assert_check(src.dwEnvironment <= EAX1REVERB_MAXENVIRONMENT);
     dst = EAXREVERB_PRESETS[src.dwEnvironment];
     dst.ulEnvironment = src.dwEnvironment;
     dst.flEnvironmentSize = src.flEnvironmentSize;

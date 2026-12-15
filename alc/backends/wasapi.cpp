@@ -85,7 +85,6 @@ import core.logging;
 import gsl;
 import opthelpers;
 import ringbuffer;
-#include "gsl_macros.hpp"
 #include "opthelper_macros.hpp"
 
 #else
@@ -255,19 +254,19 @@ public:
     {
         if constexpr(std::is_same_v<T, unsigned>)
         {
-            Expects(mProp.vt == VT_UI4 || mProp.vt == VT_UINT);
+            assert_check(mProp.vt == VT_UI4 || mProp.vt == VT_UINT);
             return mProp.uintVal;
         }
         else if constexpr(std::is_same_v<T, std::wstring> || std::is_same_v<T, std::wstring_view>)
         {
-            Expects(mProp.vt == VT_LPWSTR);
+            assert_check(mProp.vt == VT_LPWSTR);
             return mProp.pwszVal;
         }
     }
 
     void setBlob(std::span<std::byte> const data)
     {
-        Expects(std::in_range<ULONG>(data.size()));
+        assert_check(std::in_range<ULONG>(data.size()));
         clear();
         mProp.vt = VT_BLOB;
         mProp.blob.cbSize = gsl::narrow_cast<ULONG>(data.size());
@@ -837,7 +836,7 @@ public:
 /* Manages a DeviceEnumHelper on its own thread, to track available devices. */
 void DeviceEnumHelper::messageHandler(std::optional<std::promise<HRESULT>> promise)
 {
-    Expects(promise.has_value());
+    assert_check(promise.has_value());
     TRACE("Starting watcher thread");
 
     const auto com = ComWrapper{COINIT_MULTITHREADED};
@@ -1304,7 +1303,7 @@ FORCE_ALIGN void WasapiPlayback::mixerProc(PlainDevice const &audio)
     const auto buffer_len = mOutBufferSize;
     auto *resbufferptr = LPCVOID{};
 
-    Expects(buffer_len > 0);
+    assert_check(buffer_len > 0);
 
 #ifdef AVRTAPI
     /* TODO: "Audio" or "Pro Audio"? The suggestion is to use "Pro Audio" for

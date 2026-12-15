@@ -14,7 +14,7 @@
 
 #include "flexarray.hpp"
 #include "gsl/pointers"
-#include "opthelper_macros.hpp"
+#include "opthelpers.hpp"
 #include "zudl.hpp"
 
 
@@ -153,7 +153,7 @@ public:
         const auto w = mWriteCount.load(std::memory_order_acquire);
         const auto r = mReadCount.load(std::memory_order_relaxed);
         const auto readable = w - r;
-        Expects(readable >= count);
+        assert_check(readable >= count);
         mReadCount.store(r+count, std::memory_order_release);
     }
 
@@ -219,7 +219,7 @@ public:
         const auto w = mWriteCount.load(std::memory_order_relaxed);
         const auto r = mReadCount.load(std::memory_order_acquire);
         const auto writable = mWriteSize - (w - r);
-        Expects(writable >= count);
+        assert_check(writable >= count);
         mWriteCount.store(w+count, std::memory_order_release);
     }
 
@@ -416,7 +416,7 @@ public:
         const auto w = mWriteCount.load(std::memory_order_acquire);
         const auto r = mReadCount.load(std::memory_order_relaxed);
         const auto readable = w - r;
-        Expects(readable >= count);
+        assert_check(readable >= count);
 
         const auto to_read = std::min(count, readable);
         const auto read_idx = r & mSizeMask;
@@ -496,7 +496,7 @@ public:
         const auto w = mWriteCount.load(std::memory_order_relaxed);
         const auto r = mReadCount.load(std::memory_order_acquire);
         const auto writable = mWriteSize - (w - r);
-        Expects(writable >= count);
+        assert_check(writable >= count);
         mWriteCount.store(w+count, std::memory_order_release);
     }
 

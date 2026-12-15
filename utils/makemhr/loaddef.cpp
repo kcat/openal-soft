@@ -39,7 +39,8 @@ import bit;
 import filesystem;
 import fmtlib;
 import gsl;
-#include "gsl_macros.hpp"
+import opthelpers;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -67,6 +68,7 @@ import gsl;
 #include "fmt/base.h"
 #include "fmt/ostream.h"
 #include "gsl/gsl"
+#include "opthelpers.hpp"
 #endif
 
 namespace {
@@ -189,7 +191,7 @@ void TrSetup(const std::span<const char> startbytes, const std::string_view file
 
     if(!startbytes.empty())
     {
-        Expects(startbytes.size() <= tr->mRing.size());
+        assert_check(startbytes.size() <= tr->mRing.size());
         std::ranges::copy(startbytes, tr->mRing.begin());
         tr->mIn += std::ssize(startbytes);
     }

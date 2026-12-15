@@ -72,14 +72,13 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alstring;
-import filesystem;
 import fmtlib;
 import gsl;
-import numeric;
-import zstring_view;
-#include "gsl_macros.hpp"
+import opthelpers;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -107,6 +106,7 @@ import zstring_view;
 #include "fmt/ostream.h"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #endif
 
 
@@ -207,7 +207,7 @@ void TpdfDither(const std::span<double> out, const std::span<const double> in, c
     const size_t channel, const size_t step, unsigned *seed)
 {
     static constexpr auto PRNG_SCALE = 1.0 / std::numeric_limits<unsigned>::max();
-    Expects(channel < step);
+    assert_check(channel < step);
 
     for(size_t i{0};i < in.size();++i)
     {
@@ -253,7 +253,7 @@ void LimitMagnitudeResponse(const unsigned n, const unsigned m, const double lim
  */
 void MinimumPhase(const std::span<double> mags, const std::span<complex_d> out)
 {
-    Expects(mags.size() == out.size());
+    assert_check(mags.size() == out.size());
     const size_t m{(mags.size()/2) + 1};
 
     size_t i;

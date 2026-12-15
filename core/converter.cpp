@@ -5,7 +5,6 @@
 
 #include "core/bufferline.h"
 #include "core/resampler_limits.hpp"
-#include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
 import common.std;
@@ -19,7 +18,7 @@ import core.mixer.defs;
 import flexarray;
 import gsl;
 import opthelpers;
-#include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -80,7 +79,7 @@ template<typename T>
 void LoadSampleArray(std::span<float> const dst, void const *const src, std::size_t const channel,
     std::size_t const srcstep) noexcept
 {
-    Expects(channel < srcstep);
+    assert_check(channel < srcstep);
     const auto srcspan = std::span{static_cast<T const*>(src), dst.size()*srcstep};
     auto ssrc = srcspan.begin();
     std::advance(ssrc, channel);
@@ -140,7 +139,7 @@ template<typename T>
 void StoreSampleArray(void *const dst, std::span<float const> const src, std::size_t const channel,
     std::size_t const dststep) noexcept
 {
-    Expects(channel < dststep);
+    assert_check(channel < dststep);
     const auto dstspan = std::span{static_cast<T*>(dst), src.size()*dststep};
     auto sdst = dstspan.begin();
     std::advance(sdst, channel);
@@ -315,7 +314,7 @@ auto SampleConverter::convert(const void **const src, unsigned *const srcframes,
         const auto DataPosEnd = DstSize*increment + DataPosFrac;
         const auto SrcDataEnd = DataPosEnd>>MixerFracBits;
 
-        Expects(prepcount+readable >= SrcDataEnd);
+        assert_check(prepcount+readable >= SrcDataEnd);
         const auto nextprep = std::min(prepcount+readable-SrcDataEnd, MaxResamplerPadding);
 
         for(const auto chan : std::views::iota(0_uz, mChan.size()))
@@ -411,7 +410,7 @@ auto SampleConverter::convertPlanar(void const **const src, unsigned *const srcf
         const auto DataPosEnd = DstSize*increment + DataPosFrac;
         const auto SrcDataEnd = DataPosEnd>>MixerFracBits;
 
-        Expects(prepcount+readable >= SrcDataEnd);
+        assert_check(prepcount+readable >= SrcDataEnd);
         const auto nextprep = std::min(prepcount+readable-SrcDataEnd, MaxResamplerPadding);
 
         for(const auto chan : std::views::iota(0_uz, mChan.size()))

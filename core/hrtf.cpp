@@ -3,7 +3,6 @@
 
 #include "core/hrtf_loader.hpp"
 #include "core/hrtf_resource.hpp"
-#include "opthelper_macros.hpp"
 #include "polyphase_resampler.h"
 
 #if HAVE_CXXMODULES
@@ -21,7 +20,7 @@ import core.mixer.hrtfdefs;
 import flexarray;
 import gsl;
 import opthelpers;
-#include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -468,7 +467,7 @@ try {
     });
     auto hrtf = LoadHrtf(*stream);
     stream.reset();
-    Expects(hrtf != nullptr);
+    assert_check(hrtf != nullptr);
 
     if(hrtf->mSampleRate != devrate)
     {

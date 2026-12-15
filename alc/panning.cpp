@@ -54,7 +54,7 @@ import core.tsmefilter;
 import core.uhjfilter;
 import gsl;
 import opthelpers;
-#include "gsl_macros.hpp"
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -1423,7 +1423,7 @@ void aluInitRenderer(al::Device& device, int const hrtf_id,
                 std::tie(proc, ftype) = init_encoder(UhjEncoder512::Tag{});
                 break;
             }
-            Ensures(proc != nullptr);
+            assert_check(proc != nullptr);
 
             TRACE("UHJ enabled ({} encoder)", ftype);
             InitUhjPanning(device);
@@ -1446,7 +1446,7 @@ void aluInitRenderer(al::Device& device, int const hrtf_id,
                     std::tie(proc, ftype) = init_encoder(TsmeEncoder512::Tag{});
                     break;
             }
-            Ensures(proc != nullptr);
+            assert_check(proc != nullptr);
 
             TRACE("Tetraphonic surround matrix encoding enabled ({} encoder)", ftype);
             InitTsmePanning(device);

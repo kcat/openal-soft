@@ -63,7 +63,6 @@ import core.voice;
 import gsl;
 import opthelpers;
 import vecmat;
-#include "gsl_macros.hpp"
 #include "opthelper_macros.hpp"
 
 #else
@@ -886,7 +885,7 @@ namespace rotator {
     auto W(ssize_t const l, ssize_t const m, ssize_t const n, std::size_t const last_base,
         AmbiRotateMatrix const &R) noexcept -> float
     {
-        Expects(m != 0);
+        assert_check(m != 0);
         if(m > 0)
         {
             auto const p0 = P( 1, l,  m+1, n, last_base, R);
@@ -2281,7 +2280,7 @@ void ProcessContexts(DeviceBase const *const device, unsigned const SamplesToDo)
                 auto split_point = std::partition_copy(auxslots.rbegin(), auxslots.rend(),
                     sorted_slots.begin(), sorted_slots.rbegin(), has_target).first;
                 /* There must be at least one slot without a slot target. */
-                Ensures(split_point != sorted_slots.end());
+                assert_check(split_point != sorted_slots.end());
 
                 /* Starting from the back of the sorted list, continue
                  * partitioning the front of the list given each target until

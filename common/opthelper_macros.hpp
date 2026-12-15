@@ -78,4 +78,49 @@
 #define IGNORE_FUNCTION_EFFECTS(...) __VA_ARGS__
 #endif
 
+#if defined(__GLIBCXX__)
+#if defined(_GLIBCXX_VERBOSE_ASSERT)
+#define ASSERT_FAIL(x) al::detail::assert_failure(__FILE__, __LINE__, __PRETTY_FUNCTION__, #x)
+
+#else
+
+#define ASSERT_FAIL(x) __builtin_abort()
+#endif
+
+#elif defined(_LIBCPP_VERSION)
+
+#if defined(_LIBCPP_ASSERTION_SEMANTIC)                                       \
+    && (_LIBCPP_ASSERTION_SEMANTIC == _LIBCPP_ASSERTION_SEMANTIC_IGNORE       \
+        || _LIBCPP_ASSERTION_SEMANTIC == _LIBCPP_ASSERTION_SEMANTIC_QUICK_ENFORCE)
+#define ASSERT_FAIL(x) __builtin_trap()
+
+#else
+
+#define ASSERT_FAIL(x) al::detail::assert_failure(__FILE__, __LINE__, __PRETTY_FUNCTION__, #x)
+#endif
+
+#elif defined(_MSVC_STL_UPDATE)
+
+/* TODO: Implement fast/non-verbose assertion failure handling. */
+#define ASSERT_FAIL(x) al::detail::assert_failure(L"" __FILE__, __LINE__, L"" __FUNCSIG__, L"" #x)
+
+#else
+
+#define ASSERT_FAIL(x) std::abort()
+#endif
+
+#if HAS_BUILTIN(__builtin_expect)
+#define assert_check(x) do {                                                  \
+    if(__builtin_expect(static_cast<bool>(x), true) == false)                 \
+        ASSERT_FAIL(x);                                                       \
+} while(false)
+
+#else
+
+#define assert_check(x) do {                                                  \
+    if(static_cast<bool>(x) == false) [[unlikely]]                            \
+        ASSERT_FAIL(x);                                                       \
+} while(false)
+#endif
+
 #endif /* OPTHELPER_MACROS_HPP */

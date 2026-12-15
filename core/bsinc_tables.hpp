@@ -350,7 +350,6 @@ struct BSincFilterArray {
         Ensures(idx == hdr.total_size);
     }
 
-    [[nodiscard]] static constexpr auto getHeader() noexcept -> BSincHeader const& { return hdr; }
     [[nodiscard]] constexpr auto getTable() const noexcept { return std::span{mTable}; }
 };
 
@@ -366,11 +365,10 @@ struct BSincTable {
     std::span<float const> Tab;
 };
 
-template<typename T>
-constexpr auto GenerateBSincTable(T const& filter) noexcept -> BSincTable
+template<BSincHeader const& hdr> [[nodiscard]] constexpr
+auto GenerateBSincTable(BSincFilterArray<hdr> const& filter) noexcept -> BSincTable
 {
     auto ret = BSincTable{};
-    const BSincHeader &hdr = filter.getHeader();
     ret.scaleBase = gsl::narrow_cast<float>(hdr.scaleBase);
     ret.scaleRange = gsl::narrow_cast<float>(1.0 / (1.0 - hdr.scaleBase));
     for(const auto i : std::views::iota(0_uz, BSincScaleCount))

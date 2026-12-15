@@ -2,6 +2,7 @@
 #define INTRUSIVE_PTR_H
 
 #include <atomic>
+#include <compare>
 #include <cstddef>
 #include <memory>
 #include <type_traits>
@@ -103,27 +104,36 @@ public:
 
     constexpr auto release() noexcept -> T* { return std::exchange(mPtr, nullptr); }
 
-    constexpr void swap(intrusive_ptr &rhs) noexcept { std::swap(mPtr, rhs.mPtr); }
+    constexpr void swap(intrusive_ptr& rhs) noexcept { std::swap(mPtr, rhs.mPtr); }
 
     [[nodiscard]] constexpr auto operator<=>(std::nullptr_t) const noexcept { return mPtr <=> nullptr; }
     [[nodiscard]] constexpr auto operator==(std::nullptr_t) const noexcept { return mPtr == nullptr; }
     [[nodiscard]] constexpr auto operator!=(std::nullptr_t) const noexcept { return mPtr != nullptr; }
 
-    template<typename U> requires requires(T *t, U *u) { t <=> u; } [[nodiscard]] constexpr
+    template<typename U> requires std::three_way_comparable_with<T*, U*> [[nodiscard]] constexpr
     auto operator<=>(const intrusive_ptr<U> &rhs) const noexcept
     { return mPtr <=> rhs.get(); }
 
-    template<typename U> requires requires(T *t, U *u) { t <=> u; } [[nodiscard]] constexpr
+    template<typename U> requires std::equality_comparable_with<T*, U*> [[nodiscard]] constexpr
     auto operator==(const intrusive_ptr<U> &rhs) const noexcept -> bool
     { return mPtr == rhs.get(); }
 
-    template<typename U> requires requires(T *t, U *u) { t <=> u; } [[nodiscard]] constexpr
+    template<typename U> requires std::equality_comparable_with<T*, U*> [[nodiscard]] constexpr
     auto operator!=(const intrusive_ptr<U> &rhs) const noexcept -> bool
     { return mPtr != rhs.get(); }
-};
 
-template<typename T>
-void swap(intrusive_ptr<T>& lhs, intrusive_ptr<T>& rhs) noexcept { lhs.swap(rhs); }
+    template<typename U> requires std::three_way_comparable_with<T*, U*> [[nodiscard]] constexpr
+    auto operator<=>(U*const rhs) const noexcept { return mPtr <=> rhs; }
+
+    template<typename U> requires std::equality_comparable_with<T*, U*> [[nodiscard]] constexpr
+    auto operator==(U*const rhs) const noexcept -> bool { return mPtr == rhs; }
+
+    template<typename U> requires std::equality_comparable_with<T*, U*> [[nodiscard]] constexpr
+    auto operator!=(U*const rhs) const noexcept -> bool { return mPtr != rhs; }
+
+    friend constexpr
+    void swap(intrusive_ptr& lhs, intrusive_ptr& rhs) noexcept { lhs.swap(rhs); }
+};
 
 } /* namespace al */
 

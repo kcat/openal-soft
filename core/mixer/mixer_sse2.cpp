@@ -23,7 +23,6 @@
 #include <xmmintrin.h>
 #include <emmintrin.h>
 
-#include "core/cubic_defs.h"
 #include "core/resampler_limits.hpp"
 #include "opthelper_macros.hpp"
 
@@ -31,6 +30,7 @@
 import common.std;
 import common.stdext;
 
+import core.cubic_defs;
 import core.mixer.defs;
 import gsl;
 
@@ -41,6 +41,7 @@ import gsl;
 #include <span>
 #include <variant>
 
+#include "core/cubic_defs.hpp"
 #include "core/mixer/defs.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"

@@ -21,7 +21,6 @@
 #include "config.h"
 #include "config_simd.h"
 
-#include "core/bsinc_defs.h"
 #include "core/bufferline.h"
 #include "core/resampler_limits.hpp"
 #include "core/voice_change.h"
@@ -37,6 +36,7 @@ import core.ambi_utils;
 import core.async_event;
 import core.bformatdec;
 import core.bs2b;
+import core.bsinc_defs;
 import core.bsinc_tables;
 import core.buffer_storage;
 import core.context;
@@ -96,6 +96,7 @@ import vecmat;
 #include "core/async_event.hpp"
 #include "core/bformatdec.hpp"
 #include "core/bs2b.hpp"
+#include "core/bsinc_defs.hpp"
 #include "core/bsinc_tables.hpp"
 #include "core/context.h"
 #include "core/cpu_caps.hpp"

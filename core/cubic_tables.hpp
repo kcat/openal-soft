@@ -7,7 +7,7 @@
 #include <ranges>
 
 #include "cemath.hpp"
-#include "cubic_defs.h"
+#include "core/cubic_defs.hpp"
 
 
 /* These gaussian filter tables are inspired by the gaussian-like filter found

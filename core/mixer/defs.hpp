@@ -11,7 +11,7 @@
 #include <variant>
 
 #include "core/bufferline.h"
-#include "core/cubic_defs.h"
+#include "core/cubic_defs.hpp"
 #include "opthelper_macros.hpp"
 
 struct HrtfChannelState;

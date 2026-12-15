@@ -879,14 +879,14 @@ set(CORE_HDRS
     core/async_event.hpp
     core/bformatdec.hpp
     core/bs2b.hpp
-    core/bsinc_defs.h
+    core/bsinc_defs.hpp
     core/bsinc_tables.hpp
     core/bufferline.h
     core/buffer_storage.h
     core/context.h
     core/converter.hpp
     core/cpu_caps.hpp
-    core/cubic_defs.h
+    core/cubic_defs.hpp
     core/cubic_tables.hpp
     core/decoderbase.hpp
     core/devformat.hpp
@@ -921,11 +921,13 @@ if(HAVE_CXXMODULES)
         core/async_event.cppm
         core/bformatdec.cppm
         core/bs2b.cppm
+        core/bsinc_defs.cppm
         core/bsinc_tables.cppm
         core/buffer_storage.cppm
         core/context.cppm
         core/converter.cppm
         core/cpu_caps.cppm
+        core/cubic_defs.cppm
         core/cubic_tables.cppm
         core/devformat.cppm
         core/device.cppm

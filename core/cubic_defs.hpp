@@ -1,5 +1,5 @@
-#ifndef CORE_CUBIC_DEFS_H
-#define CORE_CUBIC_DEFS_H
+#ifndef CORE_CUBIC_DEFS_HPP
+#define CORE_CUBIC_DEFS_HPP
 
 #include <array>
 
@@ -12,4 +12,4 @@ struct CubicCoefficients {
     alignas(16) std::array<float,4> mDeltas;
 };
 
-#endif /* CORE_CUBIC_DEFS_H */
+#endif /* CORE_CUBIC_DEFS_HPP */

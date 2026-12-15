@@ -10,10 +10,10 @@
 #include <stdexcept>
 #include <vector>
 
-#include "bsinc_defs.h"
+#include "core/bsinc_defs.hpp"
+#include "core/resampler_limits.hpp"
 #include "cemath.hpp"
 #include "gsl/gsl"
-#include "resampler_limits.hpp"
 #include "zudl.hpp"
 
 

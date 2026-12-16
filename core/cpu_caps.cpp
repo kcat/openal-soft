@@ -2,17 +2,15 @@
 #include "config.h"
 #include "config_simd.h"
 
-#if defined(_WIN32) && (defined(_M_ARM) || defined(_M_ARM64) || defined(_M_ARM64EC))
+#if defined(_WIN32)
 #include <windows.h>
-#ifndef PF_ARM_NEON_INSTRUCTIONS_AVAILABLE
+#if !defined(PF_ARM_NEON_INSTRUCTIONS_AVAILABLE)
 #define PF_ARM_NEON_INSTRUCTIONS_AVAILABLE 19
 #endif
-#endif
 
-#if defined(HAVE_CPUID_H)
+#elif defined(HAVE_CPUID_H)
+
 #include <cpuid.h>
-#elif defined(HAVE_INTRIN_H)
-#include <intrin.h>
 #endif
 
 /* HACK: MSVC seems to crash here with modules. */
@@ -33,39 +31,31 @@ import core.cpu_caps;
 #include "core/cpu_caps.hpp"
 #endif
 
-namespace {
-
-#if defined(HAVE_GCC_GET_CPUID) \
-    && (defined(__i386__) || defined(__x86_64__) || defined(_M_IX86) || defined(_M_X64))
-using reg_type = unsigned int;
-auto get_cpuid(unsigned const f) -> std::array<reg_type, 4>
-{
-    auto ret = std::array<reg_type, 4>{};
-    __get_cpuid(f, ret.data(), &ret[1], &ret[2], &ret[3]);
-    return ret;
-}
-#define CAN_GET_CPUID
-
-#elif defined(HAVE_CPUID_INTRINSIC) \
-    && (defined(__i386__) || defined(__x86_64__) || defined(_M_IX86) || (defined(_M_X64) && !defined(_M_ARM64EC)))
-
-using reg_type = int;
-auto get_cpuid(unsigned const f) -> std::array<reg_type, 4>
-{
-    auto ret = std::array<reg_type, 4>{};
-    (__cpuid)(ret.data(), f);
-    return ret;
-}
-#define CAN_GET_CPUID
-#endif
-
-} // namespace
 
 auto GetCPUInfo() -> std::optional<CPUInfo>
 {
     auto ret = CPUInfo{};
 
-#ifdef CAN_GET_CPUID
+#if defined(_WIN32)
+    if(IsProcessorFeaturePresent(PF_XMMI_INSTRUCTIONS_AVAILABLE))
+        ret.mCaps.set(CPUCap::SSE);
+    if(ret.mCaps.test(CPUCap::SSE) and IsProcessorFeaturePresent(PF_XMMI64_INSTRUCTIONS_AVAILABLE))
+        ret.mCaps.set(CPUCap::SSE2);
+    if(ret.mCaps.test(CPUCap::SSE2) and IsProcessorFeaturePresent(PF_SSE3_INSTRUCTIONS_AVAILABLE))
+        ret.mCaps.set(CPUCap::SSE3);
+    if(ret.mCaps.test(CPUCap::SSE3)
+        and IsProcessorFeaturePresent(PF_SSE4_1_INSTRUCTIONS_AVAILABLE))
+        ret.mCaps.set(CPUCap::SSE4_1);
+
+#elif defined(HAVE_GCC_GET_CPUID) && (defined(__i386__) || defined(__x86_64__))
+
+    static auto constexpr get_cpuid = [](unsigned const f) -> std::array<unsigned, 4>
+    {
+        auto regs = std::array<unsigned, 4>{};
+        __get_cpuid(f, regs.data(), &regs[1], &regs[2], &regs[3]);
+        return regs;
+    };
+
     auto cpuregs = get_cpuid(0);
     if(cpuregs[0] == 0)
         return std::nullopt;
@@ -76,9 +66,9 @@ auto GetCPUInfo() -> std::optional<CPUInfo>
     const auto maxextfunc = cpuregs[0];
 
     const auto as_chars4 = std::array{
-        std::bit_cast<std::array<char,4>>(cpuregs[1]),
-        std::bit_cast<std::array<char,4>>(cpuregs[3]),
-        std::bit_cast<std::array<char,4>>(cpuregs[2])};
+        std::bit_cast<std::array<char, 4>>(cpuregs[1]),
+        std::bit_cast<std::array<char, 4>>(cpuregs[3]),
+        std::bit_cast<std::array<char, 4>>(cpuregs[2])};
     auto all_chars12 = as_chars4 | std::views::join;
     ret.mVendor.append(all_chars12.begin(), all_chars12.end());
 
@@ -95,9 +85,9 @@ auto GetCPUInfo() -> std::optional<CPUInfo>
     if(maxextfunc >= 0x80000004)
     {
         const auto as_chars16 = std::array{
-            std::bit_cast<std::array<char,16>>(get_cpuid(0x80000002)),
-            std::bit_cast<std::array<char,16>>(get_cpuid(0x80000003)),
-            std::bit_cast<std::array<char,16>>(get_cpuid(0x80000004))};
+            std::bit_cast<std::array<char, 16>>(get_cpuid(0x80000002)),
+            std::bit_cast<std::array<char, 16>>(get_cpuid(0x80000003)),
+            std::bit_cast<std::array<char, 16>>(get_cpuid(0x80000004))};
         const auto all_chars48 = as_chars16 | std::views::join;
         ret.mName.append(all_chars48.begin(), all_chars48.end());
 

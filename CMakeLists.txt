@@ -704,15 +704,6 @@ if(HAVE_CPUID_H)
             return __get_cpuid(0, &eax, &ebx, &ecx, &edx);
         }" HAVE_GCC_GET_CPUID)
 endif()
-if(HAVE_INTRIN_H)
-    check_c_source_compiles("#include <intrin.h>
-        int main()
-        {
-            int regs[4];
-            __cpuid(regs, 0);
-            return regs[0];
-        }" HAVE_CPUID_INTRINSIC)
-endif()
 
 check_symbol_exists(proc_pidpath     libproc.h HAVE_PROC_PIDPATH)
 

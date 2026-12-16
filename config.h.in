@@ -25,9 +25,6 @@
 /* Define if we have GCC's __get_cpuid() */
 #cmakedefine HAVE_GCC_GET_CPUID
 
-/* Define if we have the __cpuid() intrinsic */
-#cmakedefine HAVE_CPUID_INTRINSIC
-
 /* Define if we have pthread_setschedparam() */
 #cmakedefine HAVE_PTHREAD_SETSCHEDPARAM
 

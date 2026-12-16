@@ -65,7 +65,7 @@ struct assign_result {
 } // namespace al
 
 namespace al::detail {
-#if defined(__GLIBCXX__) || defined(_LIBCPP_VERSION) || !defined(_MSVC_STL_UPDATE)
+#if defined(__GNUC__) || defined(__clang__) || !defined(_MSC_VER)
     using char_t = char;
 #else
     using char_t = wchar_t;

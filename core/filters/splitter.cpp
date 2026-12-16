@@ -1,8 +1,6 @@
 
 #include "config.h"
 
-#include "opthelper_macros.hpp"
-
 /* HACK: MSVC 19.52.37029.0 seems to have an internal compiler error after some
  * updates to the common.std module, while MSVC 19.44.35219.0 is fine. Avoid
  * using these modules here for the potentially affected versions.
@@ -12,6 +10,8 @@ import common.std;
 import common.stdext;
 
 import core.filters.splitter;
+import opthelpers;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -22,6 +22,7 @@ import core.filters.splitter;
 
 #include "core/filters/splitter.hpp"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #endif
 
 

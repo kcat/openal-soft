@@ -89,8 +89,16 @@ namespace al::detail {
 
 #elif defined(_LIBCPP_VERSION)
 
+#if defined(_LIBCPP_ASSERTION_SEMANTIC)                                       \
+    && (_LIBCPP_ASSERTION_SEMANTIC == _LIBCPP_ASSERTION_SEMANTIC_IGNORE       \
+        || _LIBCPP_ASSERTION_SEMANTIC == _LIBCPP_ASSERTION_SEMANTIC_QUICK_ENFORCE)
+        __builtin_trap();
+
+#else
+
         _LIBCPP_VERBOSE_ABORT("%s:%d: %s: Assertion '%s' failed\n", fname, linenum, funcname,
             condition);
+#endif
 
 #elif defined(_MSVC_STL_UPDATE)
 

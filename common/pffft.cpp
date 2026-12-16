@@ -57,7 +57,6 @@
 
 #include "config.h"
 
-#include "opthelper_macros.hpp"
 #include "pragmadefs.h"
 
 /* Define PFFFT_SIMD_DISABLE if you want to use scalar code instead of SIMD code */
@@ -108,7 +107,9 @@ import common.stdext;
 import fmtlib;
 #endif
 import gsl;
+import opthelpers;
 import pffft;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -129,6 +130,7 @@ import pffft;
 #include "fmt/ranges.h"
 #endif
 #include "gsl/gsl"
+#include "opthelpers.hpp"
 #include "pffft.hpp"
 #include "zudl.hpp"
 #endif

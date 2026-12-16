@@ -78,50 +78,25 @@
 #define IGNORE_FUNCTION_EFFECTS(...) __VA_ARGS__
 #endif
 
-#if defined(__GLIBCXX__)
-#if defined(_GLIBCXX_VERBOSE_ASSERT)
-#define ASSERT_FAIL(x) al::detail::assert_failure(__FILE__, __LINE__, __PRETTY_FUNCTION__, #x)
+#if defined(__GNUC__) || defined(__clang__)
+#define FUNCTION_NAME __PRETTY_FUNCTION__
+#elif defined(_MSC_VER)
+#define FUNCTION_NAME __FUNCSIG__
 #else
-#define ASSERT_FAIL(x) __builtin_abort()
-#endif
-
-#elif defined(_LIBCPP_VERSION)
-
-#if defined(_LIBCPP_ASSERTION_SEMANTIC)                                       \
-    && (_LIBCPP_ASSERTION_SEMANTIC == _LIBCPP_ASSERTION_SEMANTIC_IGNORE       \
-        || _LIBCPP_ASSERTION_SEMANTIC == _LIBCPP_ASSERTION_SEMANTIC_QUICK_ENFORCE)
-#define ASSERT_FAIL(x) __builtin_trap()
-
-#else
-
-#define ASSERT_FAIL(x) al::detail::assert_failure(__FILE__, __LINE__, __PRETTY_FUNCTION__, #x)
-#endif
-
-#elif defined(_MSVC_STL_UPDATE)
-
-#if defined(_DEBUG)
-#define ASSERT_FAIL(x) al::detail::assert_failure(L"" __FILE__, __LINE__, L"" __FUNCSIG__, L"" #x)
-#else
-extern "C" __declspec(noreturn) void __fastfail(unsigned);
-#define ASSERT_FAIL(x) __fastfail(5/*FAST_FAIL_INVALID_ARG*/)
-#endif
-
-#else
-
-#define ASSERT_FAIL(x) std::abort()
+#define FUNCTION_NAME __func__
 #endif
 
 #if HAS_BUILTIN(__builtin_expect)
-#define assert_check(x) do {                                                  \
-    if(__builtin_expect(static_cast<bool>(x), true) == false)                 \
-        ASSERT_FAIL(x);                                                       \
+#define assert_check(cond) do {                                               \
+    if(__builtin_expect(static_cast<bool>(cond), true) == false)              \
+        al::detail::assert_failure(__FILE__, __LINE__, FUNCTION_NAME, #cond); \
 } while(false)
 
 #else
 
-#define assert_check(x) do {                                                  \
-    if(static_cast<bool>(x) == false) [[unlikely]]                            \
-        ASSERT_FAIL(x);                                                       \
+#define assert_check(cond) do {                                               \
+    if(static_cast<bool>(cond) == false) [[unlikely]]                         \
+        al::detail::assert_failure(__FILE__, __LINE__, FUNCTION_NAME, #cond); \
 } while(false)
 #endif
 

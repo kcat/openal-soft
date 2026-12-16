@@ -86,7 +86,7 @@
 #define FUNCTION_NAME __func__
 #endif
 
-#if defined(__WIN32)
+#if defined(_WIN32)
 #define ASSERT_STRING(x) L"" x
 #else
 #define ASSERT_STRING(x) x

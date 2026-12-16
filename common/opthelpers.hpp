@@ -94,9 +94,11 @@ namespace al::detail {
 
 #elif defined(_MSVC_STL_UPDATE)
 
+#if defined(_DEBUG)
         if(_CrtDbgReportW(2/*_CRT_ASSERT*/, fname, linenum, nullptr, L"%s: Assertion '%s' failed",
             funcname, condition) == 1)
             __debugbreak();
+#endif
         __fastfail(5/*FAST_FAIL_INVALID_ARG*/);
 
 #else

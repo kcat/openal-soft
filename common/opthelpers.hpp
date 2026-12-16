@@ -89,7 +89,7 @@ namespace al::detail {
 
 #elif defined(_LIBCPP_VERSION)
 
-        std::__libcpp_verbose_abort("%s:%d: %s: Assertion '%s' failed\n", fname, linenum, funcname,
+        _LIBCPP_VERBOSE_ABORT("%s:%d: %s: Assertion '%s' failed\n", fname, linenum, funcname,
             condition);
 
 #elif defined(_MSVC_STL_UPDATE)

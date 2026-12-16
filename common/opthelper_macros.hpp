@@ -86,17 +86,17 @@
 #define FUNCTION_NAME __func__
 #endif
 
-#if defined(__GNUC__) || defined(__clang__) || !defined(_MSC_VER)
-#define ASSERT_STRING(x) x
-#else
+#if defined(__WIN32)
 #define ASSERT_STRING(x) L"" x
+#else
+#define ASSERT_STRING(x) x
 #endif
 
 #if HAS_BUILTIN(__builtin_expect)
 #define assert_check(cond) do {                                               \
     if(__builtin_expect(static_cast<bool>(cond), true) == false)              \
         al::detail::assert_failure(ASSERT_STRING(__FILE__), __LINE__,         \
-            ASSERT_STRING(FUNCTION_NAME), #cond);                             \
+            FUNCTION_NAME, ASSERT_STRING(#cond));                             \
 } while(false)
 
 #else
@@ -104,7 +104,7 @@
 #define assert_check(cond) do {                                               \
     if(static_cast<bool>(cond) == false) [[unlikely]]                         \
         al::detail::assert_failure(ASSERT_STRING(__FILE__), __LINE__,         \
-            ASSERT_STRING(FUNCTION_NAME), #cond);                             \
+            FUNCTION_NAME, ASSERT_STRING(#cond));                             \
 } while(false)
 #endif
 

@@ -5,7 +5,7 @@
 #include <functional>
 #include <limits>
 #include <type_traits>
-#if defined(_MSVC_STL_UPDATE)
+#if defined(_WIN32)
 #include <crtdbg.h>
 #include <intrin.h>
 #endif
@@ -65,22 +65,31 @@ struct assign_result {
 } // namespace al
 
 namespace al::detail {
-#if defined(__GNUC__) || defined(__clang__) || !defined(_MSC_VER)
-    using char_t = char;
-#else
+#if defined(_WIN32)
     using char_t = wchar_t;
+#else
+    using char_t = char;
 #endif
 
     [[noreturn]] inline
     auto assert_failure(char_t const* fname [[maybe_unused]], int const linenum [[maybe_unused]],
-        char_t const*const funcname [[maybe_unused]],
+        char const*const funcname [[maybe_unused]],
         char_t const*const condition [[maybe_unused]]) noexcept -> void
     {
         /* Touching internals to report assertion failures for libstdc++,
          * libc++, and MS STL, without relying on assert() that's compiled away
          * with NDEBUG.
          */
-#if defined(__GLIBCXX__)
+#if defined(_WIN32)
+#if defined(_DEBUG)
+        if(_CrtDbgReportW(_CRT_ASSERT, fname, linenum, nullptr, L"%s: Assertion '%ls' failed",
+            funcname, condition) == 1)
+            __debugbreak();
+#endif
+        __fastfail(5/*FAST_FAIL_INVALID_ARG*/);
+
+#elif defined(__GLIBCXX__)
+
 #if defined(_GLIBCXX_VERBOSE_ASSERT)
         std::__glibcxx_assert_fail(fname, linenum, funcname, condition);
 #else
@@ -99,15 +108,6 @@ namespace al::detail {
         _LIBCPP_VERBOSE_ABORT("%s:%d: %s: Assertion '%s' failed\n", fname, linenum, funcname,
             condition);
 #endif
-
-#elif defined(_MSVC_STL_UPDATE)
-
-#if defined(_DEBUG)
-        if(_CrtDbgReportW(2/*_CRT_ASSERT*/, fname, linenum, nullptr, L"%s: Assertion '%s' failed",
-            funcname, condition) == 1)
-            __debugbreak();
-#endif
-        __fastfail(5/*FAST_FAIL_INVALID_ARG*/);
 
 #else
 

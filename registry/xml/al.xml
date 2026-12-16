@@ -3485,8 +3485,7 @@ typedef void (ALC_APIENTRY*<name>ALCEVENTPROCTYPESOFT</name>)(<type>ALCenum</typ
             <proto>void <name>alcGetInteger64vSOFT</name></proto>
             <param><ptype>ALCdevice</ptype> *<name>device</name></param>
             <param><ptype>ALCenum</ptype> <name>pname</name></param>
-            <!-- TODO: ...vvvvvvv...... wtf? should be ALCsizei surely? -->
-            <param><ptype>ALsizei</ptype> <name>size</name></param>
+            <param><ptype>ALCsizei</ptype> <name>size</name></param>
             <param len="size"><ptype>ALCint64SOFT</ptype> *<name>values</name></param>
         </command>
         <command>

@@ -27,7 +27,7 @@
 /* This file is auto-generated! Please do not edit it manually.
  * Instead, modify the API in al.xml and regenerate using genheaders.py.
  *
- * Last regenerated: 2026-10-05 19:29:55.449282+00:00
+ * Last regenerated: 2026-12-16 07:20:03.364935+00:00
  */
 
 #ifndef AL_ALC_H

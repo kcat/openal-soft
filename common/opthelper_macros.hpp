@@ -81,9 +81,7 @@
 #if defined(__GLIBCXX__)
 #if defined(_GLIBCXX_VERBOSE_ASSERT)
 #define ASSERT_FAIL(x) al::detail::assert_failure(__FILE__, __LINE__, __PRETTY_FUNCTION__, #x)
-
 #else
-
 #define ASSERT_FAIL(x) __builtin_abort()
 #endif
 
@@ -101,8 +99,12 @@
 
 #elif defined(_MSVC_STL_UPDATE)
 
-/* TODO: Implement fast/non-verbose assertion failure handling. */
+#if defined(_DEBUG)
 #define ASSERT_FAIL(x) al::detail::assert_failure(L"" __FILE__, __LINE__, L"" __FUNCSIG__, L"" #x)
+#else
+extern "C" __declspec(noreturn) void __fastfail(unsigned);
+#define ASSERT_FAIL(x) __fastfail(5/*FAST_FAIL_INVALID_ARG*/)
+#endif
 
 #else
 

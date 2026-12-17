@@ -236,7 +236,7 @@ auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const 
 {
     return [=,&context](std::size_t const expect) -> void
     {
-        if(values.size() == expect) [[likely]] return;
+        if(values.size() >= expect) [[likely]] return;
         context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
             as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
     };

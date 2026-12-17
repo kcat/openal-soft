@@ -1526,7 +1526,7 @@ auto GetCheckers(al::Context& context, SourceProp const prop, std::span<T, N> co
     return PairStruct{
         [=,&context](std::size_t const expect) -> void
         {
-            if(values.size() == expect) [[likely]] return;
+            if(values.size() >= expect) [[likely]] return;
             context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
                 as_unsigned(al::to_underlying(prop)), expect, (expect==1) ? "" : "s",
                 values.size());
@@ -2107,7 +2107,7 @@ auto GetSizeChecker(al::Context& context, SourceProp const prop, std::span<T, N>
 {
     return [=,&context](std::size_t const expect) -> void
     {
-        if(values.size() == expect) [[likely]] return;
+        if(values.size() >= expect) [[likely]] return;
         context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
             as_unsigned(al::to_underlying(prop)), expect, (expect==1) ? "" : "s", values.size());
     };
@@ -2847,6 +2847,12 @@ try {
     auto proplock = std::lock_guard{context.mPropLock};
     auto srclock = std::lock_guard{context.mSourceLock};
 
+    /* Explicitly check that the attribute expects 3 values, otherwise a span
+     * of 3 values would be accepted for attributes expecting less.
+     */
+    if(auto const count = ValsByProp<T>(param); count != 3)
+        context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} values, got 3", param,
+            count);
     const auto vals = std::array{value1, value2, value3};
     SetProperty<T>(LookupSource(context, source), context, SourceProp{param},
         vals);
@@ -2918,6 +2924,9 @@ try {
     if(!(value1 && value2 && value3))
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
+    if(auto const count = ValsByProp<T>(param); count != 3)
+        context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} values, got 3", param,
+            count);
     auto vals = std::array<T, 3>{};
     GetProperty<T>(Source, context, SourceProp{param}, vals);
     *value1 = vals[0];

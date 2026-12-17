@@ -44,17 +44,24 @@ import numeric;
 #endif
 
 
+namespace {
+    enum class PShifterParamI : ALenum {
+        CoarseTune = AL_PITCH_SHIFTER_COARSE_TUNE,
+        FineTune = AL_PITCH_SHIFTER_FINE_TUNE,
+    };
+}
+
 void PshifterEffectHandler::SetParami(al::Context& context, PshifterProps &props, ALenum param, int val)
 {
-    switch(param)
+    switch(PShifterParamI{param})
     {
-    case AL_PITCH_SHIFTER_COARSE_TUNE:
+    case PShifterParamI::CoarseTune:
         if(!(val >= AL_PITCH_SHIFTER_MIN_COARSE_TUNE && val <= AL_PITCH_SHIFTER_MAX_COARSE_TUNE))
             context.throw_error(AL_INVALID_VALUE, "Pitch shifter coarse tune out of range");
         props.CoarseTune = val;
         return;
 
-    case AL_PITCH_SHIFTER_FINE_TUNE:
+    case PShifterParamI::FineTune:
         if(!(val >= AL_PITCH_SHIFTER_MIN_FINE_TUNE && val <= AL_PITCH_SHIFTER_MAX_FINE_TUNE))
             context.throw_error(AL_INVALID_VALUE, "Pitch shifter fine tune out of range");
         props.FineTune = val;
@@ -74,10 +81,10 @@ void PshifterEffectHandler::SetParamfv(al::Context& context, PshifterProps &prop
 
 void PshifterEffectHandler::GetParami(al::Context& context, const PshifterProps &props, ALenum param, int *val)
 {
-    switch(param)
+    switch(PShifterParamI{param})
     {
-    case AL_PITCH_SHIFTER_COARSE_TUNE: *val = props.CoarseTune; return;
-    case AL_PITCH_SHIFTER_FINE_TUNE: *val = props.FineTune; return;
+    case PShifterParamI::CoarseTune: *val = props.CoarseTune; return;
+    case PShifterParamI::FineTune: *val = props.FineTune; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid pitch shifter integer property {:#04x}",

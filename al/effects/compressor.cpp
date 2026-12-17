@@ -41,11 +41,17 @@ import numeric;
 #endif
 
 
+namespace {
+    enum class CompressorParamI : ALenum {
+        OnOff = AL_COMPRESSOR_ONOFF,
+    };
+}
+
 void CompressorEffectHandler::SetParami(al::Context& context, CompressorProps &props, ALenum param, int val)
 {
-    switch(param)
+    switch(CompressorParamI{param})
     {
-    case AL_COMPRESSOR_ONOFF:
+    case CompressorParamI::OnOff:
         if(!(val >= AL_COMPRESSOR_MIN_ONOFF && val <= AL_COMPRESSOR_MAX_ONOFF))
             context.throw_error(AL_INVALID_VALUE, "Compressor state out of range");
         props.OnOff = (val != AL_FALSE);
@@ -64,9 +70,9 @@ void CompressorEffectHandler::SetParamfv(al::Context& context, CompressorProps&,
 
 void CompressorEffectHandler::GetParami(al::Context& context, const CompressorProps &props, ALenum param, int *val)
 { 
-    switch(param)
+    switch(CompressorParamI{param})
     {
-    case AL_COMPRESSOR_ONOFF: *val = props.OnOff; return;
+    case CompressorParamI::OnOff: *val = props.OnOff; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid compressor integer property {:#04x}",

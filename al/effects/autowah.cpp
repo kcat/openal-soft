@@ -43,6 +43,15 @@ import numeric;
 #endif
 
 
+namespace {
+    enum class AutowahParamF : ALenum {
+        AttackTime = AL_AUTOWAH_ATTACK_TIME,
+        ReleaseTime = AL_AUTOWAH_RELEASE_TIME,
+        Resonance = AL_AUTOWAH_RESONANCE,
+        PeakGain = AL_AUTOWAH_PEAK_GAIN,
+    };
+}
+
 void AutowahEffectHandler::SetParami(al::Context& context, AutowahProps&, ALenum param, int)
 { context.throw_error(AL_INVALID_ENUM, "Invalid autowah integer property {:#04x}", as_unsigned(param)); }
 void AutowahEffectHandler::SetParamiv(al::Context& context, AutowahProps&, ALenum param, const int*)
@@ -50,27 +59,27 @@ void AutowahEffectHandler::SetParamiv(al::Context& context, AutowahProps&, ALenu
 
 void AutowahEffectHandler::SetParamf(al::Context& context, AutowahProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(AutowahParamF{param})
     {
-    case AL_AUTOWAH_ATTACK_TIME:
+    case AutowahParamF::AttackTime:
         if(!(val >= AL_AUTOWAH_MIN_ATTACK_TIME && val <= AL_AUTOWAH_MAX_ATTACK_TIME))
             context.throw_error(AL_INVALID_VALUE, "Autowah attack time out of range");
         props.AttackTime = val;
         return;
 
-    case AL_AUTOWAH_RELEASE_TIME:
+    case AutowahParamF::ReleaseTime:
         if(!(val >= AL_AUTOWAH_MIN_RELEASE_TIME && val <= AL_AUTOWAH_MAX_RELEASE_TIME))
             context.throw_error(AL_INVALID_VALUE, "Autowah release time out of range");
         props.ReleaseTime = val;
         return;
 
-    case AL_AUTOWAH_RESONANCE:
+    case AutowahParamF::Resonance:
         if(!(val >= AL_AUTOWAH_MIN_RESONANCE && val <= AL_AUTOWAH_MAX_RESONANCE))
             context.throw_error(AL_INVALID_VALUE, "Autowah resonance out of range");
         props.Resonance = val;
         return;
 
-    case AL_AUTOWAH_PEAK_GAIN:
+    case AutowahParamF::PeakGain:
         if(!(val >= AL_AUTOWAH_MIN_PEAK_GAIN && val <= AL_AUTOWAH_MAX_PEAK_GAIN))
             context.throw_error(AL_INVALID_VALUE, "Autowah peak gain out of range");
         props.PeakGain = val;
@@ -90,12 +99,12 @@ void AutowahEffectHandler::GetParamiv(al::Context& context, const AutowahProps&,
 
 void AutowahEffectHandler::GetParamf(al::Context& context, const AutowahProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(AutowahParamF{param})
     {
-    case AL_AUTOWAH_ATTACK_TIME: *val = props.AttackTime; return;
-    case AL_AUTOWAH_RELEASE_TIME: *val = props.ReleaseTime; return;
-    case AL_AUTOWAH_RESONANCE: *val = props.Resonance; return;
-    case AL_AUTOWAH_PEAK_GAIN: *val = props.PeakGain; return;
+    case AutowahParamF::AttackTime: *val = props.AttackTime; return;
+    case AutowahParamF::ReleaseTime: *val = props.ReleaseTime; return;
+    case AutowahParamF::Resonance: *val = props.Resonance; return;
+    case AutowahParamF::PeakGain: *val = props.PeakGain; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid autowah float property {:#04x}",

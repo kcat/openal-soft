@@ -31,6 +31,12 @@ import zudl;
 #endif
 
 
+namespace {
+    enum class ConvolutionParamF : ALenum {
+        Orientation = AL_CONVOLUTION_ORIENTATION_SOFT,
+    };
+}
+
 void ConvolutionEffectHandler::SetParami(al::Context& context, ConvolutionProps& /*props*/, ALenum param, int /*val*/)
 { context.throw_error(AL_INVALID_ENUM, "Invalid convolution effect integer property {:#04x}", as_unsigned(param)); }
 void ConvolutionEffectHandler::SetParamiv(al::Context& context, ConvolutionProps &props, ALenum param, const int *vals)
@@ -40,11 +46,11 @@ void ConvolutionEffectHandler::SetParamf(al::Context& context, ConvolutionProps&
 { context.throw_error(AL_INVALID_ENUM, "Invalid convolution effect float property {:#04x}", as_unsigned(param)); }
 void ConvolutionEffectHandler::SetParamfv(al::Context& context, ConvolutionProps &props, ALenum param, const float *values)
 {
-    static constexpr auto is_finite = [](float val) -> bool { return std::isfinite(val); };
+    static constexpr auto is_finite = [](float const val) -> bool { return std::isfinite(val); };
 
-    switch(param)
+    switch(ConvolutionParamF{param})
     {
-    case AL_CONVOLUTION_ORIENTATION_SOFT:
+    case ConvolutionParamF::Orientation:
         const auto vals = std::span{values, 6_uz};
         if(!std::ranges::all_of(vals, is_finite))
             context.throw_error(AL_INVALID_VALUE, "Convolution orientation out of range", param);
@@ -66,9 +72,9 @@ void ConvolutionEffectHandler::GetParamf(al::Context& context, const Convolution
 { context.throw_error(AL_INVALID_ENUM, "Invalid convolution effect float property {:#04x}", as_unsigned(param)); }
 void ConvolutionEffectHandler::GetParamfv(al::Context& context, const ConvolutionProps &props, ALenum param, float *values)
 {
-    switch(param)
+    switch(ConvolutionParamF{param})
     {
-    case AL_CONVOLUTION_ORIENTATION_SOFT:
+    case ConvolutionParamF::Orientation:
         const auto vals = std::span{values, 6_uz};
         const auto oiter = std::ranges::copy(props.OrientAt, vals.begin()).out;
         std::ranges::copy(props.OrientUp, oiter);

@@ -56,11 +56,59 @@ import zudl;
 #endif
 
 
+namespace {
+    enum class ReverbParamI : ALenum {
+        DecayHfLimit = AL_EAXREVERB_DECAY_HFLIMIT,
+    };
+    enum class ReverbParamF : ALenum {
+        Density = AL_EAXREVERB_DENSITY,
+        Diffusion = AL_EAXREVERB_DIFFUSION,
+        Gain = AL_EAXREVERB_GAIN,
+        GainHf = AL_EAXREVERB_GAINHF,
+        GainLf = AL_EAXREVERB_GAINLF,
+        DecayTime = AL_EAXREVERB_DECAY_TIME,
+        DecayHfRatio = AL_EAXREVERB_DECAY_HFRATIO,
+        DecayLfRatio = AL_EAXREVERB_DECAY_LFRATIO,
+        ReflectionsGain = AL_EAXREVERB_REFLECTIONS_GAIN,
+        ReflectionsDelay = AL_EAXREVERB_REFLECTIONS_DELAY,
+        ReflectionsPan = AL_EAXREVERB_REFLECTIONS_PAN,
+        LateReverbGain = AL_EAXREVERB_LATE_REVERB_GAIN,
+        LateReverbDelay = AL_EAXREVERB_LATE_REVERB_DELAY,
+        LateReverbPan = AL_EAXREVERB_LATE_REVERB_PAN,
+        EchoTime = AL_EAXREVERB_ECHO_TIME,
+        EchoDepth = AL_EAXREVERB_ECHO_DEPTH,
+        ModulationTime = AL_EAXREVERB_MODULATION_TIME,
+        ModulationDepth = AL_EAXREVERB_MODULATION_DEPTH,
+        AirAbsorptionGainHf = AL_EAXREVERB_AIR_ABSORPTION_GAINHF,
+        HfReference = AL_EAXREVERB_HFREFERENCE,
+        LfReference = AL_EAXREVERB_LFREFERENCE,
+        RoomRolloffFactor = AL_EAXREVERB_ROOM_ROLLOFF_FACTOR,
+    };
+
+    enum class StdReverbParamI : ALenum {
+        DecayHfLimit = AL_REVERB_DECAY_HFLIMIT,
+    };
+    enum class StdReverbParamF : ALenum {
+        Density = AL_REVERB_DENSITY,
+        Diffusion = AL_REVERB_DIFFUSION,
+        Gain = AL_REVERB_GAIN,
+        GainHf = AL_REVERB_GAINHF,
+        DecayTime = AL_REVERB_DECAY_TIME,
+        DecayHfRatio = AL_REVERB_DECAY_HFRATIO,
+        ReflectionsGain = AL_REVERB_REFLECTIONS_GAIN,
+        ReflectionsDelay = AL_REVERB_REFLECTIONS_DELAY,
+        LateReverbGain = AL_REVERB_LATE_REVERB_GAIN,
+        LateReverbDelay = AL_REVERB_LATE_REVERB_DELAY,
+        AirAbsorptionGainHf = AL_REVERB_AIR_ABSORPTION_GAINHF,
+        RoomRolloffFactor = AL_REVERB_ROOM_ROLLOFF_FACTOR,
+    };
+}
+
 void ReverbEffectHandler::SetParami(al::Context& context, ReverbProps &props, ALenum param, int val)
 {
-    switch(param)
+    switch(ReverbParamI{param})
     {
-    case AL_EAXREVERB_DECAY_HFLIMIT:
+    case ReverbParamI::DecayHfLimit:
         if(!(val >= AL_EAXREVERB_MIN_DECAY_HFLIMIT && val <= AL_EAXREVERB_MAX_DECAY_HFLIMIT))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay hflimit out of range");
         props.DecayHFLimit = val != AL_FALSE;
@@ -73,123 +121,129 @@ void ReverbEffectHandler::SetParamiv(al::Context& context, ReverbProps &props, A
 { SetParami(context, props, param, *vals); }
 void ReverbEffectHandler::SetParamf(al::Context& context, ReverbProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(ReverbParamF{param})
     {
-    case AL_EAXREVERB_DENSITY:
+    case ReverbParamF::Density:
         if(!(val >= AL_EAXREVERB_MIN_DENSITY && val <= AL_EAXREVERB_MAX_DENSITY))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb density out of range");
         props.Density = val;
         return;
 
-    case AL_EAXREVERB_DIFFUSION:
+    case ReverbParamF::Diffusion:
         if(!(val >= AL_EAXREVERB_MIN_DIFFUSION && val <= AL_EAXREVERB_MAX_DIFFUSION))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb diffusion out of range");
         props.Diffusion = val;
         return;
 
-    case AL_EAXREVERB_GAIN:
+    case ReverbParamF::Gain:
         if(!(val >= AL_EAXREVERB_MIN_GAIN && val <= AL_EAXREVERB_MAX_GAIN))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb gain out of range");
         props.Gain = val;
         return;
 
-    case AL_EAXREVERB_GAINHF:
+    case ReverbParamF::GainHf:
         if(!(val >= AL_EAXREVERB_MIN_GAINHF && val <= AL_EAXREVERB_MAX_GAINHF))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb gainhf out of range");
         props.GainHF = val;
         return;
 
-    case AL_EAXREVERB_GAINLF:
+    case ReverbParamF::GainLf:
         if(!(val >= AL_EAXREVERB_MIN_GAINLF && val <= AL_EAXREVERB_MAX_GAINLF))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb gainlf out of range");
         props.GainLF = val;
         return;
 
-    case AL_EAXREVERB_DECAY_TIME:
+    case ReverbParamF::DecayTime:
         if(!(val >= AL_EAXREVERB_MIN_DECAY_TIME && val <= AL_EAXREVERB_MAX_DECAY_TIME))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay time out of range");
         props.DecayTime = val;
         return;
 
-    case AL_EAXREVERB_DECAY_HFRATIO:
+    case ReverbParamF::DecayHfRatio:
         if(!(val >= AL_EAXREVERB_MIN_DECAY_HFRATIO && val <= AL_EAXREVERB_MAX_DECAY_HFRATIO))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay hfratio out of range");
         props.DecayHFRatio = val;
         return;
 
-    case AL_EAXREVERB_DECAY_LFRATIO:
+    case ReverbParamF::DecayLfRatio:
         if(!(val >= AL_EAXREVERB_MIN_DECAY_LFRATIO && val <= AL_EAXREVERB_MAX_DECAY_LFRATIO))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay lfratio out of range");
         props.DecayLFRatio = val;
         return;
 
-    case AL_EAXREVERB_REFLECTIONS_GAIN:
+    case ReverbParamF::ReflectionsGain:
         if(!(val >= AL_EAXREVERB_MIN_REFLECTIONS_GAIN && val <= AL_EAXREVERB_MAX_REFLECTIONS_GAIN))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections gain out of range");
         props.ReflectionsGain = val;
         return;
 
-    case AL_EAXREVERB_REFLECTIONS_DELAY:
+    case ReverbParamF::ReflectionsDelay:
         if(!(val >= AL_EAXREVERB_MIN_REFLECTIONS_DELAY && val <= AL_EAXREVERB_MAX_REFLECTIONS_DELAY))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections delay out of range");
         props.ReflectionsDelay = val;
         return;
 
-    case AL_EAXREVERB_LATE_REVERB_GAIN:
+    case ReverbParamF::ReflectionsPan:
+        break;
+
+    case ReverbParamF::LateReverbGain:
         if(!(val >= AL_EAXREVERB_MIN_LATE_REVERB_GAIN && val <= AL_EAXREVERB_MAX_LATE_REVERB_GAIN))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb gain out of range");
         props.LateReverbGain = val;
         return;
 
-    case AL_EAXREVERB_LATE_REVERB_DELAY:
+    case ReverbParamF::LateReverbDelay:
         if(!(val >= AL_EAXREVERB_MIN_LATE_REVERB_DELAY && val <= AL_EAXREVERB_MAX_LATE_REVERB_DELAY))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb delay out of range");
         props.LateReverbDelay = val;
         return;
 
-    case AL_EAXREVERB_ECHO_TIME:
+    case ReverbParamF::LateReverbPan:
+        break;
+
+    case ReverbParamF::EchoTime:
         if(!(val >= AL_EAXREVERB_MIN_ECHO_TIME && val <= AL_EAXREVERB_MAX_ECHO_TIME))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb echo time out of range");
         props.EchoTime = val;
         return;
 
-    case AL_EAXREVERB_ECHO_DEPTH:
+    case ReverbParamF::EchoDepth:
         if(!(val >= AL_EAXREVERB_MIN_ECHO_DEPTH && val <= AL_EAXREVERB_MAX_ECHO_DEPTH))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb echo depth out of range");
         props.EchoDepth = val;
         return;
 
-    case AL_EAXREVERB_MODULATION_TIME:
+    case ReverbParamF::ModulationTime:
         if(!(val >= AL_EAXREVERB_MIN_MODULATION_TIME && val <= AL_EAXREVERB_MAX_MODULATION_TIME))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb modulation time out of range");
         props.ModulationTime = val;
         return;
 
-    case AL_EAXREVERB_MODULATION_DEPTH:
+    case ReverbParamF::ModulationDepth:
         if(!(val >= AL_EAXREVERB_MIN_MODULATION_DEPTH && val <= AL_EAXREVERB_MAX_MODULATION_DEPTH))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb modulation depth out of range");
         props.ModulationDepth = val;
         return;
 
-    case AL_EAXREVERB_AIR_ABSORPTION_GAINHF:
+    case ReverbParamF::AirAbsorptionGainHf:
         if(!(val >= AL_EAXREVERB_MIN_AIR_ABSORPTION_GAINHF && val <= AL_EAXREVERB_MAX_AIR_ABSORPTION_GAINHF))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb air absorption gainhf out of range");
         props.AirAbsorptionGainHF = val;
         return;
 
-    case AL_EAXREVERB_HFREFERENCE:
+    case ReverbParamF::HfReference:
         if(!(val >= AL_EAXREVERB_MIN_HFREFERENCE && val <= AL_EAXREVERB_MAX_HFREFERENCE))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb hfreference out of range");
         props.HFReference = val;
         return;
 
-    case AL_EAXREVERB_LFREFERENCE:
+    case ReverbParamF::LfReference:
         if(!(val >= AL_EAXREVERB_MIN_LFREFERENCE && val <= AL_EAXREVERB_MAX_LFREFERENCE))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb lfreference out of range");
         props.LFReference = val;
         return;
 
-    case AL_EAXREVERB_ROOM_ROLLOFF_FACTOR:
+    case ReverbParamF::RoomRolloffFactor:
         if(!(val >= AL_EAXREVERB_MIN_ROOM_ROLLOFF_FACTOR && val <= AL_EAXREVERB_MAX_ROOM_ROLLOFF_FACTOR))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb room rolloff factor out of range");
         props.RoomRolloffFactor = val;
@@ -202,29 +256,31 @@ void ReverbEffectHandler::SetParamfv(al::Context& context, ReverbProps &props, A
 {
     static constexpr auto is_finite = [](const float f) -> bool { return std::isfinite(f); };
     auto values = std::span<const float>{};
-    switch(param)
+    switch(ReverbParamF{param})
     {
-    case AL_EAXREVERB_REFLECTIONS_PAN:
+    case ReverbParamF::ReflectionsPan:
         values = {vals, 3_uz};
         if(!std::ranges::all_of(values, is_finite))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections pan out of range");
         std::ranges::copy(values, props.ReflectionsPan.begin());
         return;
-    case AL_EAXREVERB_LATE_REVERB_PAN:
+    case ReverbParamF::LateReverbPan:
         values = {vals, 3_uz};
         if(!std::ranges::all_of(values, is_finite))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb pan out of range");
         std::ranges::copy(values, props.LateReverbPan.begin());
         return;
+    default: /* TODO: Get rid of default cases. */
+        break;
     }
     SetParamf(context, props, param, *vals);
 }
 
 void ReverbEffectHandler::GetParami(al::Context& context, const ReverbProps &props, ALenum param, int *val)
 {
-    switch(param)
+    switch(ReverbParamI{param})
     {
-    case AL_EAXREVERB_DECAY_HFLIMIT: *val = props.DecayHFLimit; return;
+    case ReverbParamI::DecayHfLimit: *val = props.DecayHFLimit; return;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb integer property {:#04x}",
         as_unsigned(param));
@@ -233,28 +289,30 @@ void ReverbEffectHandler::GetParamiv(al::Context& context, const ReverbProps &pr
 { GetParami(context, props, param, vals); }
 void ReverbEffectHandler::GetParamf(al::Context& context, const ReverbProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(ReverbParamF{param})
     {
-    case AL_EAXREVERB_DENSITY: *val = props.Density; return;
-    case AL_EAXREVERB_DIFFUSION: *val = props.Diffusion; return;
-    case AL_EAXREVERB_GAIN: *val = props.Gain; return;
-    case AL_EAXREVERB_GAINHF: *val = props.GainHF; return;
-    case AL_EAXREVERB_GAINLF: *val = props.GainLF; return;
-    case AL_EAXREVERB_DECAY_TIME: *val = props.DecayTime; return;
-    case AL_EAXREVERB_DECAY_HFRATIO: *val = props.DecayHFRatio; return;
-    case AL_EAXREVERB_DECAY_LFRATIO: *val = props.DecayLFRatio; return;
-    case AL_EAXREVERB_REFLECTIONS_GAIN: *val = props.ReflectionsGain; return;
-    case AL_EAXREVERB_REFLECTIONS_DELAY: *val = props.ReflectionsDelay; return;
-    case AL_EAXREVERB_LATE_REVERB_GAIN: *val = props.LateReverbGain; return;
-    case AL_EAXREVERB_LATE_REVERB_DELAY: *val = props.LateReverbDelay; return;
-    case AL_EAXREVERB_ECHO_TIME: *val = props.EchoTime; return;
-    case AL_EAXREVERB_ECHO_DEPTH: *val = props.EchoDepth; return;
-    case AL_EAXREVERB_MODULATION_TIME: *val = props.ModulationTime; return;
-    case AL_EAXREVERB_MODULATION_DEPTH: *val = props.ModulationDepth; return;
-    case AL_EAXREVERB_AIR_ABSORPTION_GAINHF: *val = props.AirAbsorptionGainHF; return;
-    case AL_EAXREVERB_HFREFERENCE: *val = props.HFReference; return;
-    case AL_EAXREVERB_LFREFERENCE: *val = props.LFReference; return;
-    case AL_EAXREVERB_ROOM_ROLLOFF_FACTOR: *val = props.RoomRolloffFactor; return;
+    case ReverbParamF::Density: *val = props.Density; return;
+    case ReverbParamF::Diffusion: *val = props.Diffusion; return;
+    case ReverbParamF::Gain: *val = props.Gain; return;
+    case ReverbParamF::GainHf: *val = props.GainHF; return;
+    case ReverbParamF::GainLf: *val = props.GainLF; return;
+    case ReverbParamF::DecayTime: *val = props.DecayTime; return;
+    case ReverbParamF::DecayHfRatio: *val = props.DecayHFRatio; return;
+    case ReverbParamF::DecayLfRatio: *val = props.DecayLFRatio; return;
+    case ReverbParamF::ReflectionsGain: *val = props.ReflectionsGain; return;
+    case ReverbParamF::ReflectionsDelay: *val = props.ReflectionsDelay; return;
+    case ReverbParamF::ReflectionsPan: break;
+    case ReverbParamF::LateReverbGain: *val = props.LateReverbGain; return;
+    case ReverbParamF::LateReverbDelay: *val = props.LateReverbDelay; return;
+    case ReverbParamF::LateReverbPan: break;
+    case ReverbParamF::EchoTime: *val = props.EchoTime; return;
+    case ReverbParamF::EchoDepth: *val = props.EchoDepth; return;
+    case ReverbParamF::ModulationTime: *val = props.ModulationTime; return;
+    case ReverbParamF::ModulationDepth: *val = props.ModulationDepth; return;
+    case ReverbParamF::AirAbsorptionGainHf: *val = props.AirAbsorptionGainHF; return;
+    case ReverbParamF::HfReference: *val = props.HFReference; return;
+    case ReverbParamF::LfReference: *val = props.LFReference; return;
+    case ReverbParamF::RoomRolloffFactor: *val = props.RoomRolloffFactor; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb float property {:#04x}",
@@ -263,16 +321,18 @@ void ReverbEffectHandler::GetParamf(al::Context& context, const ReverbProps &pro
 void ReverbEffectHandler::GetParamfv(al::Context& context, const ReverbProps &props, ALenum param, float *vals)
 {
     auto values = std::span<float>{};
-    switch(param)
+    switch(ReverbParamF{param})
     {
-    case AL_EAXREVERB_REFLECTIONS_PAN:
+    case ReverbParamF::ReflectionsPan:
         values = {vals, 3_uz};
         std::ranges::copy(props.ReflectionsPan, values.begin());
         return;
-    case AL_EAXREVERB_LATE_REVERB_PAN:
+    case ReverbParamF::LateReverbPan:
         values = {vals, 3_uz};
         std::ranges::copy(props.LateReverbPan, values.begin());
         return;
+    default: /* TODO: Get rid of default cases. */
+        break;
     }
 
     GetParamf(context, props, param, vals);
@@ -281,9 +341,9 @@ void ReverbEffectHandler::GetParamfv(al::Context& context, const ReverbProps &pr
 
 void StdReverbEffectHandler::SetParami(al::Context& context, ReverbProps &props, ALenum param, int val)
 {
-    switch(param)
+    switch(StdReverbParamI{param})
     {
-    case AL_REVERB_DECAY_HFLIMIT:
+    case StdReverbParamI::DecayHfLimit:
         if(!(val >= AL_REVERB_MIN_DECAY_HFLIMIT && val <= AL_REVERB_MAX_DECAY_HFLIMIT))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay hflimit out of range");
         props.DecayHFLimit = val != AL_FALSE;
@@ -297,75 +357,75 @@ void StdReverbEffectHandler::SetParamiv(al::Context& context, ReverbProps &props
 { SetParami(context, props, param, *vals); }
 void StdReverbEffectHandler::SetParamf(al::Context& context, ReverbProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(StdReverbParamF{param})
     {
-    case AL_REVERB_DENSITY:
+    case StdReverbParamF::Density:
         if(!(val >= AL_REVERB_MIN_DENSITY && val <= AL_REVERB_MAX_DENSITY))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb density out of range");
         props.Density = val;
         return;
 
-    case AL_REVERB_DIFFUSION:
+    case StdReverbParamF::Diffusion:
         if(!(val >= AL_REVERB_MIN_DIFFUSION && val <= AL_REVERB_MAX_DIFFUSION))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb diffusion out of range");
         props.Diffusion = val;
         return;
 
-    case AL_REVERB_GAIN:
+    case StdReverbParamF::Gain:
         if(!(val >= AL_REVERB_MIN_GAIN && val <= AL_REVERB_MAX_GAIN))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb gain out of range");
         props.Gain = val;
         return;
 
-    case AL_REVERB_GAINHF:
+    case StdReverbParamF::GainHf:
         if(!(val >= AL_REVERB_MIN_GAINHF && val <= AL_REVERB_MAX_GAINHF))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb gainhf out of range");
         props.GainHF = val;
         return;
 
-    case AL_REVERB_DECAY_TIME:
+    case StdReverbParamF::DecayTime:
         if(!(val >= AL_REVERB_MIN_DECAY_TIME && val <= AL_REVERB_MAX_DECAY_TIME))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay time out of range");
         props.DecayTime = val;
         return;
 
-    case AL_REVERB_DECAY_HFRATIO:
+    case StdReverbParamF::DecayHfRatio:
         if(!(val >= AL_REVERB_MIN_DECAY_HFRATIO && val <= AL_REVERB_MAX_DECAY_HFRATIO))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay hfratio out of range");
         props.DecayHFRatio = val;
         return;
 
-    case AL_REVERB_REFLECTIONS_GAIN:
+    case StdReverbParamF::ReflectionsGain:
         if(!(val >= AL_REVERB_MIN_REFLECTIONS_GAIN && val <= AL_REVERB_MAX_REFLECTIONS_GAIN))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections gain out of range");
         props.ReflectionsGain = val;
         return;
 
-    case AL_REVERB_REFLECTIONS_DELAY:
+    case StdReverbParamF::ReflectionsDelay:
         if(!(val >= AL_REVERB_MIN_REFLECTIONS_DELAY && val <= AL_REVERB_MAX_REFLECTIONS_DELAY))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections delay out of range");
         props.ReflectionsDelay = val;
         return;
 
-    case AL_REVERB_LATE_REVERB_GAIN:
+    case StdReverbParamF::LateReverbGain:
         if(!(val >= AL_REVERB_MIN_LATE_REVERB_GAIN && val <= AL_REVERB_MAX_LATE_REVERB_GAIN))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb gain out of range");
         props.LateReverbGain = val;
         return;
 
-    case AL_REVERB_LATE_REVERB_DELAY:
+    case StdReverbParamF::LateReverbDelay:
         if(!(val >= AL_REVERB_MIN_LATE_REVERB_DELAY && val <= AL_REVERB_MAX_LATE_REVERB_DELAY))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb delay out of range");
         props.LateReverbDelay = val;
         return;
 
-    case AL_REVERB_AIR_ABSORPTION_GAINHF:
+    case StdReverbParamF::AirAbsorptionGainHf:
         if(!(val >= AL_REVERB_MIN_AIR_ABSORPTION_GAINHF && val <= AL_REVERB_MAX_AIR_ABSORPTION_GAINHF))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb air absorption gainhf out of range");
         props.AirAbsorptionGainHF = val;
         return;
 
-    case AL_REVERB_ROOM_ROLLOFF_FACTOR:
+    case StdReverbParamF::RoomRolloffFactor:
         if(!(val >= AL_REVERB_MIN_ROOM_ROLLOFF_FACTOR && val <= AL_REVERB_MAX_ROOM_ROLLOFF_FACTOR))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb room rolloff factor out of range");
         props.RoomRolloffFactor = val;
@@ -380,9 +440,9 @@ void StdReverbEffectHandler::SetParamfv(al::Context& context, ReverbProps &props
 
 void StdReverbEffectHandler::GetParami(al::Context& context, const ReverbProps &props, ALenum param, int *val)
 {
-    switch(param)
+    switch(StdReverbParamI{param})
     {
-    case AL_REVERB_DECAY_HFLIMIT: *val = props.DecayHFLimit; return;
+    case StdReverbParamI::DecayHfLimit: *val = props.DecayHFLimit; return;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb integer property {:#04x}",
         as_unsigned(param));
@@ -391,20 +451,20 @@ void StdReverbEffectHandler::GetParamiv(al::Context& context, const ReverbProps 
 { GetParami(context, props, param, vals); }
 void StdReverbEffectHandler::GetParamf(al::Context& context, const ReverbProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(StdReverbParamF{param})
     {
-    case AL_REVERB_DENSITY: *val = props.Density; return;
-    case AL_REVERB_DIFFUSION: *val = props.Diffusion; return;
-    case AL_REVERB_GAIN: *val = props.Gain; return;
-    case AL_REVERB_GAINHF: *val = props.GainHF; return;
-    case AL_REVERB_DECAY_TIME: *val = props.DecayTime; return;
-    case AL_REVERB_DECAY_HFRATIO: *val = props.DecayHFRatio; return;
-    case AL_REVERB_REFLECTIONS_GAIN: *val = props.ReflectionsGain; return;
-    case AL_REVERB_REFLECTIONS_DELAY: *val = props.ReflectionsDelay; return;
-    case AL_REVERB_LATE_REVERB_GAIN: *val = props.LateReverbGain; return;
-    case AL_REVERB_LATE_REVERB_DELAY: *val = props.LateReverbDelay; return;
-    case AL_REVERB_AIR_ABSORPTION_GAINHF: *val = props.AirAbsorptionGainHF; return;
-    case AL_REVERB_ROOM_ROLLOFF_FACTOR: *val = props.RoomRolloffFactor; return;
+    case StdReverbParamF::Density: *val = props.Density; return;
+    case StdReverbParamF::Diffusion: *val = props.Diffusion; return;
+    case StdReverbParamF::Gain: *val = props.Gain; return;
+    case StdReverbParamF::GainHf: *val = props.GainHF; return;
+    case StdReverbParamF::DecayTime: *val = props.DecayTime; return;
+    case StdReverbParamF::DecayHfRatio: *val = props.DecayHFRatio; return;
+    case StdReverbParamF::ReflectionsGain: *val = props.ReflectionsGain; return;
+    case StdReverbParamF::ReflectionsDelay: *val = props.ReflectionsDelay; return;
+    case StdReverbParamF::LateReverbGain: *val = props.LateReverbGain; return;
+    case StdReverbParamF::LateReverbDelay: *val = props.LateReverbDelay; return;
+    case StdReverbParamF::AirAbsorptionGainHf: *val = props.AirAbsorptionGainHF; return;
+    case StdReverbParamF::RoomRolloffFactor: *val = props.RoomRolloffFactor; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb float property {:#04x}",

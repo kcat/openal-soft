@@ -52,6 +52,16 @@ import opthelpers;
 
 namespace {
 
+enum class ModulatorParamI : ALenum {
+    Frequency = AL_RING_MODULATOR_FREQUENCY,
+    HighpassCutoff = AL_RING_MODULATOR_HIGHPASS_CUTOFF,
+    Waveform = AL_RING_MODULATOR_WAVEFORM,
+};
+enum class ModulatorParamF : ALenum {
+    Frequency = AL_RING_MODULATOR_FREQUENCY,
+    HighpassCutoff = AL_RING_MODULATOR_HIGHPASS_CUTOFF,
+};
+
 constexpr auto WaveformFromEmum(ALenum value) noexcept -> std::optional<ModulatorWaveform>
 {
     switch(value)
@@ -78,15 +88,15 @@ constexpr auto EnumFromWaveform(ModulatorWaveform type) -> ALenum
 
 void ModulatorEffectHandler::SetParami(al::Context& context, ModulatorProps &props, ALenum param, int val)
 {
-    switch(param)
+    switch(ModulatorParamI{param})
     {
-    case AL_RING_MODULATOR_FREQUENCY:
-    case AL_RING_MODULATOR_HIGHPASS_CUTOFF:
+    case ModulatorParamI::Frequency:
+    case ModulatorParamI::HighpassCutoff:
         SetParamf(context, props, param, gsl::narrow_cast<float>(val));
         return;
 
-    case AL_RING_MODULATOR_WAVEFORM:
-        if(auto formopt = WaveformFromEmum(val))
+    case ModulatorParamI::Waveform:
+        if(auto const formopt = WaveformFromEmum(val))
             props.Waveform = *formopt;
         else
             context.throw_error(AL_INVALID_VALUE, "Invalid modulator waveform: {:#04x}",
@@ -102,15 +112,15 @@ void ModulatorEffectHandler::SetParamiv(al::Context& context, ModulatorProps &pr
 
 void ModulatorEffectHandler::SetParamf(al::Context& context, ModulatorProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(ModulatorParamF{param})
     {
-    case AL_RING_MODULATOR_FREQUENCY:
+    case ModulatorParamF::Frequency:
         if(!(val >= AL_RING_MODULATOR_MIN_FREQUENCY && val <= AL_RING_MODULATOR_MAX_FREQUENCY))
             context.throw_error(AL_INVALID_VALUE, "Modulator frequency out of range: {:f}", val);
         props.Frequency = val;
         return;
 
-    case AL_RING_MODULATOR_HIGHPASS_CUTOFF:
+    case ModulatorParamF::HighpassCutoff:
         if(!(val >= AL_RING_MODULATOR_MIN_HIGHPASS_CUTOFF && val <= AL_RING_MODULATOR_MAX_HIGHPASS_CUTOFF))
             context.throw_error(AL_INVALID_VALUE, "Modulator high-pass cutoff out of range: {:f}",
                 val);
@@ -126,11 +136,13 @@ void ModulatorEffectHandler::SetParamfv(al::Context& context, ModulatorProps &pr
 
 void ModulatorEffectHandler::GetParami(al::Context& context, const ModulatorProps &props, ALenum param, int *val)
 {
-    switch(param)
+    switch(ModulatorParamI{param})
     {
-    case AL_RING_MODULATOR_FREQUENCY: *val = gsl::narrow_cast<int>(props.Frequency); return;
-    case AL_RING_MODULATOR_HIGHPASS_CUTOFF: *val = gsl::narrow_cast<int>(props.HighPassCutoff); return;
-    case AL_RING_MODULATOR_WAVEFORM: *val = EnumFromWaveform(props.Waveform); return;
+    case ModulatorParamI::Frequency: *val = gsl::narrow_cast<int>(props.Frequency); return;
+    case ModulatorParamI::HighpassCutoff:
+        *val = gsl::narrow_cast<int>(props.HighPassCutoff);
+        return;
+    case ModulatorParamI::Waveform: *val = EnumFromWaveform(props.Waveform); return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid modulator integer property {:#04x}",
@@ -140,10 +152,10 @@ void ModulatorEffectHandler::GetParamiv(al::Context& context, const ModulatorPro
 { GetParami(context, props, param, vals); }
 void ModulatorEffectHandler::GetParamf(al::Context& context, const ModulatorProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(ModulatorParamF{param})
     {
-    case AL_RING_MODULATOR_FREQUENCY: *val = props.Frequency; return;
-    case AL_RING_MODULATOR_HIGHPASS_CUTOFF: *val = props.HighPassCutoff; return;
+    case ModulatorParamF::Frequency: *val = props.Frequency; return;
+    case ModulatorParamF::HighpassCutoff: *val = props.HighPassCutoff; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid modulator float property {:#04x}",

@@ -60,16 +60,40 @@ static_assert(FlangerMaxDelay >= AL_FLANGER_MAX_DELAY, "Flanger max delay too sm
 static_assert(AL_CHORUS_WAVEFORM_SINUSOID == AL_FLANGER_WAVEFORM_SINUSOID, "Chorus/Flanger waveform value mismatch");
 static_assert(AL_CHORUS_WAVEFORM_TRIANGLE == AL_FLANGER_WAVEFORM_TRIANGLE, "Chorus/Flanger waveform value mismatch");
 
-constexpr std::optional<ChorusWaveform> WaveformFromEnum(ALenum type) noexcept
+enum class ChorusParamI : ALenum {
+    Waveform = AL_CHORUS_WAVEFORM,
+    Phase = AL_CHORUS_PHASE,
+};
+enum class ChorusParamF : ALenum {
+    Rate = AL_CHORUS_RATE,
+    Depth = AL_CHORUS_DEPTH,
+    Feedback = AL_CHORUS_FEEDBACK,
+    Delay = AL_CHORUS_DELAY,
+};
+
+enum class FlangerParamI : ALenum {
+    Waveform = AL_FLANGER_WAVEFORM,
+    Phase = AL_FLANGER_PHASE,
+};
+enum class FlangerParamF : ALenum {
+    Rate = AL_FLANGER_RATE,
+    Depth = AL_FLANGER_DEPTH,
+    Feedback = AL_FLANGER_FEEDBACK,
+    Delay = AL_FLANGER_DELAY,
+};
+
+[[nodiscard]] constexpr
+auto WaveformFromEnum(ALenum const type) noexcept -> std::optional<ChorusWaveform>
 {
     switch(type)
     {
     case AL_CHORUS_WAVEFORM_SINUSOID: return ChorusWaveform::Sinusoid;
     case AL_CHORUS_WAVEFORM_TRIANGLE: return ChorusWaveform::Triangle;
+    default: return std::nullopt;
     }
-    return std::nullopt;
 }
-constexpr ALenum EnumFromWaveform(ChorusWaveform type)
+[[nodiscard]] constexpr
+auto EnumFromWaveform(ChorusWaveform const type) -> ALenum
 {
     switch(type)
     {
@@ -84,17 +108,17 @@ constexpr ALenum EnumFromWaveform(ChorusWaveform type)
 
 void ChorusEffectHandler::SetParami(al::Context& context, ChorusProps &props, ALenum param, int val)
 {
-    switch(param)
+    switch(ChorusParamI{param})
     {
-    case AL_CHORUS_WAVEFORM:
-        if(auto formopt = WaveformFromEnum(val))
+    case ChorusParamI::Waveform:
+        if(auto const formopt = WaveformFromEnum(val))
             props.Waveform = *formopt;
         else
             context.throw_error(AL_INVALID_VALUE, "Invalid chorus waveform: {:#04x}",
                 as_unsigned(val));
         return;
 
-    case AL_CHORUS_PHASE:
+    case ChorusParamI::Phase:
         if(!(val >= AL_CHORUS_MIN_PHASE && val <= AL_CHORUS_MAX_PHASE))
             context.throw_error(AL_INVALID_VALUE, "Chorus phase out of range: {}", val);
         props.Phase = val;
@@ -108,27 +132,27 @@ void ChorusEffectHandler::SetParamiv(al::Context& context, ChorusProps &props, A
 { SetParami(context, props, param, *vals); }
 void ChorusEffectHandler::SetParamf(al::Context& context, ChorusProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(ChorusParamF{param})
     {
-    case AL_CHORUS_RATE:
+    case ChorusParamF::Rate:
         if(!(val >= AL_CHORUS_MIN_RATE && val <= AL_CHORUS_MAX_RATE))
             context.throw_error(AL_INVALID_VALUE, "Chorus rate out of range: {}", val);
         props.Rate = val;
         return;
 
-    case AL_CHORUS_DEPTH:
+    case ChorusParamF::Depth:
         if(!(val >= AL_CHORUS_MIN_DEPTH && val <= AL_CHORUS_MAX_DEPTH))
             context.throw_error(AL_INVALID_VALUE, "Chorus depth out of range: {}", val);
         props.Depth = val;
         return;
 
-    case AL_CHORUS_FEEDBACK:
+    case ChorusParamF::Feedback:
         if(!(val >= AL_CHORUS_MIN_FEEDBACK && val <= AL_CHORUS_MAX_FEEDBACK))
             context.throw_error(AL_INVALID_VALUE, "Chorus feedback out of range: {}", val);
         props.Feedback = val;
         return;
 
-    case AL_CHORUS_DELAY:
+    case ChorusParamF::Delay:
         if(!(val >= AL_CHORUS_MIN_DELAY && val <= AL_CHORUS_MAX_DELAY))
             context.throw_error(AL_INVALID_VALUE, "Chorus delay out of range: {}", val);
         props.Delay = val;
@@ -143,10 +167,10 @@ void ChorusEffectHandler::SetParamfv(al::Context& context, ChorusProps &props, A
 
 void ChorusEffectHandler::GetParami(al::Context& context, const ChorusProps &props, ALenum param, int *val)
 {
-    switch(param)
+    switch(ChorusParamI{param})
     {
-    case AL_CHORUS_WAVEFORM: *val = EnumFromWaveform(props.Waveform); return;
-    case AL_CHORUS_PHASE: *val = props.Phase; return;
+    case ChorusParamI::Waveform: *val = EnumFromWaveform(props.Waveform); return;
+    case ChorusParamI::Phase: *val = props.Phase; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid chorus integer property {:#04x}",
@@ -156,12 +180,12 @@ void ChorusEffectHandler::GetParamiv(al::Context& context, const ChorusProps &pr
 { GetParami(context, props, param, vals); }
 void ChorusEffectHandler::GetParamf(al::Context& context, const ChorusProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(ChorusParamF{param})
     {
-    case AL_CHORUS_RATE: *val = props.Rate; return;
-    case AL_CHORUS_DEPTH: *val = props.Depth; return;
-    case AL_CHORUS_FEEDBACK: *val = props.Feedback; return;
-    case AL_CHORUS_DELAY: *val = props.Delay; return;
+    case ChorusParamF::Rate: *val = props.Rate; return;
+    case ChorusParamF::Depth: *val = props.Depth; return;
+    case ChorusParamF::Feedback: *val = props.Feedback; return;
+    case ChorusParamF::Delay: *val = props.Delay; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid chorus float property {:#04x}",
@@ -173,17 +197,17 @@ void ChorusEffectHandler::GetParamfv(al::Context& context, const ChorusProps &pr
 
 void FlangerEffectHandler::SetParami(al::Context& context, ChorusProps &props, ALenum param, int val)
 {
-    switch(param)
+    switch(FlangerParamI{param})
     {
-    case AL_FLANGER_WAVEFORM:
-        if(auto formopt = WaveformFromEnum(val))
+    case FlangerParamI::Waveform:
+        if(auto const formopt = WaveformFromEnum(val))
             props.Waveform = *formopt;
         else
             context.throw_error(AL_INVALID_VALUE, "Invalid flanger waveform: {:#04x}",
                 as_unsigned(val));
         return;
 
-    case AL_FLANGER_PHASE:
+    case FlangerParamI::Phase:
         if(!(val >= AL_FLANGER_MIN_PHASE && val <= AL_FLANGER_MAX_PHASE))
             context.throw_error(AL_INVALID_VALUE, "Flanger phase out of range: {}", val);
         props.Phase = val;
@@ -197,27 +221,27 @@ void FlangerEffectHandler::SetParamiv(al::Context& context, ChorusProps &props, 
 { SetParami(context, props, param, *vals); }
 void FlangerEffectHandler::SetParamf(al::Context& context, ChorusProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(FlangerParamF{param})
     {
-    case AL_FLANGER_RATE:
+    case FlangerParamF::Rate:
         if(!(val >= AL_FLANGER_MIN_RATE && val <= AL_FLANGER_MAX_RATE))
             context.throw_error(AL_INVALID_VALUE, "Flanger rate out of range: {}", val);
         props.Rate = val;
         return;
 
-    case AL_FLANGER_DEPTH:
+    case FlangerParamF::Depth:
         if(!(val >= AL_FLANGER_MIN_DEPTH && val <= AL_FLANGER_MAX_DEPTH))
             context.throw_error(AL_INVALID_VALUE, "Flanger depth out of range: {}", val);
         props.Depth = val;
         return;
 
-    case AL_FLANGER_FEEDBACK:
+    case FlangerParamF::Feedback:
         if(!(val >= AL_FLANGER_MIN_FEEDBACK && val <= AL_FLANGER_MAX_FEEDBACK))
             context.throw_error(AL_INVALID_VALUE, "Flanger feedback out of range: {}", val);
         props.Feedback = val;
         return;
 
-    case AL_FLANGER_DELAY:
+    case FlangerParamF::Delay:
         if(!(val >= AL_FLANGER_MIN_DELAY && val <= AL_FLANGER_MAX_DELAY))
             context.throw_error(AL_INVALID_VALUE, "Flanger delay out of range: {}", val);
         props.Delay = val;
@@ -232,10 +256,10 @@ void FlangerEffectHandler::SetParamfv(al::Context& context, ChorusProps &props, 
 
 void FlangerEffectHandler::GetParami(al::Context& context, const ChorusProps &props, ALenum param, int *val)
 {
-    switch(param)
+    switch(FlangerParamI{param})
     {
-    case AL_FLANGER_WAVEFORM: *val = EnumFromWaveform(props.Waveform); return;
-    case AL_FLANGER_PHASE: *val = props.Phase; return;
+    case FlangerParamI::Waveform: *val = EnumFromWaveform(props.Waveform); return;
+    case FlangerParamI::Phase: *val = props.Phase; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid flanger integer property {:#04x}",
@@ -245,12 +269,12 @@ void FlangerEffectHandler::GetParamiv(al::Context& context, const ChorusProps &p
 { GetParami(context, props, param, vals); }
 void FlangerEffectHandler::GetParamf(al::Context& context, const ChorusProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(FlangerParamF{param})
     {
-    case AL_FLANGER_RATE: *val = props.Rate; return;
-    case AL_FLANGER_DEPTH: *val = props.Depth; return;
-    case AL_FLANGER_FEEDBACK: *val = props.Feedback; return;
-    case AL_FLANGER_DELAY: *val = props.Delay; return;
+    case FlangerParamF::Rate: *val = props.Rate; return;
+    case FlangerParamF::Depth: *val = props.Depth; return;
+    case FlangerParamF::Feedback: *val = props.Feedback; return;
+    case FlangerParamF::Delay: *val = props.Delay; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid flanger float property {:#04x}",

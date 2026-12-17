@@ -51,6 +51,14 @@ import opthelpers;
 
 namespace {
 
+enum class FShifterParamI : ALenum {
+    LeftDirection = AL_FREQUENCY_SHIFTER_LEFT_DIRECTION,
+    RightDirection = AL_FREQUENCY_SHIFTER_RIGHT_DIRECTION,
+};
+enum class FShifterParamF : ALenum {
+    Frequency = AL_FREQUENCY_SHIFTER_FREQUENCY,
+};
+
 constexpr std::optional<FShifterDirection> DirectionFromEmum(ALenum value) noexcept
 {
     switch(value)
@@ -76,18 +84,18 @@ constexpr ALenum EnumFromDirection(FShifterDirection dir)
 
 void FshifterEffectHandler::SetParami(al::Context& context, FshifterProps &props, ALenum param, int val)
 {
-    switch(param)
+    switch(FShifterParamI{param})
     {
-    case AL_FREQUENCY_SHIFTER_LEFT_DIRECTION:
-        if(auto diropt = DirectionFromEmum(val))
+    case FShifterParamI::LeftDirection:
+        if(auto const diropt = DirectionFromEmum(val))
             props.LeftDirection = *diropt;
         else
             context.throw_error(AL_INVALID_VALUE,
                 "Unsupported frequency shifter left direction: {:#04x}", as_unsigned(val));
         return;
 
-    case AL_FREQUENCY_SHIFTER_RIGHT_DIRECTION:
-        if(auto diropt = DirectionFromEmum(val))
+    case FShifterParamI::RightDirection:
+        if(auto const diropt = DirectionFromEmum(val))
             props.RightDirection = *diropt;
         else
             context.throw_error(AL_INVALID_VALUE,
@@ -103,9 +111,9 @@ void FshifterEffectHandler::SetParamiv(al::Context& context, FshifterProps &prop
 
 void FshifterEffectHandler::SetParamf(al::Context& context, FshifterProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(FShifterParamF{param})
     {
-    case AL_FREQUENCY_SHIFTER_FREQUENCY:
+    case FShifterParamF::Frequency:
         if(!(val >= AL_FREQUENCY_SHIFTER_MIN_FREQUENCY && val <= AL_FREQUENCY_SHIFTER_MAX_FREQUENCY))
             context.throw_error(AL_INVALID_VALUE, "Frequency shifter frequency out of range");
         props.Frequency = val;
@@ -120,12 +128,12 @@ void FshifterEffectHandler::SetParamfv(al::Context& context, FshifterProps &prop
 
 void FshifterEffectHandler::GetParami(al::Context& context, const FshifterProps &props, ALenum param, int *val)
 {
-    switch(param)
+    switch(FShifterParamI{param})
     {
-    case AL_FREQUENCY_SHIFTER_LEFT_DIRECTION:
+    case FShifterParamI::LeftDirection:
         *val = EnumFromDirection(props.LeftDirection);
         return;
-    case AL_FREQUENCY_SHIFTER_RIGHT_DIRECTION:
+    case FShifterParamI::RightDirection:
         *val = EnumFromDirection(props.RightDirection);
         return;
     }
@@ -138,9 +146,9 @@ void FshifterEffectHandler::GetParamiv(al::Context& context, const FshifterProps
 
 void FshifterEffectHandler::GetParamf(al::Context& context, const FshifterProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(FShifterParamF{param})
     {
-    case AL_FREQUENCY_SHIFTER_FREQUENCY: *val = props.Frequency; return;
+    case FShifterParamF::Frequency: *val = props.Frequency; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid frequency shifter float property {:#04x}",

@@ -52,10 +52,20 @@ import opthelpers;
 
 namespace {
 
+enum class VMorpherParamI : ALenum {
+    PhonemeA = AL_VOCAL_MORPHER_PHONEMEA,
+    PhonemeACoarseTuning = AL_VOCAL_MORPHER_PHONEMEA_COARSE_TUNING,
+    PhonemeB = AL_VOCAL_MORPHER_PHONEMEB,
+    PhonemeBCoarseTuning = AL_VOCAL_MORPHER_PHONEMEB_COARSE_TUNING,
+    Waveform = AL_VOCAL_MORPHER_WAVEFORM,
+};
+enum class VMorpherParamF : ALenum {
+    Rate = AL_VOCAL_MORPHER_RATE,
+};
+
 constexpr std::optional<VMorpherPhenome> PhenomeFromEnum(ALenum val) noexcept
 {
-#define HANDLE_PHENOME(x) case AL_VOCAL_MORPHER_PHONEME_ ## x:                \
-    return VMorpherPhenome::x
+#define HANDLE_PHENOME(x) case AL_VOCAL_MORPHER_PHONEME_ ## x: return VMorpherPhenome::x
     switch(val)
     {
     HANDLE_PHENOME(A);
@@ -158,40 +168,40 @@ constexpr ALenum EnumFromWaveform(VMorpherWaveform type)
 
 void VmorpherEffectHandler::SetParami(al::Context& context, VmorpherProps &props, ALenum param, int val)
 {
-    switch(param)
+    switch(VMorpherParamI{param})
     {
-    case AL_VOCAL_MORPHER_PHONEMEA:
-        if(auto phenomeopt = PhenomeFromEnum(val))
+    case VMorpherParamI::PhonemeA:
+        if(auto const phenomeopt = PhenomeFromEnum(val))
             props.PhonemeA = *phenomeopt;
         else
             context.throw_error(AL_INVALID_VALUE,
                 "Vocal morpher phoneme-a out of range: {:#04x}", as_unsigned(val));
         return;
 
-    case AL_VOCAL_MORPHER_PHONEMEA_COARSE_TUNING:
+    case VMorpherParamI::PhonemeACoarseTuning:
         if(!(val >= AL_VOCAL_MORPHER_MIN_PHONEMEA_COARSE_TUNING && val <= AL_VOCAL_MORPHER_MAX_PHONEMEA_COARSE_TUNING))
             context.throw_error(AL_INVALID_VALUE,
                 "Vocal morpher phoneme-a coarse tuning out of range");
         props.PhonemeACoarseTuning = val;
         return;
 
-    case AL_VOCAL_MORPHER_PHONEMEB:
-        if(auto phenomeopt = PhenomeFromEnum(val))
+    case VMorpherParamI::PhonemeB:
+        if(auto const phenomeopt = PhenomeFromEnum(val))
             props.PhonemeB = *phenomeopt;
         else
             context.throw_error(AL_INVALID_VALUE,
                 "Vocal morpher phoneme-b out of range: {:#04x}", as_unsigned(val));
         return;
 
-    case AL_VOCAL_MORPHER_PHONEMEB_COARSE_TUNING:
+    case VMorpherParamI::PhonemeBCoarseTuning:
         if(!(val >= AL_VOCAL_MORPHER_MIN_PHONEMEB_COARSE_TUNING && val <= AL_VOCAL_MORPHER_MAX_PHONEMEB_COARSE_TUNING))
             context.throw_error(AL_INVALID_VALUE,
                 "Vocal morpher phoneme-b coarse tuning out of range");
         props.PhonemeBCoarseTuning = val;
         return;
 
-    case AL_VOCAL_MORPHER_WAVEFORM:
-        if(auto formopt = WaveformFromEmum(val))
+    case VMorpherParamI::Waveform:
+        if(auto const formopt = WaveformFromEmum(val))
             props.Waveform = *formopt;
         else
             context.throw_error(AL_INVALID_VALUE, "Vocal morpher waveform out of range: {:#04x}",
@@ -206,9 +216,9 @@ void VmorpherEffectHandler::SetParamiv(al::Context& context, VmorpherProps &prop
 { SetParami(context, props, param, *vals); }
 void VmorpherEffectHandler::SetParamf(al::Context& context, VmorpherProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(VMorpherParamF{param})
     {
-    case AL_VOCAL_MORPHER_RATE:
+    case VMorpherParamF::Rate:
         if(!(val >= AL_VOCAL_MORPHER_MIN_RATE && val <= AL_VOCAL_MORPHER_MAX_RATE))
             context.throw_error(AL_INVALID_VALUE, "Vocal morpher rate out of range");
         props.Rate = val;
@@ -223,13 +233,13 @@ void VmorpherEffectHandler::SetParamfv(al::Context& context, VmorpherProps &prop
 
 void VmorpherEffectHandler::GetParami(al::Context& context, const VmorpherProps &props, ALenum param, int* val)
 {
-    switch(param)
+    switch(VMorpherParamI{param})
     {
-    case AL_VOCAL_MORPHER_PHONEMEA: *val = EnumFromPhenome(props.PhonemeA); return;
-    case AL_VOCAL_MORPHER_PHONEMEA_COARSE_TUNING: *val = props.PhonemeACoarseTuning; return;
-    case AL_VOCAL_MORPHER_PHONEMEB: *val = EnumFromPhenome(props.PhonemeB); return;
-    case AL_VOCAL_MORPHER_PHONEMEB_COARSE_TUNING: *val = props.PhonemeBCoarseTuning; return;
-    case AL_VOCAL_MORPHER_WAVEFORM: *val = EnumFromWaveform(props.Waveform); return;
+    case VMorpherParamI::PhonemeA: *val = EnumFromPhenome(props.PhonemeA); return;
+    case VMorpherParamI::PhonemeACoarseTuning: *val = props.PhonemeACoarseTuning; return;
+    case VMorpherParamI::PhonemeB: *val = EnumFromPhenome(props.PhonemeB); return;
+    case VMorpherParamI::PhonemeBCoarseTuning: *val = props.PhonemeBCoarseTuning; return;
+    case VMorpherParamI::Waveform: *val = EnumFromWaveform(props.Waveform); return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid vocal morpher integer property {:#04x}",
@@ -239,9 +249,9 @@ void VmorpherEffectHandler::GetParamiv(al::Context& context, const VmorpherProps
 { GetParami(context, props, param, vals); }
 void VmorpherEffectHandler::GetParamf(al::Context& context, const VmorpherProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(VMorpherParamF{param})
     {
-    case AL_VOCAL_MORPHER_RATE: *val = props.Rate; return;
+    case VMorpherParamF::Rate: *val = props.Rate; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid vocal morpher float property {:#04x}",

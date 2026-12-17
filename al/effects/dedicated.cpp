@@ -25,15 +25,24 @@ import numeric;
 #endif
 
 
+namespace {
+    enum class DedicatedDialogParamF : ALenum {
+        Gain = AL_DEDICATED_GAIN,
+    };
+    enum class DedicatedLfeParamF : ALenum {
+        Gain = AL_DEDICATED_GAIN,
+    };
+}
+
 void DedicatedDialogEffectHandler::SetParami(al::Context& context, DedicatedProps&, ALenum param, int)
 { context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer property {:#04x}", as_unsigned(param)); }
 void DedicatedDialogEffectHandler::SetParamiv(al::Context& context, DedicatedProps&, ALenum param, const int*)
 { context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer-vector property {:#04x}", as_unsigned(param)); }
 void DedicatedDialogEffectHandler::SetParamf(al::Context& context, DedicatedProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(DedicatedDialogParamF{param})
     {
-    case AL_DEDICATED_GAIN:
+    case DedicatedDialogParamF::Gain:
         if(!(val >= 0.0f && std::isfinite(val)))
             context.throw_error(AL_INVALID_VALUE, "Dedicated gain out of range");
         props.Gain = val;
@@ -52,9 +61,9 @@ void DedicatedDialogEffectHandler::GetParamiv(al::Context& context, const Dedica
 { context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer-vector property {:#04x}", as_unsigned(param)); }
 void DedicatedDialogEffectHandler::GetParamf(al::Context& context, const DedicatedProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(DedicatedDialogParamF{param})
     {
-    case AL_DEDICATED_GAIN: *val = props.Gain; return;
+    case DedicatedDialogParamF::Gain: *val = props.Gain; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid dedicated float property {:#04x}",
@@ -70,9 +79,9 @@ void DedicatedLfeEffectHandler::SetParamiv(al::Context& context, DedicatedProps&
 { context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer-vector property {:#04x}", as_unsigned(param)); }
 void DedicatedLfeEffectHandler::SetParamf(al::Context& context, DedicatedProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(DedicatedLfeParamF{param})
     {
-    case AL_DEDICATED_GAIN:
+    case DedicatedLfeParamF::Gain:
         if(!(val >= 0.0f && std::isfinite(val)))
             context.throw_error(AL_INVALID_VALUE, "Dedicated gain out of range");
         props.Gain = val;
@@ -91,9 +100,9 @@ void DedicatedLfeEffectHandler::GetParamiv(al::Context& context, const Dedicated
 { context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer-vector property {:#04x}", as_unsigned(param)); }
 void DedicatedLfeEffectHandler::GetParamf(al::Context& context, const DedicatedProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(DedicatedLfeParamF{param})
     {
-    case AL_DEDICATED_GAIN: *val = props.Gain; return;
+    case DedicatedLfeParamF::Gain: *val = props.Gain; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid dedicated float property {:#04x}",

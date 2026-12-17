@@ -42,8 +42,18 @@ import numeric;
 #endif
 
 
-static_assert(EchoMaxDelay >= AL_ECHO_MAX_DELAY, "Echo max delay too short");
-static_assert(EchoMaxLRDelay >= AL_ECHO_MAX_LRDELAY, "Echo max left-right delay too short");
+namespace {
+    static_assert(EchoMaxDelay >= AL_ECHO_MAX_DELAY, "Echo max delay too short");
+    static_assert(EchoMaxLRDelay >= AL_ECHO_MAX_LRDELAY, "Echo max left-right delay too short");
+
+    enum class EchoParamF : ALenum {
+        Delay = AL_ECHO_DELAY,
+        LRDelay = AL_ECHO_LRDELAY,
+        Damping = AL_ECHO_DAMPING,
+        Feedback = AL_ECHO_FEEDBACK,
+        Spread = AL_ECHO_SPREAD,
+    };
+}
 
 void EchoEffectHandler::SetParami(al::Context& context, EchoProps&, ALenum param, int)
 { context.throw_error(AL_INVALID_ENUM, "Invalid echo integer property {:#04x}", as_unsigned(param)); }
@@ -51,33 +61,33 @@ void EchoEffectHandler::SetParamiv(al::Context& context, EchoProps&, ALenum para
 { context.throw_error(AL_INVALID_ENUM, "Invalid echo integer-vector property {:#04x}", as_unsigned(param)); }
 void EchoEffectHandler::SetParamf(al::Context& context, EchoProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(EchoParamF{param})
     {
-    case AL_ECHO_DELAY:
+    case EchoParamF::Delay:
         if(!(val >= AL_ECHO_MIN_DELAY && val <= AL_ECHO_MAX_DELAY))
             context.throw_error(AL_INVALID_VALUE, "Echo delay out of range");
         props.Delay = val;
         return;
 
-    case AL_ECHO_LRDELAY:
+    case EchoParamF::LRDelay:
         if(!(val >= AL_ECHO_MIN_LRDELAY && val <= AL_ECHO_MAX_LRDELAY))
             context.throw_error(AL_INVALID_VALUE, "Echo LR delay out of range");
         props.LRDelay = val;
         return;
 
-    case AL_ECHO_DAMPING:
+    case EchoParamF::Damping:
         if(!(val >= AL_ECHO_MIN_DAMPING && val <= AL_ECHO_MAX_DAMPING))
             context.throw_error(AL_INVALID_VALUE, "Echo damping out of range");
         props.Damping = val;
         return;
 
-    case AL_ECHO_FEEDBACK:
+    case EchoParamF::Feedback:
         if(!(val >= AL_ECHO_MIN_FEEDBACK && val <= AL_ECHO_MAX_FEEDBACK))
             context.throw_error(AL_INVALID_VALUE, "Echo feedback out of range");
         props.Feedback = val;
         return;
 
-    case AL_ECHO_SPREAD:
+    case EchoParamF::Spread:
         if(!(val >= AL_ECHO_MIN_SPREAD && val <= AL_ECHO_MAX_SPREAD))
             context.throw_error(AL_INVALID_VALUE, "Echo spread out of range");
         props.Spread = val;
@@ -96,13 +106,13 @@ void EchoEffectHandler::GetParamiv(al::Context& context, const EchoProps&, ALenu
 { context.throw_error(AL_INVALID_ENUM, "Invalid echo integer-vector property {:#04x}", as_unsigned(param)); }
 void EchoEffectHandler::GetParamf(al::Context& context, const EchoProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(EchoParamF{param})
     {
-    case AL_ECHO_DELAY: *val = props.Delay; return;
-    case AL_ECHO_LRDELAY: *val = props.LRDelay; return;
-    case AL_ECHO_DAMPING: *val = props.Damping; return;
-    case AL_ECHO_FEEDBACK: *val = props.Feedback; return;
-    case AL_ECHO_SPREAD: *val = props.Spread; return;
+    case EchoParamF::Delay: *val = props.Delay; return;
+    case EchoParamF::LRDelay: *val = props.LRDelay; return;
+    case EchoParamF::Damping: *val = props.Damping; return;
+    case EchoParamF::Feedback: *val = props.Feedback; return;
+    case EchoParamF::Spread: *val = props.Spread; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid echo float property {:#04x}",

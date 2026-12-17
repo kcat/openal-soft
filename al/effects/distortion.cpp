@@ -44,6 +44,16 @@ import numeric;
 #endif
 
 
+namespace {
+    enum class DistortionParamF : ALenum {
+        Edge = AL_DISTORTION_EDGE,
+        Gain = AL_DISTORTION_GAIN,
+        LowpassCutoff = AL_DISTORTION_LOWPASS_CUTOFF,
+        EqCenter = AL_DISTORTION_EQCENTER,
+        EqBandwidth = AL_DISTORTION_EQBANDWIDTH,
+    };
+}
+
 void DistortionEffectHandler::SetParami(al::Context& context, DistortionProps&, ALenum param, int)
 { context.throw_error(AL_INVALID_ENUM, "Invalid distortion integer property {:#04x}", as_unsigned(param)); }
 void DistortionEffectHandler::SetParamiv(al::Context& context, DistortionProps&, ALenum param, const int*)
@@ -51,33 +61,33 @@ void DistortionEffectHandler::SetParamiv(al::Context& context, DistortionProps&,
 
 void DistortionEffectHandler::SetParamf(al::Context& context, DistortionProps &props, ALenum param, float val)
 {
-    switch(param)
+    switch(DistortionParamF{param})
     {
-    case AL_DISTORTION_EDGE:
+    case DistortionParamF::Edge:
         if(!(val >= AL_DISTORTION_MIN_EDGE && val <= AL_DISTORTION_MAX_EDGE))
             context.throw_error(AL_INVALID_VALUE, "Distortion edge out of range");
         props.Edge = val;
         return;
 
-    case AL_DISTORTION_GAIN:
+    case DistortionParamF::Gain:
         if(!(val >= AL_DISTORTION_MIN_GAIN && val <= AL_DISTORTION_MAX_GAIN))
             context.throw_error(AL_INVALID_VALUE, "Distortion gain out of range");
         props.Gain = val;
         return;
 
-    case AL_DISTORTION_LOWPASS_CUTOFF:
+    case DistortionParamF::LowpassCutoff:
         if(!(val >= AL_DISTORTION_MIN_LOWPASS_CUTOFF && val <= AL_DISTORTION_MAX_LOWPASS_CUTOFF))
             context.throw_error(AL_INVALID_VALUE, "Distortion low-pass cutoff out of range");
         props.LowpassCutoff = val;
         return;
 
-    case AL_DISTORTION_EQCENTER:
+    case DistortionParamF::EqCenter:
         if(!(val >= AL_DISTORTION_MIN_EQCENTER && val <= AL_DISTORTION_MAX_EQCENTER))
             context.throw_error(AL_INVALID_VALUE, "Distortion EQ center out of range");
         props.EQCenter = val;
         return;
 
-    case AL_DISTORTION_EQBANDWIDTH:
+    case DistortionParamF::EqBandwidth:
         if(!(val >= AL_DISTORTION_MIN_EQBANDWIDTH && val <= AL_DISTORTION_MAX_EQBANDWIDTH))
             context.throw_error(AL_INVALID_VALUE, "Distortion EQ bandwidth out of range");
         props.EQBandwidth = val;
@@ -97,13 +107,13 @@ void DistortionEffectHandler::GetParamiv(al::Context& context, const DistortionP
 
 void DistortionEffectHandler::GetParamf(al::Context& context, const DistortionProps &props, ALenum param, float *val)
 {
-    switch(param)
+    switch(DistortionParamF{param})
     {
-    case AL_DISTORTION_EDGE: *val = props.Edge; return;
-    case AL_DISTORTION_GAIN: *val = props.Gain; return;
-    case AL_DISTORTION_LOWPASS_CUTOFF: *val = props.LowpassCutoff; return;
-    case AL_DISTORTION_EQCENTER: *val = props.EQCenter; return;
-    case AL_DISTORTION_EQBANDWIDTH: *val = props.EQBandwidth; return;
+    case DistortionParamF::Edge: *val = props.Edge; return;
+    case DistortionParamF::Gain: *val = props.Gain; return;
+    case DistortionParamF::LowpassCutoff: *val = props.LowpassCutoff; return;
+    case DistortionParamF::EqCenter: *val = props.EQCenter; return;
+    case DistortionParamF::EqBandwidth: *val = props.EQBandwidth; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid distortion float property {:#04x}",

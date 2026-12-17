@@ -35,8 +35,6 @@ export {
     using ::as_signed;
     using ::as_unsigned;
 
-    using ::GetCounterSuffix;
-
     using ::RoundFromZero;
     using ::RoundToZero;
 

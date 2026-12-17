@@ -8,6 +8,7 @@
 #include <numbers>
 #include <ranges>
 #include <span>
+#include <string_view>
 
 #include "ambidefs.h"
 #include "opthelper_macros.hpp"
@@ -558,6 +559,16 @@ inline auto constexpr ThirdOrderUp = detail::CalcAmbiUpsampler(detail::Order3Dec
 inline auto constexpr ThirdOrder2DUp = detail::CalcAmbiUpsampler(detail::Order3Dec2D, detail::Order3Enc2D);
 inline auto constexpr FourthOrder2DUp = detail::CalcAmbiUpsampler(detail::Order4Dec2D, detail::Order4Enc2D);
 
+}
+
+[[nodiscard]] constexpr
+auto GetCounterSuffix(std::size_t const count) noexcept -> std::string_view
+{
+    using namespace std::string_view_literals;
+    return (((count%100)/10) == 1) ? "th"sv :
+        ((count%10) == 1) ? "st"sv :
+        ((count%10) == 2) ? "nd"sv :
+        ((count%10) == 3) ? "rd"sv : "th"sv;
 }
 
 #endif /* CORE_AMBI_UTILS_HPP */

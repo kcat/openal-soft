@@ -12,7 +12,6 @@
 #include <cstdint>
 #include <limits>
 #include <numeric>
-#include <string_view>
 #include <type_traits>
 
 #include "opthelpers.hpp"
@@ -434,17 +433,6 @@ auto as_unsigned(T const value) noexcept
 template<al::integral T> [[nodiscard]] constexpr
 auto as_signed(T const value) noexcept
 { return static_cast<std::make_signed_t<T>>(value); }
-
-
-[[nodiscard]] constexpr
-auto GetCounterSuffix(std::size_t const count) noexcept -> std::string_view
-{
-    using namespace std::string_view_literals;
-    return (((count%100)/10) == 1) ? "th"sv :
-        ((count%10) == 1) ? "st"sv :
-        ((count%10) == 2) ? "nd"sv :
-        ((count%10) == 3) ? "rd"sv : "th"sv;
-}
 
 
 /**

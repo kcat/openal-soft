@@ -44,6 +44,7 @@ import al.iface;
 import alc.context;
 import alc.device;
 import almalloc;
+import core.ambi_utils;
 import core.except;
 import core.fmt_traits;
 import core.logging;
@@ -88,6 +89,7 @@ import eax.alapi;
 #include "alc/device.h"
 #include "alformat.hpp"
 #include "almalloc.hpp"
+#include "core/ambi_utils.hpp"
 #include "core/except.hpp"
 #include "core/fmt_traits.hpp"
 #include "core/logging.h"

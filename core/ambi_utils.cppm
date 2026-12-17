@@ -48,4 +48,6 @@ export {
 
     using ::CalcAmbiCoeffs;
     using ::CalcDirectionCoeffs;
+
+    using ::GetCounterSuffix;
 }

@@ -1144,10 +1144,10 @@ auto ALenumFromDistanceModel(DistanceModel const model) -> ALenum
 }
 
 template<typename> constexpr
-auto ValsByProp(ALenum const prop) -> ALuint = delete;
+auto NumValsByProp(ALenum prop) -> ALuint = delete;
 
 template<> [[nodiscard]] constexpr
-auto ValsByProp<ALint>(ALenum const prop) -> ALuint
+auto NumValsByProp<ALint>(ALenum const prop) -> ALuint
 {
     switch(SourceProp{prop})
     {
@@ -1226,7 +1226,7 @@ auto ValsByProp<ALint>(ALenum const prop) -> ALuint
     return 0;
 }
 template<> [[nodiscard]] constexpr
-auto ValsByProp<ALint64SOFT>(ALenum const prop) -> ALuint
+auto NumValsByProp<ALint64SOFT>(ALenum const prop) -> ALuint
 {
     switch(SourceProp{prop})
     {
@@ -1307,7 +1307,7 @@ auto ValsByProp<ALint64SOFT>(ALenum const prop) -> ALuint
 }
 
 template<> [[nodiscard]] constexpr
-auto ValsByProp<ALfloat>(ALenum const prop) -> ALuint
+auto NumValsByProp<ALfloat>(ALenum const prop) -> ALuint
 {
     switch(SourceProp{prop})
     {
@@ -1383,7 +1383,7 @@ auto ValsByProp<ALfloat>(ALenum const prop) -> ALuint
     return 0;
 }
 template<> [[nodiscard]] constexpr
-auto ValsByProp<ALdouble>(ALenum const prop) -> ALuint
+auto NumValsByProp<ALdouble>(ALenum const prop) -> ALuint
 {
     switch(SourceProp{prop})
     {
@@ -2850,7 +2850,7 @@ try {
     /* Explicitly check that the attribute expects 3 values, otherwise a span
      * of 3 values would be accepted for attributes expecting less.
      */
-    if(auto const count = ValsByProp<T>(param); count != 3)
+    if(auto const count = NumValsByProp<T>(param); count != 3)
         context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} values, got 3", param,
             count);
     const auto vals = std::array{value1, value2, value3};
@@ -2878,7 +2878,7 @@ try {
     if(!values)
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
-    const auto count = ValsByProp<T>(param);
+    const auto count = NumValsByProp<T>(param);
     SetProperty(Source, context, SourceProp{param}, std::span{values, count});
 }
 catch(al::base_exception&) {
@@ -2924,7 +2924,7 @@ try {
     if(!(value1 && value2 && value3))
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
-    if(auto const count = ValsByProp<T>(param); count != 3)
+    if(auto const count = NumValsByProp<T>(param); count != 3)
         context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} values, got 3", param,
             count);
     auto vals = std::array<T, 3>{};
@@ -2953,7 +2953,7 @@ try {
     if(!values)
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
-    const auto count = ValsByProp<T>(param);
+    const auto count = NumValsByProp<T>(param);
     GetProperty(Source, context, SourceProp{param}, std::span{values, count});
 }
 catch(al::base_exception&) {

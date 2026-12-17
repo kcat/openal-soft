@@ -1143,8 +1143,11 @@ auto ALenumFromDistanceModel(DistanceModel const model) -> ALenum
         int{al::to_underlying(model)})};
 }
 
-[[nodiscard]]
-constexpr auto IntValsByProp(ALenum const prop) -> ALuint
+template<typename> constexpr
+auto ValsByProp(ALenum const prop) -> ALuint = delete;
+
+template<> [[nodiscard]] constexpr
+auto ValsByProp<ALint>(ALenum const prop) -> ALuint
 {
     switch(SourceProp{prop})
     {
@@ -1222,9 +1225,8 @@ constexpr auto IntValsByProp(ALenum const prop) -> ALuint
 
     return 0;
 }
-
-[[nodiscard]]
-constexpr auto Int64ValsByProp(ALenum const prop) -> ALuint
+template<> [[nodiscard]] constexpr
+auto ValsByProp<ALint64SOFT>(ALenum const prop) -> ALuint
 {
     switch(SourceProp{prop})
     {
@@ -1304,8 +1306,8 @@ constexpr auto Int64ValsByProp(ALenum const prop) -> ALuint
     return 0;
 }
 
-[[nodiscard]]
-constexpr auto FloatValsByProp(ALenum const prop) -> ALuint
+template<> [[nodiscard]] constexpr
+auto ValsByProp<ALfloat>(ALenum const prop) -> ALuint
 {
     switch(SourceProp{prop})
     {
@@ -1380,8 +1382,8 @@ constexpr auto FloatValsByProp(ALenum const prop) -> ALuint
     }
     return 0;
 }
-[[nodiscard]]
-constexpr auto DoubleValsByProp(ALenum const prop) -> ALuint
+template<> [[nodiscard]] constexpr
+auto ValsByProp<ALdouble>(ALenum const prop) -> ALuint
 {
     switch(SourceProp{prop})
     {
@@ -1524,14 +1526,14 @@ auto GetCheckers(al::Context& context, SourceProp const prop, std::span<T, N> co
     return PairStruct{
         [=,&context](std::size_t const expect) -> void
         {
-            if(values.size() == expect) return;
+            if(values.size() == expect) [[likely]] return;
             context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
                 as_unsigned(al::to_underlying(prop)), expect, (expect==1) ? "" : "s",
                 values.size());
         },
         [&context](bool const passed) -> void
         {
-            if(passed) return;
+            if(passed) [[likely]] return;
             context.throw_error(AL_INVALID_VALUE, "Value out of range");
         }
     };
@@ -2757,7 +2759,7 @@ void StartSources(al::Context& context,
 }
 
 
-void alGenSources_(al::Context& context, ALsizei const n, ALuint *const sources) noexcept
+void alGenSources_(al::Context& context, ALsizei const n, ALuint*const sources) noexcept
 try {
     if(n < 0)
         context.throw_error(AL_INVALID_VALUE, "Generating {} sources", n);
@@ -2783,7 +2785,7 @@ catch(std::exception &e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alDeleteSources_(al::Context& context, ALsizei n, const ALuint *sources) noexcept
+void alDeleteSources_(al::Context& context, ALsizei const n, ALuint const*const sources) noexcept
 try {
     if(n < 0)
         context.throw_error(AL_INVALID_VALUE, "Deleting {} sources", n);
@@ -2809,7 +2811,7 @@ catch(std::exception &e) {
     ERR("Caught exception: {}", e.what());
 }
 
-auto alIsSource_(al::Context& context, ALuint source) noexcept -> ALboolean
+auto alIsSource_(al::Context& context, ALuint const source) noexcept -> ALboolean
 {
     auto srclock = std::lock_guard{context.mSourceLock};
     if(LookupSource(std::nothrow, context, source) != nullptr)
@@ -2818,83 +2820,50 @@ auto alIsSource_(al::Context& context, ALuint source) noexcept -> ALboolean
 }
 
 
-void alSourcef_(al::Context& context, ALuint source, ALenum param, ALfloat value) noexcept
+template<typename T> requires(al::is_signed_v<T>)
+auto alSource(al::Context& context, ALuint const source, ALenum const param, T const value)
+    noexcept -> void
 try {
     auto proplock = std::lock_guard{context.mPropLock};
     auto srclock = std::lock_guard{context.mSourceLock};
 
-    SetProperty<ALfloat>(LookupSource(context, source), context, SourceProp{param}, {&value, 1u});
+    SetProperty<T>(LookupSource(context, source), context, SourceProp{param},
+        {&value, 1u});
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
+#define alSourcei_ alSource<ALint>
+#define alSourcef_ alSource<ALfloat>
+#define alSourcedSOFT_ alSource<ALdouble>
+#define alSourcei64SOFT_ alSource<ALint64SOFT>
 
-void alSource3f_(al::Context& context, ALuint source, ALenum param, ALfloat value1, ALfloat value2,
-    ALfloat value3) noexcept
+template<typename T> requires(al::is_signed_v<T>)
+auto alSource(al::Context& context, ALuint const source, ALenum const param, T const value1,
+    T const value2, T const value3) noexcept -> void
 try {
     auto proplock = std::lock_guard{context.mPropLock};
     auto srclock = std::lock_guard{context.mSourceLock};
 
-    const auto fvals = std::array{value1, value2, value3};
-    SetProperty<ALfloat>(LookupSource(context, source), context, SourceProp{param}, fvals);
+    const auto vals = std::array{value1, value2, value3};
+    SetProperty<T>(LookupSource(context, source), context, SourceProp{param},
+        vals);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
+#define alSource3i_ alSource<ALint>
+#define alSource3f_ alSource<ALfloat>
+#define alSource3dSOFT_ alSource<ALdouble>
+#define alSource3i64SOFT_ alSource<ALint64SOFT>
 
-void alSourcefv_(al::Context& context, ALuint source, ALenum param, const ALfloat *values) noexcept
-try {
-    auto proplock = std::lock_guard{context.mPropLock};
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!values)
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    const auto count = FloatValsByProp(param);
-    SetProperty(Source, context, SourceProp{param}, std::span{values, count});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-
-void alSourcedSOFT_(al::Context& context, ALuint source, ALenum param, ALdouble value) noexcept
-try {
-    auto proplock = std::lock_guard{context.mPropLock};
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    SetProperty<ALdouble>(LookupSource(context, source), context, SourceProp{param}, {&value,1});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alSource3dSOFT_(al::Context& context, ALuint source, ALenum param, ALdouble value1,
-    ALdouble value2, ALdouble value3) noexcept
-try {
-    auto proplock = std::lock_guard{context.mPropLock};
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    const auto dvals = std::array{value1, value2, value3};
-    SetProperty<ALdouble>(LookupSource(context, source), context, SourceProp{param}, dvals);
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alSourcedvSOFT_(al::Context& context, ALuint source, ALenum param, const ALdouble *values)
-    noexcept
+template<typename T> requires(al::is_signed_v<T>)
+auto alSource(al::Context& context, ALuint const source, ALenum const param, T const*const values)
+    noexcept -> void
 try {
     auto proplock = std::lock_guard{context.mPropLock};
     auto srclock = std::lock_guard{context.mSourceLock};
@@ -2903,113 +2872,23 @@ try {
     if(!values)
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
-    const auto count = DoubleValsByProp(param);
+    const auto count = ValsByProp<T>(param);
     SetProperty(Source, context, SourceProp{param}, std::span{values, count});
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
+#define alSourceiv_ alSource<ALint>
+#define alSourcefv_ alSource<ALfloat>
+#define alSourcedvSOFT_ alSource<ALdouble>
+#define alSourcei64vSOFT_ alSource<ALint64SOFT>
 
 
-void alSourcei_(al::Context& context, ALuint source, ALenum param, ALint value) noexcept
-try {
-    auto proplock = std::lock_guard{context.mPropLock};
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    SetProperty<ALint>(LookupSource(context, source), context, SourceProp{param}, {&value, 1u});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alSource3i_(al::Context& context, ALuint source, ALenum param, ALint value1, ALint value2,
-    ALint value3) noexcept
-try {
-    auto proplock = std::lock_guard{context.mPropLock};
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    const auto ivals = std::array{value1, value2, value3};
-    SetProperty<ALint>(LookupSource(context, source), context, SourceProp{param}, ivals);
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alSourceiv_(al::Context& context, ALuint source, ALenum param, const ALint *values) noexcept
-try {
-    auto proplock = std::lock_guard{context.mPropLock};
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!values)
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    const auto count = IntValsByProp(param);
-    SetProperty(Source, context, SourceProp{param}, std::span{values, count});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-
-void alSourcei64SOFT_(al::Context& context, ALuint source, ALenum param, ALint64SOFT value)
-    noexcept
-try {
-    auto proplock = std::lock_guard{context.mPropLock};
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    SetProperty<ALint64SOFT>(LookupSource(context, source), context, SourceProp{param}, {&value, 1u});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alSource3i64SOFT_(al::Context& context, ALuint source, ALenum param, ALint64SOFT value1,
-    ALint64SOFT value2, ALint64SOFT value3) noexcept
-try {
-    auto proplock = std::lock_guard{context.mPropLock};
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    const auto i64vals = std::array{value1, value2, value3};
-    SetProperty<ALint64SOFT>(LookupSource(context, source), context, SourceProp{param}, i64vals);
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alSourcei64vSOFT_(al::Context& context, ALuint source, ALenum param,
-    const ALint64SOFT *values) noexcept
-try {
-    auto proplock = std::lock_guard{context.mPropLock};
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!values)
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    const auto count = Int64ValsByProp(param);
-    SetProperty(Source, context, SourceProp{param}, std::span{values, count});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-
-void alGetSourcef_(al::Context& context, ALuint source, ALenum param, ALfloat *value) noexcept
+template<typename T> requires(al::is_signed_v<T>)
+auto alGetSource1(al::Context& context, ALuint const source,
+    ALenum const param, T*const value) noexcept -> void
 try {
     auto srclock = std::lock_guard{context.mSourceLock};
 
@@ -3024,9 +2903,14 @@ catch(al::base_exception&) {
 catch(std::exception &e) {
     ERR("Caught exception: {}", e.what());
 }
+#define alGetSourcei_ alGetSource1<ALint>
+#define alGetSourcef_ alGetSource1<ALfloat>
+#define alGetSourcedSOFT_ alGetSource1<ALdouble>
+#define alGetSourcei64SOFT_ alGetSource1<ALint64SOFT>
 
-void alGetSource3f_(al::Context& context, ALuint source, ALenum param, ALfloat *value1,
-    ALfloat *value2, ALfloat *value3) noexcept
+template<typename T> requires(al::is_signed_v<T>)
+auto alGetSource(al::Context& context, ALuint const source, ALenum const param, T*const value1,
+    T*const value2, T*const value3) noexcept -> void
 try {
     auto srclock = std::lock_guard{context.mSourceLock};
 
@@ -3034,19 +2918,25 @@ try {
     if(!(value1 && value2 && value3))
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
-    auto fvals = std::array<ALfloat, 3>{};
-    GetProperty<ALfloat>(Source, context, SourceProp{param}, fvals);
-    *value1 = fvals[0];
-    *value2 = fvals[1];
-    *value3 = fvals[2];
+    auto vals = std::array<T, 3>{};
+    GetProperty<T>(Source, context, SourceProp{param}, vals);
+    *value1 = vals[0];
+    *value2 = vals[1];
+    *value3 = vals[2];
 }
 catch(al::base_exception&) {
 }
 catch(std::exception &e) {
     ERR("Caught exception: {}", e.what());
 }
+#define alGetSource3i_ alGetSource<ALint>
+#define alGetSource3f_ alGetSource<ALfloat>
+#define alGetSource3dSOFT_ alGetSource<ALdouble>
+#define alGetSource3i64SOFT_ alGetSource<ALint64SOFT>
 
-void alGetSourcefv_(al::Context& context, ALuint source, ALenum param, ALfloat *values) noexcept
+template<typename T> requires(al::is_signed_v<T>)
+auto alGetSource(al::Context& context, ALuint const source, ALenum const param, T*const values)
+    noexcept -> void
 try {
     auto srclock = std::lock_guard{context.mSourceLock};
 
@@ -3054,7 +2944,7 @@ try {
     if(!values)
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
-    const auto count = FloatValsByProp(param);
+    const auto count = ValsByProp<T>(param);
     GetProperty(Source, context, SourceProp{param}, std::span{values, count});
 }
 catch(al::base_exception&) {
@@ -3062,174 +2952,10 @@ catch(al::base_exception&) {
 catch(std::exception &e) {
     ERR("Caught exception: {}", e.what());
 }
-
-
-void alGetSourcedSOFT_(al::Context& context, ALuint source, ALenum param, ALdouble *value) noexcept
-try {
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!value)
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    GetProperty(Source, context, SourceProp{param}, std::span{value, 1u});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alGetSource3dSOFT_(al::Context& context, ALuint source, ALenum param, ALdouble *value1,
-    ALdouble *value2, ALdouble *value3) noexcept
-try {
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!(value1 && value2 && value3))
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    auto dvals = std::array<ALdouble, 3>{};
-    GetProperty<ALdouble>(Source, context, SourceProp{param}, dvals);
-    *value1 = dvals[0];
-    *value2 = dvals[1];
-    *value3 = dvals[2];
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alGetSourcedvSOFT_(al::Context& context, ALuint source, ALenum param, ALdouble *values)
-    noexcept
-try {
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!values)
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    const auto count = DoubleValsByProp(param);
-    GetProperty(Source, context, SourceProp{param}, std::span{values, count});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-
-void alGetSourcei_(al::Context& context, ALuint source, ALenum param, ALint *value) noexcept
-try {
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!value)
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    GetProperty(Source, context, SourceProp{param}, std::span{value, 1u});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alGetSource3i_(al::Context& context, ALuint source, ALenum param, ALint *value1,
-    ALint *value2, ALint *value3) noexcept
-try {
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!(value1 && value2 && value3))
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    auto ivals = std::array<ALint,3>{};
-    GetProperty<ALint>(Source, context, SourceProp{param}, ivals);
-    *value1 = ivals[0];
-    *value2 = ivals[1];
-    *value3 = ivals[2];
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alGetSourceiv_(al::Context& context, ALuint source, ALenum param, ALint *values) noexcept
-try {
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!values)
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    const auto count = IntValsByProp(param);
-    GetProperty(Source, context, SourceProp{param}, std::span{values, count});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-
-void alGetSourcei64SOFT_(al::Context& context, ALuint source, ALenum param, ALint64SOFT *value)
-    noexcept
-try {
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!value)
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    GetProperty(Source, context, SourceProp{param}, std::span{value, 1u});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alGetSource3i64SOFT_(al::Context& context, ALuint source, ALenum param, ALint64SOFT *value1,
-    ALint64SOFT *value2, ALint64SOFT *value3) noexcept
-try {
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!(value1 && value2 && value3))
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    auto i64vals = std::array<ALint64SOFT, 3>{};
-    GetProperty<ALint64SOFT>(Source, context, SourceProp{param}, i64vals);
-    *value1 = i64vals[0];
-    *value2 = i64vals[1];
-    *value3 = i64vals[2];
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alGetSourcei64vSOFT_(al::Context& context, ALuint source, ALenum param, ALint64SOFT *values)
-    noexcept
-try {
-    auto srclock = std::lock_guard{context.mSourceLock};
-
-    auto& Source = LookupSource(context, source);
-    if(!values)
-        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
-
-    const auto count = Int64ValsByProp(param);
-    GetProperty(Source, context, SourceProp{param}, std::span{values, count});
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
+#define alGetSourceiv_ alGetSource<ALint>
+#define alGetSourcefv_ alGetSource<ALfloat>
+#define alGetSourcedvSOFT_ alGetSource<ALdouble>
+#define alGetSourcei64vSOFT_ alGetSource<ALint64SOFT>
 
 
 void alSourcePlayv_(al::Context& context, ALsizei n, const ALuint *sources) noexcept

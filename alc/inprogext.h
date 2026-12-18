@@ -2,6 +2,8 @@
 #define INPROGEXT_H
 
 /* NOLINTBEGIN */
+#include <cstddef>
+
 #include "AL/al.h"
 #include "AL/alc.h"
 #include "AL/alext.h"
@@ -70,6 +72,28 @@ void AL_APIENTRY alFlushMappedBufferDirectSOFT(ALCcontext *context, ALuint buffe
 #define AL_FORMAT_UHJ2CHN_I32_SOFT               0x19E9
 #define AL_FORMAT_UHJ3CHN_I32_SOFT               0x19EA
 #define AL_FORMAT_UHJ4CHN_I32_SOFT               0x19EB
+#endif
+
+#ifndef AL_SOFT_sized_arrays
+#define AL_SOFT_sized_arrays
+typedef void (AL_APIENTRY*LPALAUXILIARYEFFECTSLOTIVZSOFT)(ALuint effectslot, ALenum param, ALint const* values, std::size_t count) noexcept;
+typedef void (AL_APIENTRY*LPALAUXILIARYEFFECTSLOTFVZSOFT)(ALuint effectslot, ALenum param, ALfloat const* values, std::size_t count) noexcept;
+typedef void (AL_APIENTRY*LPALGETAUXILIARYEFFECTSLOTIVZSOFT)(ALuint effectslot, ALenum param, ALint* values, std::size_t count) noexcept;
+typedef void (AL_APIENTRY*LPALGETAUXILIARYEFFECTSLOTFVZSOFT)(ALuint effectslot, ALenum param, ALfloat* values, std::size_t count) noexcept;
+typedef void (AL_APIENTRY*LPALAUXILIARYEFFECTSLOTIVZDIRECTSOFT)(ALCcontext* context, ALuint effectslot, ALenum param, ALint const* values, std::size_t count) noexcept;
+typedef void (AL_APIENTRY*LPALAUXILIARYEFFECTSLOTFVZDIRECTSOFT)(ALCcontext* context, ALuint effectslot, ALenum param, ALfloat const* values, std::size_t count) noexcept;
+typedef void (AL_APIENTRY*LPALGETAUXILIARYEFFECTSLOTIVZDIRECTSOFT)(ALCcontext* context, ALuint effectslot, ALenum param, ALint* values, std::size_t count) noexcept;
+typedef void (AL_APIENTRY*LPALGETAUXILIARYEFFECTSLOTFVZDIRECTSOFT)(ALCcontext* context, ALuint effectslot, ALenum param, ALfloat* values, std::size_t count) noexcept;
+#ifdef AL_ALEXT_PROTOTYPES
+void AL_APIENTRY alAuxiliaryEffectSlotivzSOFT(ALuint effectslot, ALenum param, ALint const* values, std::size_t count) noexcept;
+void AL_APIENTRY alAuxiliaryEffectSlotfvzSOFT(ALuint effectslot, ALenum param, ALfloat const* values, std::size_t count) noexcept;
+void AL_APIENTRY alGetAuxiliaryEffectSlotivzSOFT(ALuint effectslot, ALenum param, ALint* values, std::size_t count) noexcept;
+void AL_APIENTRY alGetAuxiliaryEffectSlotfvzSOFT(ALuint effectslot, ALenum param, ALfloat* values, std::size_t count) noexcept;
+void AL_APIENTRY alAuxiliaryEffectSlotivzDirectSOFT(ALCcontext* context, ALuint effectslot, ALenum param, ALint const* values, std::size_t count) noexcept;
+void AL_APIENTRY alAuxiliaryEffectSlotfvzDirectSOFT(ALCcontext* context, ALuint effectslot, ALenum param, ALfloat const* values, std::size_t count) noexcept;
+void AL_APIENTRY alGetAuxiliaryEffectSlotivzDirectSOFT(ALCcontext* context, ALuint effectslot, ALenum param, ALint* values, std::size_t count) noexcept;
+void AL_APIENTRY alGetAuxiliaryEffectSlotfvzDirectSOFT(ALCcontext* context, ALuint effectslot, ALenum param, ALfloat* values, std::size_t count) noexcept;
+#endif
 #endif
 
 /* Non-standard exports. Not part of any extension. */

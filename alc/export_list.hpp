@@ -228,6 +228,12 @@ DeclareFuncAlias(alGetObjectLabelEXT)
 DeclareFuncAlias(alGetPointerEXT)
 DeclareFuncAlias(alGetPointervEXT)
 
+DeclareFuncAlias(alAuxiliaryEffectSlotivzSOFT)
+DeclareFuncAlias(alAuxiliaryEffectSlotfvzSOFT)
+DeclareFuncAlias(alGetAuxiliaryEffectSlotivzSOFT)
+DeclareFuncAlias(alGetAuxiliaryEffectSlotfvzSOFT)
+
+/* Direct Context functions */
 DeclareFuncAlias(alcGetProcAddress2)
 DeclareFuncAlias(alEnableDirect)
 DeclareFuncAlias(alDisableDirect)
@@ -380,6 +386,11 @@ DeclareFuncAlias(alObjectLabelDirectEXT)
 DeclareFuncAlias(alGetObjectLabelDirectEXT)
 DeclareFuncAlias(alGetPointerDirectEXT)
 DeclareFuncAlias(alGetPointervDirectEXT)
+
+DeclareFuncAlias(alAuxiliaryEffectSlotivzDirectSOFT)
+DeclareFuncAlias(alAuxiliaryEffectSlotfvzDirectSOFT)
+DeclareFuncAlias(alGetAuxiliaryEffectSlotivzDirectSOFT)
+DeclareFuncAlias(alGetAuxiliaryEffectSlotfvzDirectSOFT)
 
 #if ALSOFT_EAX
 DeclareFuncAlias(EAXGet)
@@ -602,6 +613,11 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetPointerEXT),
     DECL(alGetPointervEXT),
 
+    DECL(alAuxiliaryEffectSlotivzSOFT),
+    DECL(alAuxiliaryEffectSlotfvzSOFT),
+    DECL(alGetAuxiliaryEffectSlotivzSOFT),
+    DECL(alGetAuxiliaryEffectSlotfvzSOFT),
+
     /* Direct Context functions */
     DECL(alcGetProcAddress2),
     DECL(alEnableDirect),
@@ -755,6 +771,11 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetObjectLabelDirectEXT),
     DECL(alGetPointerDirectEXT),
     DECL(alGetPointervDirectEXT),
+
+    DECL(alAuxiliaryEffectSlotivzDirectSOFT),
+    DECL(alAuxiliaryEffectSlotfvzDirectSOFT),
+    DECL(alGetAuxiliaryEffectSlotivzDirectSOFT),
+    DECL(alGetAuxiliaryEffectSlotfvzDirectSOFT),
 
     /* Extra functions */
     {.funcName="alsoft_set_log_callback",

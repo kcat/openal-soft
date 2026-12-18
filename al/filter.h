@@ -2,7 +2,9 @@
 #define AL_FILTER_H
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string_view>
 #include <variant>
 
@@ -23,15 +25,15 @@ inline constexpr auto HighPassFreqRef = 250.0f;
 
 template<typename T>
 struct FilterTable {
-    static void setParami(al::Context&, al::Filter&, ALenum, ALint);
-    static void setParamiv(al::Context&, al::Filter&, ALenum, ALint const*);
-    static void setParamf(al::Context&, al::Filter&, ALenum, ALfloat);
-    static void setParamfv(al::Context&, al::Filter&, ALenum, ALfloat const*);
+    static
+    void SetParam(al::Context&, al::Filter&, ALenum, ALint const*, std::optional<std::size_t>);
+    static
+    void SetParam(al::Context&, al::Filter&, ALenum, ALfloat const*, std::optional<std::size_t>);
 
-    static void getParami(al::Context& context, al::Filter const&, ALenum, ALint*);
-    static void getParamiv(al::Context& context, al::Filter const&, ALenum, ALint*);
-    static void getParamf(al::Context& context, al::Filter const&, ALenum, ALfloat*);
-    static void getParamfv(al::Context& context, al::Filter const&, ALenum, ALfloat*);
+    static
+    void GetParam(al::Context&, al::Filter const&, ALenum, ALint*, std::optional<std::size_t>);
+    static
+    void GetParam(al::Context&, al::Filter const&, ALenum, ALfloat*, std::optional<std::size_t>);
 
 private:
     FilterTable() = default;

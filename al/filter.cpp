@@ -69,191 +69,238 @@ import opthelpers;
 #endif
 
 
+namespace {
+    enum class LowpassParam : ALenum {
+        Gain = AL_LOWPASS_GAIN,
+        GainHF = AL_LOWPASS_GAINHF,
+    };
+    enum class HighpassParam : ALenum {
+        Gain = AL_HIGHPASS_GAIN,
+        GainLF = AL_HIGHPASS_GAINLF,
+    };
+    enum class BandpassParam : ALenum {
+        Gain = AL_BANDPASS_GAIN,
+        GainLF = AL_BANDPASS_GAINLF,
+        GainHF = AL_BANDPASS_GAINHF,
+    };
+
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(LowpassParam const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case LowpassParam::Gain:
+        case LowpassParam::GainHF:
+            return 1;
+        }
+        return 0;
+    }
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(HighpassParam const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case HighpassParam::Gain:
+        case HighpassParam::GainLF:
+            return 1;
+        }
+        return 0;
+    }
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(BandpassParam const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case BandpassParam::Gain:
+        case BandpassParam::GainLF:
+        case BandpassParam::GainHF:
+            return 1;
+        }
+        return 0;
+    }
+
+    [[nodiscard]] constexpr
+    auto span_from(auto*const vals, std::optional<std::size_t> const& count, auto const param)
+        noexcept
+    {
+        return std::span{vals, count.value_or(
+            al::assign_result{[param]{ return NumValsFromProp(param); }})};
+    }
+
+    template<typename T> [[nodiscard]] constexpr
+    auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+    {
+        return [=,&context](std::size_t const expect) -> void
+        {
+            if(values.size() >= expect) [[likely]] return;
+            context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+                as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+        };
+    }
+}
+
 /* Null filter parameter handlers */
 template<>
-void FilterTable<NullFilterTable>::setParami(al::Context& context, al::Filter&, ALenum param, ALint)
+auto FilterTable<NullFilterTable>::SetParam(al::Context& context, al::Filter&, ALenum const param, ALint const*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid null filter property {:#04x}", as_unsigned(param)); }
 template<>
-void FilterTable<NullFilterTable>::setParamiv(al::Context& context, al::Filter&, ALenum param, ALint const*)
+auto FilterTable<NullFilterTable>::SetParam(al::Context& context, al::Filter&, ALenum const param, ALfloat const*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid null filter property {:#04x}", as_unsigned(param)); }
 template<>
-void FilterTable<NullFilterTable>::setParamf(al::Context& context, al::Filter&, ALenum param, ALfloat)
+auto FilterTable<NullFilterTable>::GetParam(al::Context& context, al::Filter const&, ALenum const param, ALint*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid null filter property {:#04x}", as_unsigned(param)); }
 template<>
-void FilterTable<NullFilterTable>::setParamfv(al::Context& context, al::Filter&, ALenum param, ALfloat const*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid null filter property {:#04x}", as_unsigned(param)); }
-template<>
-void FilterTable<NullFilterTable>::getParami(al::Context& context, al::Filter const&, ALenum param, ALint*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid null filter property {:#04x}", as_unsigned(param)); }
-template<>
-void FilterTable<NullFilterTable>::getParamiv(al::Context& context, al::Filter const&, ALenum param, ALint*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid null filter property {:#04x}", as_unsigned(param)); }
-template<>
-void FilterTable<NullFilterTable>::getParamf(al::Context& context, al::Filter const&, ALenum param, ALfloat*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid null filter property {:#04x}", as_unsigned(param)); }
-template<>
-void FilterTable<NullFilterTable>::getParamfv(al::Context& context, al::Filter const&, ALenum param, ALfloat*)
+auto FilterTable<NullFilterTable>::GetParam(al::Context& context, al::Filter const&, ALenum const param, ALfloat*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid null filter property {:#04x}", as_unsigned(param)); }
 
 /* Lowpass parameter handlers */
 template<>
-void FilterTable<LowpassFilterTable>::setParami(al::Context& context, al::Filter&, ALenum param, ALint)
+auto FilterTable<LowpassFilterTable>::SetParam(al::Context& context, al::Filter&, ALenum const param, ALint const*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid low-pass integer property {:#04x}", as_unsigned(param)); }
 template<>
-void FilterTable<LowpassFilterTable>::setParamiv(al::Context& context, al::Filter& filter, ALenum param, ALint const *values)
-{ setParami(context, filter, param, *values); }
-template<>
-void FilterTable<LowpassFilterTable>::setParamf(al::Context& context, al::Filter& filter, ALenum param, ALfloat val)
+auto FilterTable<LowpassFilterTable>::SetParam(al::Context& context, al::Filter& filter,
+    ALenum const param, ALfloat const*const vals, std::optional<std::size_t> const count) -> void
 {
-    switch(param)
+    auto const values = span_from(vals, count, LowpassParam{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
+    switch(LowpassParam{param})
     {
-    case AL_LOWPASS_GAIN:
-        if(!(val >= AL_LOWPASS_MIN_GAIN && val <= AL_LOWPASS_MAX_GAIN))
-            context.throw_error(AL_INVALID_VALUE, "Low-pass gain {} out of range", val);
-        filter.mGain = val;
+    case LowpassParam::Gain:
+        CheckSize(1);
+        if(!(values[0] >= AL_LOWPASS_MIN_GAIN and values[0] <= AL_LOWPASS_MAX_GAIN))
+            context.throw_error(AL_INVALID_VALUE, "Low-pass gain {} out of range", values[0]);
+        filter.mGain = values[0];
         return;
 
-    case AL_LOWPASS_GAINHF:
-        if(!(val >= AL_LOWPASS_MIN_GAINHF && val <= AL_LOWPASS_MAX_GAINHF))
-            context.throw_error(AL_INVALID_VALUE, "Low-pass gainhf {} out of range", val);
-        filter.mGainHF = val;
+    case LowpassParam::GainHF:
+        CheckSize(1);
+        if(!(values[0] >= AL_LOWPASS_MIN_GAINHF and values[0] <= AL_LOWPASS_MAX_GAINHF))
+            context.throw_error(AL_INVALID_VALUE, "Low-pass gainhf {} out of range", values[0]);
+        filter.mGainHF = values[0];
         return;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid low-pass float property {:#04x}",
         as_unsigned(param));
 }
 template<>
-void FilterTable<LowpassFilterTable>::setParamfv(al::Context& context, al::Filter& filter, ALenum param, ALfloat const *vals)
-{ setParamf(context, filter, param, *vals); }
-template<>
-void FilterTable<LowpassFilterTable>::getParami(al::Context& context, al::Filter const&, ALenum param, ALint*)
+auto FilterTable<LowpassFilterTable>::GetParam(al::Context& context, al::Filter const&, ALenum const param, ALint*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid low-pass integer property {:#04x}", as_unsigned(param)); }
 template<>
-void FilterTable<LowpassFilterTable>::getParamiv(al::Context& context, al::Filter const& filter, ALenum param, ALint *values)
-{ getParami(context, filter, param, values); }
-template<>
-void FilterTable<LowpassFilterTable>::getParamf(al::Context& context, al::Filter const& filter, ALenum param, ALfloat *val)
+auto FilterTable<LowpassFilterTable>::GetParam(al::Context& context, al::Filter const& filter,
+    ALenum const param, ALfloat*const vals, std::optional<std::size_t> const count) -> void
 {
-    switch(param)
+    auto const values = span_from(vals, count, LowpassParam{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
+    switch(LowpassParam{param})
     {
-    case AL_LOWPASS_GAIN: *val = filter.mGain; return;
-    case AL_LOWPASS_GAINHF: *val = filter.mGainHF; return;
+    case LowpassParam::Gain: CheckSize(1); values[0] = filter.mGain; return;
+    case LowpassParam::GainHF: CheckSize(1); values[0] = filter.mGainHF; return;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid low-pass float property {:#04x}",
         as_unsigned(param));
 }
-template<>
-void FilterTable<LowpassFilterTable>::getParamfv(al::Context& context, al::Filter const& filter, ALenum param, ALfloat *vals)
-{ getParamf(context, filter, param, vals); }
 
 /* Highpass parameter handlers */
 template<>
-void FilterTable<HighpassFilterTable>::setParami(al::Context& context, al::Filter&, ALenum param, ALint)
+auto FilterTable<HighpassFilterTable>::SetParam(al::Context& context, al::Filter&, ALenum const param, ALint const*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid high-pass integer property {:#04x}", as_unsigned(param)); }
 template<>
-void FilterTable<HighpassFilterTable>::setParamiv(al::Context& context, al::Filter& filter, ALenum param, ALint const *values)
-{ setParami(context, filter, param, *values); }
-template<>
-void FilterTable<HighpassFilterTable>::setParamf(al::Context& context, al::Filter& filter, ALenum param, ALfloat val)
+auto FilterTable<HighpassFilterTable>::SetParam(al::Context& context, al::Filter& filter,
+    ALenum const param, ALfloat const*const vals, std::optional<std::size_t> const count) -> void
 {
-    switch(param)
+    auto const values = span_from(vals, count, HighpassParam{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
+    switch(HighpassParam{param})
     {
-    case AL_HIGHPASS_GAIN:
-        if(!(val >= AL_HIGHPASS_MIN_GAIN && val <= AL_HIGHPASS_MAX_GAIN))
-            context.throw_error(AL_INVALID_VALUE, "High-pass gain {} out of range", val);
-        filter.mGain = val;
+    case HighpassParam::Gain:
+        CheckSize(1);
+        if(!(values[0] >= AL_HIGHPASS_MIN_GAIN and values[0] <= AL_HIGHPASS_MAX_GAIN))
+            context.throw_error(AL_INVALID_VALUE, "High-pass gain {} out of range", values[0]);
+        filter.mGain = values[0];
         return;
 
-    case AL_HIGHPASS_GAINLF:
-        if(!(val >= AL_HIGHPASS_MIN_GAINLF && val <= AL_HIGHPASS_MAX_GAINLF))
-            context.throw_error(AL_INVALID_VALUE, "High-pass gainlf {} out of range", val);
-        filter.mGainLF = val;
+    case HighpassParam::GainLF:
+        CheckSize(1);
+        if(!(values[0] >= AL_HIGHPASS_MIN_GAINLF and values[0] <= AL_HIGHPASS_MAX_GAINLF))
+            context.throw_error(AL_INVALID_VALUE, "High-pass gainlf {} out of range", values[0]);
+        filter.mGainLF = values[0];
         return;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid high-pass float property {:#04x}",
         as_unsigned(param));
 }
 template<>
-void FilterTable<HighpassFilterTable>::setParamfv(al::Context& context, al::Filter& filter, ALenum param, ALfloat const *vals)
-{ setParamf(context, filter, param, *vals); }
-template<>
-void FilterTable<HighpassFilterTable>::getParami(al::Context& context, al::Filter const&, ALenum param, ALint*)
+auto FilterTable<HighpassFilterTable>::GetParam(al::Context& context, al::Filter const&, ALenum const param, ALint*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid high-pass integer property {:#04x}", as_unsigned(param)); }
 template<>
-void FilterTable<HighpassFilterTable>::getParamiv(al::Context& context, al::Filter const& filter, ALenum param, ALint *values)
-{ getParami(context, filter, param, values); }
-template<>
-void FilterTable<HighpassFilterTable>::getParamf(al::Context& context, al::Filter const& filter, ALenum param, ALfloat *val)
+auto FilterTable<HighpassFilterTable>::GetParam(al::Context& context, al::Filter const& filter,
+    ALenum const param, ALfloat*const vals, std::optional<std::size_t> const count) -> void
 {
-    switch(param)
+    auto const values = span_from(vals, count, HighpassParam{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
+    switch(HighpassParam{param})
     {
-    case AL_HIGHPASS_GAIN: *val = filter.mGain; return;
-    case AL_HIGHPASS_GAINLF: *val = filter.mGainLF; return;
+    case HighpassParam::Gain: CheckSize(1); values[0] = filter.mGain; return;
+    case HighpassParam::GainLF: CheckSize(1); values[0] = filter.mGainLF; return;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid high-pass float property {:#04x}",
         as_unsigned(param));
 }
-template<>
-void FilterTable<HighpassFilterTable>::getParamfv(al::Context& context, al::Filter const& filter, ALenum param, ALfloat *vals)
-{ getParamf(context, filter, param, vals); }
 
 /* Bandpass parameter handlers */
 template<>
-void FilterTable<BandpassFilterTable>::setParami(al::Context& context, al::Filter&, ALenum param, ALint)
+auto FilterTable<BandpassFilterTable>::SetParam(al::Context& context, al::Filter&, ALenum const param, ALint const*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid band-pass integer property {:#04x}", as_unsigned(param)); }
 template<>
-void FilterTable<BandpassFilterTable>::setParamiv(al::Context& context, al::Filter& filter, ALenum param, ALint const *values)
-{ setParami(context, filter, param, *values); }
-template<>
-void FilterTable<BandpassFilterTable>::setParamf(al::Context& context, al::Filter& filter, ALenum param, ALfloat val)
+auto FilterTable<BandpassFilterTable>::SetParam(al::Context& context, al::Filter& filter,
+    ALenum const param, ALfloat const*const vals, std::optional<std::size_t> const count) -> void
 {
-    switch(param)
+    auto const values = span_from(vals, count, BandpassParam{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
+    switch(BandpassParam{param})
     {
-    case AL_BANDPASS_GAIN:
-        if(!(val >= AL_BANDPASS_MIN_GAIN && val <= AL_BANDPASS_MAX_GAIN))
-            context.throw_error(AL_INVALID_VALUE, "Band-pass gain {} out of range", val);
-        filter.mGain = val;
+    case BandpassParam::Gain:
+        CheckSize(1);
+        if(!(values[0] >= AL_BANDPASS_MIN_GAIN and values[0] <= AL_BANDPASS_MAX_GAIN))
+            context.throw_error(AL_INVALID_VALUE, "Band-pass gain {} out of range", values[0]);
+        filter.mGain = values[0];
         return;
 
-    case AL_BANDPASS_GAINHF:
-        if(!(val >= AL_BANDPASS_MIN_GAINHF && val <= AL_BANDPASS_MAX_GAINHF))
-            context.throw_error(AL_INVALID_VALUE, "Band-pass gainhf {} out of range", val);
-        filter.mGainHF = val;
+    case BandpassParam::GainLF:
+        CheckSize(1);
+        if(!(values[0] >= AL_BANDPASS_MIN_GAINLF and values[0] <= AL_BANDPASS_MAX_GAINLF))
+            context.throw_error(AL_INVALID_VALUE, "Band-pass gainlf {} out of range", values[0]);
+        filter.mGainLF = values[0];
         return;
 
-    case AL_BANDPASS_GAINLF:
-        if(!(val >= AL_BANDPASS_MIN_GAINLF && val <= AL_BANDPASS_MAX_GAINLF))
-            context.throw_error(AL_INVALID_VALUE, "Band-pass gainlf {} out of range", val);
-        filter.mGainLF = val;
+    case BandpassParam::GainHF:
+        CheckSize(1);
+        if(!(values[0] >= AL_BANDPASS_MIN_GAINHF and values[0] <= AL_BANDPASS_MAX_GAINHF))
+            context.throw_error(AL_INVALID_VALUE, "Band-pass gainhf {} out of range", values[0]);
+        filter.mGainHF = values[0];
         return;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid band-pass float property {:#04x}",
         as_unsigned(param));
 }
 template<>
-void FilterTable<BandpassFilterTable>::setParamfv(al::Context& context, al::Filter& filter, ALenum param, ALfloat const *vals)
-{ setParamf(context, filter, param, *vals); }
-template<>
-void FilterTable<BandpassFilterTable>::getParami(al::Context& context, al::Filter const&, ALenum param, ALint*)
+auto FilterTable<BandpassFilterTable>::GetParam(al::Context& context, al::Filter const&, ALenum const param, ALint*, std::optional<std::size_t>) -> void
 { context.throw_error(AL_INVALID_ENUM, "Invalid band-pass integer property {:#04x}", as_unsigned(param)); }
 template<>
-void FilterTable<BandpassFilterTable>::getParamiv(al::Context& context, al::Filter const& filter, ALenum param, ALint *values)
-{ getParami(context, filter, param, values); }
-template<>
-void FilterTable<BandpassFilterTable>::getParamf(al::Context& context, al::Filter const& filter, ALenum param, ALfloat *val)
+auto FilterTable<BandpassFilterTable>::GetParam(al::Context& context, al::Filter const& filter,
+    ALenum const param, ALfloat*const vals, std::optional<std::size_t> const count) -> void
 {
-    switch(param)
+    auto const values = span_from(vals, count, BandpassParam{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
+    switch(BandpassParam{param})
     {
-    case AL_BANDPASS_GAIN: *val = filter.mGain; return;
-    case AL_BANDPASS_GAINHF: *val = filter.mGainHF; return;
-    case AL_BANDPASS_GAINLF: *val = filter.mGainLF; return;
+    case BandpassParam::Gain: CheckSize(1); values[0] = filter.mGain; return;
+    case BandpassParam::GainLF: CheckSize(1); values[0] = filter.mGainLF; return;
+    case BandpassParam::GainHF: CheckSize(1); values[0] = filter.mGainHF; return;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid band-pass float property {:#04x}",
         as_unsigned(param));
 }
-template<>
-void FilterTable<BandpassFilterTable>::getParamfv(al::Context& context, al::Filter const& filter, ALenum param, ALfloat *vals)
-{ getParamf(context, filter, param, vals); }
 
 
 namespace {
@@ -459,8 +506,8 @@ try {
     }
 
     /* Call the appropriate handler */
-    std::visit([&context,&alfilt,param,value](auto&& thunk)
-    { thunk.setParami(context, alfilt, param, value); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, &value](auto&& thunk)
+    { thunk.SetParam(context, alfilt, param, &value, 1); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
@@ -483,8 +530,8 @@ try {
     auto& alfilt = LookupFilter(context, filter);
 
     /* Call the appropriate handler */
-    std::visit([&context,&alfilt,param,values](auto&& thunk)
-    { thunk.setParamiv(context, alfilt, param, values); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, values](auto&& thunk)
+    { thunk.SetParam(context, alfilt, param, values, std::nullopt); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
@@ -500,8 +547,8 @@ try {
     auto& alfilt = LookupFilter(context, filter);
 
     /* Call the appropriate handler */
-    std::visit([&context,&alfilt,param,value](auto&& thunk)
-    { thunk.setParamf(context, alfilt, param, value); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, &value](auto&& thunk)
+    { thunk.SetParam(context, alfilt, param, &value, 1); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
@@ -517,8 +564,8 @@ try {
     auto& alfilt = LookupFilter(context, filter);
 
     /* Call the appropriate handler */
-    std::visit([&context,&alfilt,param,values](auto&& thunk)
-    { thunk.setParamfv(context, alfilt, param, values); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, values](auto&& thunk)
+    { thunk.SetParam(context, alfilt, param, values, std::nullopt); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
@@ -539,8 +586,8 @@ try {
     }
 
     /* Call the appropriate handler */
-    std::visit([&context,&alfilt,param,value](auto&& thunk)
-    { thunk.getParami(context, alfilt, param, value); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, value](auto&& thunk)
+    { thunk.GetParam(context, alfilt, param, value, 1); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
@@ -563,8 +610,8 @@ try {
     auto const& alfilt = LookupFilter(context, filter);
 
     /* Call the appropriate handler */
-    std::visit([&context,&alfilt,param,values](auto&& thunk)
-    { thunk.getParamiv(context, alfilt, param, values); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, values](auto&& thunk)
+    { thunk.GetParam(context, alfilt, param, values, std::nullopt); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
@@ -580,8 +627,8 @@ try {
     auto const& alfilt = LookupFilter(context, filter);
 
     /* Call the appropriate handler */
-    std::visit([&context,&alfilt,param,value](auto&& thunk)
-    { thunk.getParamf(context, alfilt, param, value); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, value](auto&& thunk)
+    { thunk.GetParam(context, alfilt, param, value, 1); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
@@ -597,8 +644,8 @@ try {
     auto const& alfilt = LookupFilter(context, filter);
 
     /* Call the appropriate handler */
-    std::visit([&context,&alfilt,param,values](auto&& thunk)
-    { thunk.getParamfv(context, alfilt, param, values); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, values](auto&& thunk)
+    { thunk.GetParam(context, alfilt, param, values, std::nullopt); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }

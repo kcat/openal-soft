@@ -9,6 +9,7 @@ import al.effects.handlers;
 import alc.context;
 import core.effects.base;
 import numeric;
+import opthelpers;
 
 #else
 
@@ -22,6 +23,7 @@ import numeric;
 #include "alc/context.hpp"
 #include "core/effects/base.hpp"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #endif
 
 
@@ -32,81 +34,120 @@ namespace {
     enum class DedicatedLfeParamF : ALenum {
         Gain = AL_DEDICATED_GAIN,
     };
+
+    template<typename T> [[nodiscard]] constexpr
+    auto NumValsFromProp(T) noexcept -> unsigned = delete;
+
+    template<> [[nodiscard]] constexpr
+    auto NumValsFromProp(DedicatedDialogParamF const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case DedicatedDialogParamF::Gain: return 1;
+        }
+        return 0;
+    }
+    template<> [[nodiscard]] constexpr
+    auto NumValsFromProp(DedicatedLfeParamF const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case DedicatedLfeParamF::Gain: return 1;
+        }
+        return 0;
+    }
+
+    [[nodiscard]] constexpr
+    auto span_from(auto*const vals, std::optional<std::size_t> const& count, auto const param)
+        noexcept
+    {
+        return std::span{vals, count.value_or(
+            al::assign_result{[param]{ return NumValsFromProp(param); }})};
+    }
+
+    template<typename T> [[nodiscard]] constexpr
+    auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+    {
+        return [=,&context](std::size_t const expect) -> void
+        {
+            if(values.size() >= expect) [[likely]] return;
+            context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+                as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+        };
+    }
 }
 
-void DedicatedDialogEffectHandler::SetParami(al::Context& context, DedicatedProps&, ALenum param, int)
+void DedicatedDialogEffectHandler::SetParam(al::Context& context, DedicatedProps&, ALenum const param, int const*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer property {:#04x}", as_unsigned(param)); }
-void DedicatedDialogEffectHandler::SetParamiv(al::Context& context, DedicatedProps&, ALenum param, const int*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer-vector property {:#04x}", as_unsigned(param)); }
-void DedicatedDialogEffectHandler::SetParamf(al::Context& context, DedicatedProps &props, ALenum param, float val)
+void DedicatedDialogEffectHandler::SetParam(al::Context& context, DedicatedProps& props,
+    ALenum const param, float const*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, DedicatedDialogParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(DedicatedDialogParamF{param})
     {
     case DedicatedDialogParamF::Gain:
-        if(!(val >= 0.0f && std::isfinite(val)))
+        CheckSize(1);
+        if(!(values[0] >= 0.0f && std::isfinite(values[0])))
             context.throw_error(AL_INVALID_VALUE, "Dedicated gain out of range");
-        props.Gain = val;
+        props.Gain = values[0];
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid dedicated float property {:#04x}",
         as_unsigned(param));
 }
-void DedicatedDialogEffectHandler::SetParamfv(al::Context& context, DedicatedProps &props, ALenum param, const float *vals)
-{ SetParamf(context, props, param, *vals); }
 
-void DedicatedDialogEffectHandler::GetParami(al::Context& context, const DedicatedProps&, ALenum param, int*)
+void DedicatedDialogEffectHandler::GetParam(al::Context& context, DedicatedProps const&, ALenum const param, int*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer property {:#04x}", as_unsigned(param)); }
-void DedicatedDialogEffectHandler::GetParamiv(al::Context& context, const DedicatedProps&, ALenum param, int*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer-vector property {:#04x}", as_unsigned(param)); }
-void DedicatedDialogEffectHandler::GetParamf(al::Context& context, const DedicatedProps &props, ALenum param, float *val)
+void DedicatedDialogEffectHandler::GetParam(al::Context& context, DedicatedProps const& props,
+    ALenum const param, float*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, DedicatedDialogParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(DedicatedDialogParamF{param})
     {
-    case DedicatedDialogParamF::Gain: *val = props.Gain; return;
+    case DedicatedDialogParamF::Gain: CheckSize(1); values[0] = props.Gain; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid dedicated float property {:#04x}",
         as_unsigned(param));
 }
-void DedicatedDialogEffectHandler::GetParamfv(al::Context& context, const DedicatedProps &props, ALenum param, float *vals)
-{ GetParamf(context, props, param, vals); }
 
 
-void DedicatedLfeEffectHandler::SetParami(al::Context& context, DedicatedProps&, ALenum param, int)
+void DedicatedLfeEffectHandler::SetParam(al::Context& context, DedicatedProps&, ALenum const param, int const*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer property {:#04x}", as_unsigned(param)); }
-void DedicatedLfeEffectHandler::SetParamiv(al::Context& context, DedicatedProps&, ALenum param, const int*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer-vector property {:#04x}", as_unsigned(param)); }
-void DedicatedLfeEffectHandler::SetParamf(al::Context& context, DedicatedProps &props, ALenum param, float val)
+void DedicatedLfeEffectHandler::SetParam(al::Context& context, DedicatedProps& props,
+    ALenum const param, float const*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, DedicatedLfeParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(DedicatedLfeParamF{param})
     {
     case DedicatedLfeParamF::Gain:
-        if(!(val >= 0.0f && std::isfinite(val)))
+        CheckSize(1);
+        if(!(values[0] >= 0.0f and std::isfinite(values[0])))
             context.throw_error(AL_INVALID_VALUE, "Dedicated gain out of range");
-        props.Gain = val;
+        props.Gain = values[0];
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid dedicated float property {:#04x}",
         as_unsigned(param));
 }
-void DedicatedLfeEffectHandler::SetParamfv(al::Context& context, DedicatedProps &props, ALenum param, const float *vals)
-{ SetParamf(context, props, param, *vals); }
 
-void DedicatedLfeEffectHandler::GetParami(al::Context& context, const DedicatedProps&, ALenum param, int*)
+void DedicatedLfeEffectHandler::GetParam(al::Context& context, DedicatedProps const&, ALenum const param, int*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer property {:#04x}", as_unsigned(param)); }
-void DedicatedLfeEffectHandler::GetParamiv(al::Context& context, const DedicatedProps&, ALenum param, int*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid dedicated integer-vector property {:#04x}", as_unsigned(param)); }
-void DedicatedLfeEffectHandler::GetParamf(al::Context& context, const DedicatedProps &props, ALenum param, float *val)
+void DedicatedLfeEffectHandler::GetParam(al::Context& context, DedicatedProps const& props,
+    ALenum const param, float*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, DedicatedLfeParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(DedicatedLfeParamF{param})
     {
-    case DedicatedLfeParamF::Gain: *val = props.Gain; return;
+    case DedicatedLfeParamF::Gain: CheckSize(1); values[0] = props.Gain; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid dedicated float property {:#04x}",
         as_unsigned(param));
 }
-void DedicatedLfeEffectHandler::GetParamfv(al::Context& context, const DedicatedProps &props, ALenum param, float *vals)
-{ GetParamf(context, props, param, vals); }

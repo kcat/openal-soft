@@ -39,42 +39,30 @@ import numeric;
 #endif
 
 
-void NullEffectHandler::SetParami(al::Context& context, std::monostate& /*props*/, ALenum param, int /*val*/)
+auto NullEffectHandler::SetParam(al::Context& context, std::monostate& /*props*/,
+    ALenum const param, int const* /*vals*/, std::optional<std::size_t> /*count*/) -> void
 {
     context.throw_error(AL_INVALID_ENUM, "Invalid null effect integer property {:#04x}",
         as_unsigned(param));
 }
-void NullEffectHandler::SetParamiv(al::Context& context, std::monostate &props, ALenum param, const int *vals)
-{
-    SetParami(context, props, param, *vals);
-}
-void NullEffectHandler::SetParamf(al::Context& context, std::monostate& /*props*/, ALenum param, float /*val*/)
+auto NullEffectHandler::SetParam(al::Context& context, std::monostate& /*props*/,
+    ALenum const param, float const* /*vals*/, std::optional<std::size_t> /*count*/) -> void
 {
     context.throw_error(AL_INVALID_ENUM, "Invalid null effect float property {:#04x}",
         as_unsigned(param));
-}
-void NullEffectHandler::SetParamfv(al::Context& context, std::monostate &props, ALenum param, const float *vals)
-{
-    SetParamf(context, props, param, *vals);
 }
 
-void NullEffectHandler::GetParami(al::Context& context, const std::monostate& /*props*/, ALenum param, int* /*val*/)
+auto NullEffectHandler::GetParam(al::Context& context, std::monostate const& /*props*/,
+    ALenum const param, int* /*vals*/, std::optional<std::size_t> /*count*/) -> void
 {
     context.throw_error(AL_INVALID_ENUM, "Invalid null effect integer property {:#04x}",
         as_unsigned(param));
 }
-void NullEffectHandler::GetParamiv(al::Context& context, const std::monostate &props, ALenum param, int *vals)
-{
-    GetParami(context, props, param, vals);
-}
-void NullEffectHandler::GetParamf(al::Context& context, const std::monostate& /*props*/, ALenum param, float* /*val*/)
+auto NullEffectHandler::GetParam(al::Context& context, std::monostate const& /*props*/,
+    ALenum const param, float* /*vals*/, std::optional<std::size_t> /*count*/) -> void
 {
     context.throw_error(AL_INVALID_ENUM, "Invalid null effect float property {:#04x}",
         as_unsigned(param));
-}
-void NullEffectHandler::GetParamfv(al::Context& context, const std::monostate &props, ALenum param, float *vals)
-{
-    GetParamf(context, props, param, vals);
 }
 
 

@@ -27,6 +27,7 @@ import alc.context;
 import core.effects.base;
 import gsl;
 import numeric;
+import opthelpers;
 
 #else
 
@@ -40,6 +41,7 @@ import numeric;
 #include "core/effects/base.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #endif
 
 
@@ -50,68 +52,104 @@ namespace {
         Resonance = AL_AUTOWAH_RESONANCE,
         PeakGain = AL_AUTOWAH_PEAK_GAIN,
     };
+
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(AutowahParamF const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case AutowahParamF::AttackTime:
+        case AutowahParamF::ReleaseTime:
+        case AutowahParamF::Resonance:
+        case AutowahParamF::PeakGain:
+            return 1;
+        }
+        return 0;
+    }
+
+    [[nodiscard]] constexpr
+    auto span_from(auto*const vals, std::optional<std::size_t> const& count, auto const param)
+        noexcept
+    {
+        return std::span{vals, count.value_or(
+            al::assign_result{[param]{ return NumValsFromProp(param); }})};
+    }
+
+    template<typename T> [[nodiscard]] constexpr
+    auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+    {
+        return [=,&context](std::size_t const expect) -> void
+        {
+            if(values.size() >= expect) [[likely]] return;
+            context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+                as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+        };
+    }
 }
 
-void AutowahEffectHandler::SetParami(al::Context& context, AutowahProps&, ALenum param, int)
+void AutowahEffectHandler::SetParam(al::Context& context, AutowahProps&, ALenum const param, int const*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid autowah integer property {:#04x}", as_unsigned(param)); }
-void AutowahEffectHandler::SetParamiv(al::Context& context, AutowahProps&, ALenum param, const int*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid autowah integer vector property {:#04x}", as_unsigned(param)); }
 
-void AutowahEffectHandler::SetParamf(al::Context& context, AutowahProps &props, ALenum param, float val)
+void AutowahEffectHandler::SetParam(al::Context& context, AutowahProps& props, ALenum const param,
+    float const*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, AutowahParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(AutowahParamF{param})
     {
     case AutowahParamF::AttackTime:
-        if(!(val >= AL_AUTOWAH_MIN_ATTACK_TIME && val <= AL_AUTOWAH_MAX_ATTACK_TIME))
+        CheckSize(1);
+        if(!(values[0] >= AL_AUTOWAH_MIN_ATTACK_TIME and values[0] <= AL_AUTOWAH_MAX_ATTACK_TIME))
             context.throw_error(AL_INVALID_VALUE, "Autowah attack time out of range");
-        props.AttackTime = val;
+        props.AttackTime = values[0];
         return;
 
     case AutowahParamF::ReleaseTime:
-        if(!(val >= AL_AUTOWAH_MIN_RELEASE_TIME && val <= AL_AUTOWAH_MAX_RELEASE_TIME))
+        CheckSize(1);
+        if(!(values[0] >= AL_AUTOWAH_MIN_RELEASE_TIME
+            and values[0] <= AL_AUTOWAH_MAX_RELEASE_TIME))
             context.throw_error(AL_INVALID_VALUE, "Autowah release time out of range");
-        props.ReleaseTime = val;
+        props.ReleaseTime = values[0];
         return;
 
     case AutowahParamF::Resonance:
-        if(!(val >= AL_AUTOWAH_MIN_RESONANCE && val <= AL_AUTOWAH_MAX_RESONANCE))
+        CheckSize(1);
+        if(!(values[0] >= AL_AUTOWAH_MIN_RESONANCE and values[0] <= AL_AUTOWAH_MAX_RESONANCE))
             context.throw_error(AL_INVALID_VALUE, "Autowah resonance out of range");
-        props.Resonance = val;
+        props.Resonance = values[0];
         return;
 
     case AutowahParamF::PeakGain:
-        if(!(val >= AL_AUTOWAH_MIN_PEAK_GAIN && val <= AL_AUTOWAH_MAX_PEAK_GAIN))
+        CheckSize(1);
+        if(!(values[0] >= AL_AUTOWAH_MIN_PEAK_GAIN and values[0] <= AL_AUTOWAH_MAX_PEAK_GAIN))
             context.throw_error(AL_INVALID_VALUE, "Autowah peak gain out of range");
-        props.PeakGain = val;
+        props.PeakGain = values[0];
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid autowah float property {:#04x}",
         as_unsigned(param));
 }
-void AutowahEffectHandler::SetParamfv(al::Context& context, AutowahProps &props,  ALenum param, const float *vals)
-{ SetParamf(context, props, param, *vals); }
 
-void AutowahEffectHandler::GetParami(al::Context& context, const AutowahProps&, ALenum param, int*)
+void AutowahEffectHandler::GetParam(al::Context& context, AutowahProps const&, ALenum const param, int*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid autowah integer property {:#04x}", as_unsigned(param)); }
-void AutowahEffectHandler::GetParamiv(al::Context& context, const AutowahProps&, ALenum param, int*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid autowah integer vector property {:#04x}", as_unsigned(param)); }
 
-void AutowahEffectHandler::GetParamf(al::Context& context, const AutowahProps &props, ALenum param, float *val)
+void AutowahEffectHandler::GetParam(al::Context& context, AutowahProps const& props,
+    ALenum const param, float*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, AutowahParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(AutowahParamF{param})
     {
-    case AutowahParamF::AttackTime: *val = props.AttackTime; return;
-    case AutowahParamF::ReleaseTime: *val = props.ReleaseTime; return;
-    case AutowahParamF::Resonance: *val = props.Resonance; return;
-    case AutowahParamF::PeakGain: *val = props.PeakGain; return;
+    case AutowahParamF::AttackTime: CheckSize(1); values[0] = props.AttackTime; return;
+    case AutowahParamF::ReleaseTime: CheckSize(1); values[0] = props.ReleaseTime; return;
+    case AutowahParamF::Resonance: CheckSize(1); values[0] = props.Resonance; return;
+    case AutowahParamF::PeakGain: CheckSize(1); values[0] = props.PeakGain; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid autowah float property {:#04x}",
         as_unsigned(param));
 }
-void AutowahEffectHandler::GetParamfv(al::Context& context, const AutowahProps &props, ALenum param, float *vals)
-{ GetParamf(context, props, param, vals); }
 
 #if ALSOFT_EAX
 namespace {

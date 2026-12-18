@@ -26,6 +26,7 @@ import al.effects.handlers;
 import alc.context;
 import core.effects.base;
 import numeric;
+import opthelpers;
 
 #else
 
@@ -39,6 +40,7 @@ import numeric;
 #include "alc/context.hpp"
 #include "core/effects/base.hpp"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #endif
 
 
@@ -53,73 +55,110 @@ namespace {
         Feedback = AL_ECHO_FEEDBACK,
         Spread = AL_ECHO_SPREAD,
     };
+
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(EchoParamF const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case EchoParamF::Delay:
+        case EchoParamF::LRDelay:
+        case EchoParamF::Damping:
+        case EchoParamF::Feedback:
+        case EchoParamF::Spread:
+            return 1;
+        }
+        return 0;
+    }
+
+    [[nodiscard]] constexpr
+    auto span_from(auto*const vals, std::optional<std::size_t> const& count, auto const param)
+        noexcept
+    {
+        return std::span{vals, count.value_or(
+            al::assign_result{[param]{ return NumValsFromProp(param); }})};
+    }
+
+    template<typename T> [[nodiscard]] constexpr
+    auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+    {
+        return [=,&context](std::size_t const expect) -> void
+        {
+            if(values.size() >= expect) [[likely]] return;
+            context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+                as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+        };
+    }
 }
 
-void EchoEffectHandler::SetParami(al::Context& context, EchoProps&, ALenum param, int)
+void EchoEffectHandler::SetParam(al::Context& context, EchoProps&, ALenum const param, int const*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid echo integer property {:#04x}", as_unsigned(param)); }
-void EchoEffectHandler::SetParamiv(al::Context& context, EchoProps&, ALenum param, const int*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid echo integer-vector property {:#04x}", as_unsigned(param)); }
-void EchoEffectHandler::SetParamf(al::Context& context, EchoProps &props, ALenum param, float val)
+void EchoEffectHandler::SetParam(al::Context& context, EchoProps& props, ALenum const param,
+    float const*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, EchoParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(EchoParamF{param})
     {
     case EchoParamF::Delay:
-        if(!(val >= AL_ECHO_MIN_DELAY && val <= AL_ECHO_MAX_DELAY))
+        CheckSize(1);
+        if(!(values[0] >= AL_ECHO_MIN_DELAY and values[0] <= AL_ECHO_MAX_DELAY))
             context.throw_error(AL_INVALID_VALUE, "Echo delay out of range");
-        props.Delay = val;
+        props.Delay = values[0];
         return;
 
     case EchoParamF::LRDelay:
-        if(!(val >= AL_ECHO_MIN_LRDELAY && val <= AL_ECHO_MAX_LRDELAY))
+        CheckSize(1);
+        if(!(values[0] >= AL_ECHO_MIN_LRDELAY and values[0] <= AL_ECHO_MAX_LRDELAY))
             context.throw_error(AL_INVALID_VALUE, "Echo LR delay out of range");
-        props.LRDelay = val;
+        props.LRDelay = values[0];
         return;
 
     case EchoParamF::Damping:
-        if(!(val >= AL_ECHO_MIN_DAMPING && val <= AL_ECHO_MAX_DAMPING))
+        CheckSize(1);
+        if(!(values[0] >= AL_ECHO_MIN_DAMPING and values[0] <= AL_ECHO_MAX_DAMPING))
             context.throw_error(AL_INVALID_VALUE, "Echo damping out of range");
-        props.Damping = val;
+        props.Damping = values[0];
         return;
 
     case EchoParamF::Feedback:
-        if(!(val >= AL_ECHO_MIN_FEEDBACK && val <= AL_ECHO_MAX_FEEDBACK))
+        CheckSize(1);
+        if(!(values[0] >= AL_ECHO_MIN_FEEDBACK and values[0] <= AL_ECHO_MAX_FEEDBACK))
             context.throw_error(AL_INVALID_VALUE, "Echo feedback out of range");
-        props.Feedback = val;
+        props.Feedback = values[0];
         return;
 
     case EchoParamF::Spread:
-        if(!(val >= AL_ECHO_MIN_SPREAD && val <= AL_ECHO_MAX_SPREAD))
+        CheckSize(1);
+        if(!(values[0] >= AL_ECHO_MIN_SPREAD and values[0] <= AL_ECHO_MAX_SPREAD))
             context.throw_error(AL_INVALID_VALUE, "Echo spread out of range");
-        props.Spread = val;
+        props.Spread = values[0];
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid echo float property {:#04x}",
         as_unsigned(param));
 }
-void EchoEffectHandler::SetParamfv(al::Context& context, EchoProps &props, ALenum param, const float *vals)
-{ SetParamf(context, props, param, *vals); }
 
-void EchoEffectHandler::GetParami(al::Context& context, const EchoProps&, ALenum param, int*)
+void EchoEffectHandler::GetParam(al::Context& context, EchoProps const&, ALenum const param, int*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid echo integer property {:#04x}", as_unsigned(param)); }
-void EchoEffectHandler::GetParamiv(al::Context& context, const EchoProps&, ALenum param, int*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid echo integer-vector property {:#04x}", as_unsigned(param)); }
-void EchoEffectHandler::GetParamf(al::Context& context, const EchoProps &props, ALenum param, float *val)
+void EchoEffectHandler::GetParam(al::Context& context, EchoProps const& props, ALenum const param,
+    float*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, EchoParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(EchoParamF{param})
     {
-    case EchoParamF::Delay: *val = props.Delay; return;
-    case EchoParamF::LRDelay: *val = props.LRDelay; return;
-    case EchoParamF::Damping: *val = props.Damping; return;
-    case EchoParamF::Feedback: *val = props.Feedback; return;
-    case EchoParamF::Spread: *val = props.Spread; return;
+    case EchoParamF::Delay: CheckSize(1); values[0] = props.Delay; return;
+    case EchoParamF::LRDelay: CheckSize(1); values[0] = props.LRDelay; return;
+    case EchoParamF::Damping: CheckSize(1); values[0] = props.Damping; return;
+    case EchoParamF::Feedback: CheckSize(1); values[0] = props.Feedback; return;
+    case EchoParamF::Spread: CheckSize(1); values[0] = props.Spread; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid echo float property {:#04x}",
         as_unsigned(param));
 }
-void EchoEffectHandler::GetParamfv(al::Context& context, const EchoProps &props, ALenum param, float *vals)
-{ GetParamf(context, props, param, vals); }
 
 
 #if ALSOFT_EAX

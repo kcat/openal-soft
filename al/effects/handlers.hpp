@@ -1,6 +1,8 @@
 #ifndef AL_EFFECTS_HANDLERS_HPP
 #define AL_EFFECTS_HANDLERS_HPP
 
+#include <cstddef>
+#include <optional>
 #include <variant>
 
 #include "AL/al.h"
@@ -17,14 +19,14 @@ struct Context;
 struct N {                                                                    \
     using prop_type = T;                                                      \
                                                                               \
-    static void SetParami(al::Context& context, prop_type& props, ALenum param, int val);           \
-    static void SetParamiv(al::Context& context, prop_type& props, ALenum param, int const* vals);  \
-    static void SetParamf(al::Context& context, prop_type& props, ALenum param, float val);         \
-    static void SetParamfv(al::Context& context, prop_type& props, ALenum param, float const* vals);\
-    static void GetParami(al::Context& context, prop_type const& props, ALenum param, int* val);    \
-    static void GetParamiv(al::Context& context, prop_type const& props, ALenum param, int* vals);  \
-    static void GetParamf(al::Context& context, prop_type const& props, ALenum param, float* val);  \
-    static void GetParamfv(al::Context& context, prop_type const& props, ALenum param, float* vals);\
+    static auto SetParam(al::Context& context, prop_type& props, ALenum param,\
+        int const* vals, std::optional<std::size_t> count) -> void;           \
+    static auto SetParam(al::Context& context, prop_type& props, ALenum param,\
+        float const* vals, std::optional<std::size_t> count) -> void;         \
+    static auto GetParam(al::Context& context, prop_type const& props,        \
+        ALenum param, int* vals, std::optional<std::size_t> count) -> void;   \
+    static auto GetParam(al::Context& context, prop_type const& props,        \
+        ALenum param, float* vals, std::optional<std::size_t> count) -> void; \
 };
 DECL_HANDLER(NullEffectHandler, std::monostate)
 DECL_HANDLER(ReverbEffectHandler, ReverbProps)

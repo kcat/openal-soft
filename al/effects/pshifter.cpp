@@ -27,6 +27,7 @@ import alc.context;
 import core.effects.base;
 import gsl;
 import numeric;
+import opthelpers;
 
 #else
 
@@ -41,6 +42,7 @@ import numeric;
 #include "core/effects/base.hpp"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #endif
 
 
@@ -49,54 +51,88 @@ namespace {
         CoarseTune = AL_PITCH_SHIFTER_COARSE_TUNE,
         FineTune = AL_PITCH_SHIFTER_FINE_TUNE,
     };
+
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(PShifterParamI const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case PShifterParamI::CoarseTune:
+        case PShifterParamI::FineTune:
+            return 1;
+        }
+        return 0;
+    }
+
+    [[nodiscard]] constexpr
+    auto span_from(auto*const vals, std::optional<std::size_t> const& count, auto const param)
+        noexcept
+    {
+        return std::span{vals, count.value_or(
+            al::assign_result{[param]{ return NumValsFromProp(param); }})};
+    }
+
+    template<typename T> [[nodiscard]] constexpr
+    auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+    {
+        return [=,&context](std::size_t const expect) -> void
+        {
+            if(values.size() >= expect) [[likely]] return;
+            context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+                as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+        };
+    }
+
 }
 
-void PshifterEffectHandler::SetParami(al::Context& context, PshifterProps &props, ALenum param, int val)
+void PshifterEffectHandler::SetParam(al::Context& context, PshifterProps& props,
+    ALenum const param, int const*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, PShifterParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(PShifterParamI{param})
     {
     case PShifterParamI::CoarseTune:
-        if(!(val >= AL_PITCH_SHIFTER_MIN_COARSE_TUNE && val <= AL_PITCH_SHIFTER_MAX_COARSE_TUNE))
+        CheckSize(1);
+        if(!(values[0] >= AL_PITCH_SHIFTER_MIN_COARSE_TUNE
+            and values[0] <= AL_PITCH_SHIFTER_MAX_COARSE_TUNE))
             context.throw_error(AL_INVALID_VALUE, "Pitch shifter coarse tune out of range");
-        props.CoarseTune = val;
+        props.CoarseTune = values[0];
         return;
 
     case PShifterParamI::FineTune:
-        if(!(val >= AL_PITCH_SHIFTER_MIN_FINE_TUNE && val <= AL_PITCH_SHIFTER_MAX_FINE_TUNE))
+        CheckSize(1);
+        if(!(values[0] >= AL_PITCH_SHIFTER_MIN_FINE_TUNE
+            and values[0] <= AL_PITCH_SHIFTER_MAX_FINE_TUNE))
             context.throw_error(AL_INVALID_VALUE, "Pitch shifter fine tune out of range");
-        props.FineTune = val;
+        props.FineTune = values[0];
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid pitch shifter integer property {:#04x}",
         as_unsigned(param));
 }
-void PshifterEffectHandler::SetParamiv(al::Context& context, PshifterProps &props, ALenum param, const int *vals)
-{ SetParami(context, props, param, *vals); }
 
-void PshifterEffectHandler::SetParamf(al::Context& context, PshifterProps&, ALenum param, float)
+void PshifterEffectHandler::SetParam(al::Context& context, PshifterProps&, ALenum const param, float const*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid pitch shifter float property {:#04x}", as_unsigned(param)); }
-void PshifterEffectHandler::SetParamfv(al::Context& context, PshifterProps &props, ALenum param, const float *vals)
-{ SetParamf(context, props, param, *vals); }
 
-void PshifterEffectHandler::GetParami(al::Context& context, const PshifterProps &props, ALenum param, int *val)
+void PshifterEffectHandler::GetParam(al::Context& context, PshifterProps const& props,
+    ALenum const param, int*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, PShifterParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(PShifterParamI{param})
     {
-    case PShifterParamI::CoarseTune: *val = props.CoarseTune; return;
-    case PShifterParamI::FineTune: *val = props.FineTune; return;
+    case PShifterParamI::CoarseTune: CheckSize(1); values[0] = props.CoarseTune; return;
+    case PShifterParamI::FineTune: CheckSize(1); values[0] = props.FineTune; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid pitch shifter integer property {:#04x}",
         as_unsigned(param));
 }
-void PshifterEffectHandler::GetParamiv(al::Context& context, const PshifterProps &props, ALenum param, int *vals)
-{ GetParami(context, props, param, vals); }
 
-void PshifterEffectHandler::GetParamf(al::Context& context, const PshifterProps&, ALenum param, float*)
+void PshifterEffectHandler::GetParam(al::Context& context, PshifterProps const&, ALenum const param, float*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid pitch shifter float property {:#04x}", as_unsigned(param)); }
-void PshifterEffectHandler::GetParamfv(al::Context& context, const PshifterProps &props, ALenum param, float *vals)
-{ GetParamf(context, props, param, vals); }
 
 
 #if ALSOFT_EAX

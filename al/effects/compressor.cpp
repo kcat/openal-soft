@@ -26,6 +26,8 @@ import al.effects.handlers;
 import alc.context;
 import core.effects.base;
 import numeric;
+import opthelpers;
+
 #else
 
 #include <string_view>
@@ -38,6 +40,7 @@ import numeric;
 #include "alc/context.hpp"
 #include "core/effects/base.hpp"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #endif
 
 
@@ -45,45 +48,73 @@ namespace {
     enum class CompressorParamI : ALenum {
         OnOff = AL_COMPRESSOR_ONOFF,
     };
+
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(CompressorParamI const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case CompressorParamI::OnOff: return 1;
+        }
+        return 0;
+    }
+
+    [[nodiscard]] constexpr
+    auto span_from(auto*const vals, std::optional<std::size_t> const& count, auto const param)
+        noexcept
+    {
+        return std::span{vals, count.value_or(
+            al::assign_result{[param]{ return NumValsFromProp(param); }})};
+    }
+
+    template<typename T> [[nodiscard]] constexpr
+    auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+    {
+        return [=,&context](std::size_t const expect) -> void
+        {
+            if(values.size() >= expect) [[likely]] return;
+            context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+                as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+        };
+    }
 }
 
-void CompressorEffectHandler::SetParami(al::Context& context, CompressorProps &props, ALenum param, int val)
+void CompressorEffectHandler::SetParam(al::Context& context, CompressorProps& props,
+    ALenum const param, int const*const vals, std::optional<std::size_t> count)
 {
+    auto const values = span_from(vals, count, CompressorParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(CompressorParamI{param})
     {
     case CompressorParamI::OnOff:
-        if(!(val >= AL_COMPRESSOR_MIN_ONOFF && val <= AL_COMPRESSOR_MAX_ONOFF))
+        CheckSize(1);
+        if(!(values[0] >= AL_COMPRESSOR_MIN_ONOFF && values[0] <= AL_COMPRESSOR_MAX_ONOFF))
             context.throw_error(AL_INVALID_VALUE, "Compressor state out of range");
-        props.OnOff = (val != AL_FALSE);
+        props.OnOff = (values[0] != AL_FALSE);
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid compressor integer property {:#04x}",
         as_unsigned(param));
 }
-void CompressorEffectHandler::SetParamiv(al::Context& context, CompressorProps &props, ALenum param, const int *vals)
-{ SetParami(context, props, param, *vals); }
-void CompressorEffectHandler::SetParamf(al::Context& context, CompressorProps&, ALenum param, float)
+void CompressorEffectHandler::SetParam(al::Context& context, CompressorProps&, ALenum const param, float const*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid compressor float property {:#04x}", as_unsigned(param)); }
-void CompressorEffectHandler::SetParamfv(al::Context& context, CompressorProps&, ALenum param, const float*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid compressor float-vector property {:#04x}", as_unsigned(param)); }
 
-void CompressorEffectHandler::GetParami(al::Context& context, const CompressorProps &props, ALenum param, int *val)
-{ 
+void CompressorEffectHandler::GetParam(al::Context& context, CompressorProps const& props,
+    ALenum const param, int*const vals, std::optional<std::size_t> const count)
+{
+    auto const values = span_from(vals, count, CompressorParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(CompressorParamI{param})
     {
-    case CompressorParamI::OnOff: *val = props.OnOff; return;
+    case CompressorParamI::OnOff: CheckSize(1); values[0] = props.OnOff; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid compressor integer property {:#04x}",
         as_unsigned(param));
 }
-void CompressorEffectHandler::GetParamiv(al::Context& context, const CompressorProps &props, ALenum param, int *vals)
-{ GetParami(context, props, param, vals); }
-void CompressorEffectHandler::GetParamf(al::Context& context, const CompressorProps&, ALenum param, float*)
+void CompressorEffectHandler::GetParam(al::Context& context, CompressorProps const&, ALenum const param, float*, std::optional<std::size_t>)
 { context.throw_error(AL_INVALID_ENUM, "Invalid compressor float property {:#04x}", as_unsigned(param)); }
-void CompressorEffectHandler::GetParamfv(al::Context& context, const CompressorProps&, ALenum param, float*)
-{ context.throw_error(AL_INVALID_ENUM, "Invalid compressor float-vector property {:#04x}", as_unsigned(param)); }
 
 
 #if ALSOFT_EAX

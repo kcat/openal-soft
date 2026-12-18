@@ -62,6 +62,48 @@ enum class ModulatorParamF : ALenum {
     HighpassCutoff = AL_RING_MODULATOR_HIGHPASS_CUTOFF,
 };
 
+[[nodiscard]] constexpr
+auto NumValsFromProp(ModulatorParamI const param) noexcept -> unsigned
+{
+    switch(param)
+    {
+    case ModulatorParamI::Frequency:
+    case ModulatorParamI::HighpassCutoff:
+    case ModulatorParamI::Waveform:
+        return 1;
+    }
+    return 0;
+}
+[[nodiscard]] constexpr
+auto NumValsFromProp(ModulatorParamF const param) noexcept -> unsigned
+{
+    switch(param)
+    {
+    case ModulatorParamF::Frequency:
+    case ModulatorParamF::HighpassCutoff:
+        return 1;
+    }
+    return 0;
+}
+
+[[nodiscard]] constexpr
+auto span_from(auto*const vals, std::optional<std::size_t> const& count, auto const param) noexcept
+{
+    return std::span{vals, count.value_or(
+        al::assign_result{[param]{ return NumValsFromProp(param); }})};
+}
+
+template<typename T> [[nodiscard]] constexpr
+auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+{
+    return [=,&context](std::size_t const expect) -> void
+    {
+        if(values.size() >= expect) [[likely]] return;
+        context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+            as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+    };
+}
+
 constexpr auto WaveformFromEmum(ALenum value) noexcept -> std::optional<ModulatorWaveform>
 {
     switch(value)
@@ -86,83 +128,105 @@ constexpr auto EnumFromWaveform(ModulatorWaveform type) -> ALenum
 
 } // namespace
 
-void ModulatorEffectHandler::SetParami(al::Context& context, ModulatorProps &props, ALenum param, int val)
+void ModulatorEffectHandler::SetParam(al::Context& context, ModulatorProps& props,
+    ALenum const param, int const*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, ModulatorParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(ModulatorParamI{param})
     {
     case ModulatorParamI::Frequency:
     case ModulatorParamI::HighpassCutoff:
-        SetParamf(context, props, param, gsl::narrow_cast<float>(val));
-        return;
+        {
+            CheckSize(1);
+            auto const fvals = std::array{gsl::narrow_cast<float>(values[0])};
+            SetParam(context, props, param, fvals.data(), fvals.size());
+            return;
+        }
 
     case ModulatorParamI::Waveform:
-        if(auto const formopt = WaveformFromEmum(val))
+        CheckSize(1);
+        if(auto const formopt = WaveformFromEmum(values[0]))
             props.Waveform = *formopt;
         else
             context.throw_error(AL_INVALID_VALUE, "Invalid modulator waveform: {:#04x}",
-                as_unsigned(val));
+                as_unsigned(values[0]));
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid modulator integer property {:#04x}",
         as_unsigned(param));
 }
-void ModulatorEffectHandler::SetParamiv(al::Context& context, ModulatorProps &props, ALenum param, const int *vals)
-{ SetParami(context, props, param, *vals); }
 
-void ModulatorEffectHandler::SetParamf(al::Context& context, ModulatorProps &props, ALenum param, float val)
+void ModulatorEffectHandler::SetParam(al::Context& context, ModulatorProps& props,
+    ALenum const param, float const*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, ModulatorParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(ModulatorParamF{param})
     {
     case ModulatorParamF::Frequency:
-        if(!(val >= AL_RING_MODULATOR_MIN_FREQUENCY && val <= AL_RING_MODULATOR_MAX_FREQUENCY))
-            context.throw_error(AL_INVALID_VALUE, "Modulator frequency out of range: {:f}", val);
-        props.Frequency = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_RING_MODULATOR_MIN_FREQUENCY
+            and values[0] <= AL_RING_MODULATOR_MAX_FREQUENCY))
+            context.throw_error(AL_INVALID_VALUE, "Modulator frequency out of range: {:f}",
+                values[0]);
+        props.Frequency = values[0];
         return;
 
     case ModulatorParamF::HighpassCutoff:
-        if(!(val >= AL_RING_MODULATOR_MIN_HIGHPASS_CUTOFF && val <= AL_RING_MODULATOR_MAX_HIGHPASS_CUTOFF))
+        CheckSize(1);
+        if(!(values[0] >= AL_RING_MODULATOR_MIN_HIGHPASS_CUTOFF
+            and values[0] <= AL_RING_MODULATOR_MAX_HIGHPASS_CUTOFF))
             context.throw_error(AL_INVALID_VALUE, "Modulator high-pass cutoff out of range: {:f}",
-                val);
-        props.HighPassCutoff = val;
+                values[0]);
+        props.HighPassCutoff = values[0];
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid modulator float property {:#04x}",
         as_unsigned(param));
 }
-void ModulatorEffectHandler::SetParamfv(al::Context& context, ModulatorProps &props, ALenum param, const float *vals)
-{ SetParamf(context, props, param, *vals); }
 
-void ModulatorEffectHandler::GetParami(al::Context& context, const ModulatorProps &props, ALenum param, int *val)
+void ModulatorEffectHandler::GetParam(al::Context& context, ModulatorProps const& props,
+    ALenum const param, int*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, ModulatorParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(ModulatorParamI{param})
     {
-    case ModulatorParamI::Frequency: *val = gsl::narrow_cast<int>(props.Frequency); return;
-    case ModulatorParamI::HighpassCutoff:
-        *val = gsl::narrow_cast<int>(props.HighPassCutoff);
+    case ModulatorParamI::Frequency:
+        CheckSize(1);
+        values[0] = gsl::narrow_cast<int>(props.Frequency);
         return;
-    case ModulatorParamI::Waveform: *val = EnumFromWaveform(props.Waveform); return;
+    case ModulatorParamI::HighpassCutoff:
+        CheckSize(1);
+        values[0] = gsl::narrow_cast<int>(props.HighPassCutoff);
+        return;
+    case ModulatorParamI::Waveform:
+        CheckSize(1);
+        values[0] = EnumFromWaveform(props.Waveform);
+        return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid modulator integer property {:#04x}",
         as_unsigned(param));
 }
-void ModulatorEffectHandler::GetParamiv(al::Context& context, const ModulatorProps &props, ALenum param, int *vals)
-{ GetParami(context, props, param, vals); }
-void ModulatorEffectHandler::GetParamf(al::Context& context, const ModulatorProps &props, ALenum param, float *val)
+
+void ModulatorEffectHandler::GetParam(al::Context& context, ModulatorProps const& props,
+    ALenum const param, float*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, ModulatorParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(ModulatorParamF{param})
     {
-    case ModulatorParamF::Frequency: *val = props.Frequency; return;
-    case ModulatorParamF::HighpassCutoff: *val = props.HighPassCutoff; return;
+    case ModulatorParamF::Frequency: CheckSize(1); values[0] = props.Frequency; return;
+    case ModulatorParamF::HighpassCutoff: CheckSize(1); values[0] = props.HighPassCutoff; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid modulator float property {:#04x}",
         as_unsigned(param));
 }
-void ModulatorEffectHandler::GetParamfv(al::Context& context, const ModulatorProps &props, ALenum param, float *vals)
-{ GetParamf(context, props, param, vals); }
 
 
 #if ALSOFT_EAX

@@ -304,10 +304,10 @@ try {
     }
 
     /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,value]<typename T>(T &arg)
+    std::visit([&context,&aleffect,param,&value]<typename T>(T &arg)
     {
         using PropType = T::prop_type;
-        return arg.SetParami(context, std::get<PropType>(aleffect.mProps), param, value);
+        return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, &value, 1);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
@@ -334,7 +334,8 @@ try {
     std::visit([&context,&aleffect,param,values]<typename T>(T &arg)
     {
         using PropType = T::prop_type;
-        return arg.SetParamiv(context, std::get<PropType>(aleffect.mProps), param, values);
+        return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, values,
+            std::nullopt);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
@@ -351,10 +352,10 @@ try {
     auto& aleffect = LookupEffect(context, effect);
 
     /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,value]<typename T>(T &arg)
+    std::visit([&context,&aleffect,param,&value]<typename T>(T &arg)
     {
         using PropType = T::prop_type;
-        return arg.SetParamf(context, std::get<PropType>(aleffect.mProps), param, value);
+        return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, &value, 1);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
@@ -374,7 +375,8 @@ try {
     std::visit([&context,&aleffect,param,values]<typename T>(T &arg)
     {
         using PropType = T::prop_type;
-        return arg.SetParamfv(context, std::get<PropType>(aleffect.mProps), param, values);
+        return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, values,
+            std::nullopt);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
@@ -398,7 +400,7 @@ try {
     std::visit([&context,&aleffect,param,value]<typename T>(T &arg)
     {
         using PropType = T::prop_type;
-        return arg.GetParami(context, std::get<PropType>(aleffect.mProps), param, value);
+        return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, value, 1);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
@@ -425,7 +427,8 @@ try {
     std::visit([&context,&aleffect,param,values]<typename T>(T &arg)
     {
         using PropType = T::prop_type;
-        return arg.GetParamiv(context, std::get<PropType>(aleffect.mProps), param, values);
+        return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, values,
+            std::nullopt);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
@@ -445,7 +448,7 @@ try {
     std::visit([&context,&aleffect,param,value]<typename T>(T &arg)
     {
         using PropType = T::prop_type;
-        return arg.GetParamf(context, std::get<PropType>(aleffect.mProps), param, value);
+        return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, value, 1);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
@@ -465,7 +468,8 @@ try {
     std::visit([&context,&aleffect,param,values]<typename T>(T &arg)
     {
         using PropType = T::prop_type;
-        return arg.GetParamfv(context, std::get<PropType>(aleffect.mProps), param, values);
+        return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, values,
+            std::nullopt);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {

@@ -59,6 +59,45 @@ enum class FShifterParamF : ALenum {
     Frequency = AL_FREQUENCY_SHIFTER_FREQUENCY,
 };
 
+[[nodiscard]] constexpr
+auto NumValsFromProp(FShifterParamI const param) noexcept -> unsigned
+{
+    switch(param)
+    {
+    case FShifterParamI::LeftDirection:
+    case FShifterParamI::RightDirection:
+        return 1;
+    }
+    return 0;
+}
+[[nodiscard]] constexpr
+auto NumValsFromProp(FShifterParamF const param) noexcept -> unsigned
+{
+    switch(param)
+    {
+    case FShifterParamF::Frequency: return 1;
+    }
+    return 0;
+}
+
+[[nodiscard]] constexpr
+auto span_from(auto*const vals, std::optional<std::size_t> const& count, auto const param) noexcept
+{
+    return std::span{vals, count.value_or(
+        al::assign_result{[param]{ return NumValsFromProp(param); }})};
+}
+
+template<typename T> [[nodiscard]] constexpr
+auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+{
+    return [=,&context](std::size_t const expect) -> void
+    {
+        if(values.size() >= expect) [[likely]] return;
+        context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+            as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+    };
+}
+
 constexpr std::optional<FShifterDirection> DirectionFromEmum(ALenum value) noexcept
 {
     switch(value)
@@ -82,80 +121,90 @@ constexpr ALenum EnumFromDirection(FShifterDirection dir)
 
 } // namespace
 
-void FshifterEffectHandler::SetParami(al::Context& context, FshifterProps &props, ALenum param, int val)
+void FshifterEffectHandler::SetParam(al::Context& context, FshifterProps& props,
+    ALenum const param, int const*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, FShifterParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(FShifterParamI{param})
     {
     case FShifterParamI::LeftDirection:
-        if(auto const diropt = DirectionFromEmum(val))
+        CheckSize(1);
+        if(auto const diropt = DirectionFromEmum(values[0]))
             props.LeftDirection = *diropt;
         else
             context.throw_error(AL_INVALID_VALUE,
-                "Unsupported frequency shifter left direction: {:#04x}", as_unsigned(val));
+                "Unsupported frequency shifter left direction: {:#04x}", as_unsigned(values[0]));
         return;
 
     case FShifterParamI::RightDirection:
-        if(auto const diropt = DirectionFromEmum(val))
+        CheckSize(1);
+        if(auto const diropt = DirectionFromEmum(values[0]))
             props.RightDirection = *diropt;
         else
             context.throw_error(AL_INVALID_VALUE,
-                "Unsupported frequency shifter right direction: {:#04x}", as_unsigned(val));
+                "Unsupported frequency shifter right direction: {:#04x}", as_unsigned(values[0]));
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid frequency shifter integer property {:#04x}",
         as_unsigned(param));
 }
-void FshifterEffectHandler::SetParamiv(al::Context& context, FshifterProps &props, ALenum param, const int *vals)
-{ SetParami(context, props, param, *vals); }
 
-void FshifterEffectHandler::SetParamf(al::Context& context, FshifterProps &props, ALenum param, float val)
+void FshifterEffectHandler::SetParam(al::Context& context, FshifterProps& props,
+    ALenum const param, float const*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, FShifterParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(FShifterParamF{param})
     {
     case FShifterParamF::Frequency:
-        if(!(val >= AL_FREQUENCY_SHIFTER_MIN_FREQUENCY && val <= AL_FREQUENCY_SHIFTER_MAX_FREQUENCY))
+        CheckSize(1);
+        if(!(values[0] >= AL_FREQUENCY_SHIFTER_MIN_FREQUENCY
+            and values[0] <= AL_FREQUENCY_SHIFTER_MAX_FREQUENCY))
             context.throw_error(AL_INVALID_VALUE, "Frequency shifter frequency out of range");
-        props.Frequency = val;
+        props.Frequency = values[0];
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid frequency shifter float property {:#04x}",
         as_unsigned(param));
 }
-void FshifterEffectHandler::SetParamfv(al::Context& context, FshifterProps &props, ALenum param, const float *vals)
-{ SetParamf(context, props, param, *vals); }
 
-void FshifterEffectHandler::GetParami(al::Context& context, const FshifterProps &props, ALenum param, int *val)
+void FshifterEffectHandler::GetParam(al::Context& context, FshifterProps const& props,
+    ALenum const param, int*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, FShifterParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(FShifterParamI{param})
     {
     case FShifterParamI::LeftDirection:
-        *val = EnumFromDirection(props.LeftDirection);
+        CheckSize(1);
+        values[0] = EnumFromDirection(props.LeftDirection);
         return;
     case FShifterParamI::RightDirection:
-        *val = EnumFromDirection(props.RightDirection);
+        CheckSize(1);
+        values[0] = EnumFromDirection(props.RightDirection);
         return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid frequency shifter integer property {:#04x}",
         as_unsigned(param));
 }
-void FshifterEffectHandler::GetParamiv(al::Context& context, const FshifterProps &props, ALenum param, int *vals)
-{ GetParami(context, props, param, vals); }
 
-void FshifterEffectHandler::GetParamf(al::Context& context, const FshifterProps &props, ALenum param, float *val)
+void FshifterEffectHandler::GetParam(al::Context& context, FshifterProps const& props,
+    ALenum const param, float*const vals, std::optional<std::size_t> const count)
 {
+    auto const values = span_from(vals, count, FShifterParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(FShifterParamF{param})
     {
-    case FShifterParamF::Frequency: *val = props.Frequency; return;
+    case FShifterParamF::Frequency: CheckSize(1); values[0] = props.Frequency; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid frequency shifter float property {:#04x}",
         as_unsigned(param));
 }
-void FshifterEffectHandler::GetParamfv(al::Context& context, const FshifterProps &props, ALenum param, float *vals)
-{ GetParamf(context, props, param, vals); }
 
 
 #if ALSOFT_EAX

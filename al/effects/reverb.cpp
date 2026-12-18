@@ -102,376 +102,520 @@ namespace {
         AirAbsorptionGainHf = AL_REVERB_AIR_ABSORPTION_GAINHF,
         RoomRolloffFactor = AL_REVERB_ROOM_ROLLOFF_FACTOR,
     };
+
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(ReverbParamI const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case ReverbParamI::DecayHfLimit: return 1;
+        }
+        return 0;
+    }
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(ReverbParamF const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case ReverbParamF::Density:
+        case ReverbParamF::Diffusion:
+        case ReverbParamF::Gain:
+        case ReverbParamF::GainHf:
+        case ReverbParamF::GainLf:
+        case ReverbParamF::DecayTime:
+        case ReverbParamF::DecayHfRatio:
+        case ReverbParamF::DecayLfRatio:
+        case ReverbParamF::ReflectionsGain:
+        case ReverbParamF::ReflectionsDelay:
+        case ReverbParamF::LateReverbGain:
+        case ReverbParamF::LateReverbDelay:
+        case ReverbParamF::EchoTime:
+        case ReverbParamF::EchoDepth:
+        case ReverbParamF::ModulationTime:
+        case ReverbParamF::ModulationDepth:
+        case ReverbParamF::AirAbsorptionGainHf:
+        case ReverbParamF::HfReference:
+        case ReverbParamF::LfReference:
+        case ReverbParamF::RoomRolloffFactor:
+            return 1;
+        case ReverbParamF::ReflectionsPan:
+        case ReverbParamF::LateReverbPan:
+            return 3;
+        }
+        return 0;
+    }
+
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(StdReverbParamI const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case StdReverbParamI::DecayHfLimit: return 1;
+        }
+        return 0;
+    }
+    [[nodiscard]] constexpr
+    auto NumValsFromProp(StdReverbParamF const param) noexcept -> unsigned
+    {
+        switch(param)
+        {
+        case StdReverbParamF::Density:
+        case StdReverbParamF::Diffusion:
+        case StdReverbParamF::Gain:
+        case StdReverbParamF::GainHf:
+        case StdReverbParamF::DecayTime:
+        case StdReverbParamF::DecayHfRatio:
+        case StdReverbParamF::ReflectionsGain:
+        case StdReverbParamF::ReflectionsDelay:
+        case StdReverbParamF::LateReverbGain:
+        case StdReverbParamF::LateReverbDelay:
+        case StdReverbParamF::AirAbsorptionGainHf:
+        case StdReverbParamF::RoomRolloffFactor:
+            return 1;
+        }
+        return 0;
+    }
+
+    [[nodiscard]] constexpr
+    auto span_from(auto*const vals, std::optional<std::size_t> const& count, auto const param)
+        noexcept
+    {
+        return std::span{vals, count.value_or(
+            al::assign_result{[param]{ return NumValsFromProp(param); }})};
+    }
+
+    template<typename T> [[nodiscard]] constexpr
+    auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+    {
+        return [=,&context](std::size_t const expect) -> void
+        {
+            if(values.size() >= expect) [[likely]] return;
+            context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+                as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+        };
+    }
 }
 
-void ReverbEffectHandler::SetParami(al::Context& context, ReverbProps &props, ALenum param, int val)
+auto ReverbEffectHandler::SetParam(al::Context& context, ReverbProps& props, ALenum const param,
+    int const*const vals, std::optional<std::size_t> const count) -> void
 {
+    auto const values = span_from(vals, count, ReverbParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(ReverbParamI{param})
     {
     case ReverbParamI::DecayHfLimit:
-        if(!(val >= AL_EAXREVERB_MIN_DECAY_HFLIMIT && val <= AL_EAXREVERB_MAX_DECAY_HFLIMIT))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_DECAY_HFLIMIT
+            and values[0] <= AL_EAXREVERB_MAX_DECAY_HFLIMIT))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay hflimit out of range");
-        props.DecayHFLimit = val != AL_FALSE;
+        props.DecayHFLimit = values[0] != AL_FALSE;
         return;
     }
-    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb integer property {:#04x}",
+    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb effect integer property {:#04x}",
         as_unsigned(param));
 }
-void ReverbEffectHandler::SetParamiv(al::Context& context, ReverbProps &props, ALenum param, const int *vals)
-{ SetParami(context, props, param, *vals); }
-void ReverbEffectHandler::SetParamf(al::Context& context, ReverbProps &props, ALenum param, float val)
+auto ReverbEffectHandler::SetParam(al::Context& context, ReverbProps& props, ALenum const param,
+    float const*const vals, std::optional<std::size_t> const count) -> void
 {
+    auto const values = span_from(vals, count, ReverbParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(ReverbParamF{param})
     {
     case ReverbParamF::Density:
-        if(!(val >= AL_EAXREVERB_MIN_DENSITY && val <= AL_EAXREVERB_MAX_DENSITY))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_DENSITY and values[0] <= AL_EAXREVERB_MAX_DENSITY))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb density out of range");
-        props.Density = val;
+        props.Density = values[0];
         return;
 
     case ReverbParamF::Diffusion:
-        if(!(val >= AL_EAXREVERB_MIN_DIFFUSION && val <= AL_EAXREVERB_MAX_DIFFUSION))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_DIFFUSION and values[0] <= AL_EAXREVERB_MAX_DIFFUSION))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb diffusion out of range");
-        props.Diffusion = val;
+        props.Diffusion = values[0];
         return;
 
     case ReverbParamF::Gain:
-        if(!(val >= AL_EAXREVERB_MIN_GAIN && val <= AL_EAXREVERB_MAX_GAIN))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_GAIN and values[0] <= AL_EAXREVERB_MAX_GAIN))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb gain out of range");
-        props.Gain = val;
+        props.Gain = values[0];
         return;
 
     case ReverbParamF::GainHf:
-        if(!(val >= AL_EAXREVERB_MIN_GAINHF && val <= AL_EAXREVERB_MAX_GAINHF))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_GAINHF and values[0] <= AL_EAXREVERB_MAX_GAINHF))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb gainhf out of range");
-        props.GainHF = val;
+        props.GainHF = values[0];
         return;
 
     case ReverbParamF::GainLf:
-        if(!(val >= AL_EAXREVERB_MIN_GAINLF && val <= AL_EAXREVERB_MAX_GAINLF))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_GAINLF and values[0] <= AL_EAXREVERB_MAX_GAINLF))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb gainlf out of range");
-        props.GainLF = val;
+        props.GainLF = values[0];
         return;
 
     case ReverbParamF::DecayTime:
-        if(!(val >= AL_EAXREVERB_MIN_DECAY_TIME && val <= AL_EAXREVERB_MAX_DECAY_TIME))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_DECAY_TIME
+            and values[0] <= AL_EAXREVERB_MAX_DECAY_TIME))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay time out of range");
-        props.DecayTime = val;
+        props.DecayTime = values[0];
         return;
 
     case ReverbParamF::DecayHfRatio:
-        if(!(val >= AL_EAXREVERB_MIN_DECAY_HFRATIO && val <= AL_EAXREVERB_MAX_DECAY_HFRATIO))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_DECAY_HFRATIO
+            and values[0] <= AL_EAXREVERB_MAX_DECAY_HFRATIO))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay hfratio out of range");
-        props.DecayHFRatio = val;
+        props.DecayHFRatio = values[0];
         return;
 
     case ReverbParamF::DecayLfRatio:
-        if(!(val >= AL_EAXREVERB_MIN_DECAY_LFRATIO && val <= AL_EAXREVERB_MAX_DECAY_LFRATIO))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_DECAY_LFRATIO
+            and values[0] <= AL_EAXREVERB_MAX_DECAY_LFRATIO))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay lfratio out of range");
-        props.DecayLFRatio = val;
+        props.DecayLFRatio = values[0];
         return;
 
     case ReverbParamF::ReflectionsGain:
-        if(!(val >= AL_EAXREVERB_MIN_REFLECTIONS_GAIN && val <= AL_EAXREVERB_MAX_REFLECTIONS_GAIN))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_REFLECTIONS_GAIN
+            and values[0] <= AL_EAXREVERB_MAX_REFLECTIONS_GAIN))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections gain out of range");
-        props.ReflectionsGain = val;
+        props.ReflectionsGain = values[0];
         return;
 
     case ReverbParamF::ReflectionsDelay:
-        if(!(val >= AL_EAXREVERB_MIN_REFLECTIONS_DELAY && val <= AL_EAXREVERB_MAX_REFLECTIONS_DELAY))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_REFLECTIONS_DELAY
+            and values[0] <= AL_EAXREVERB_MAX_REFLECTIONS_DELAY))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections delay out of range");
-        props.ReflectionsDelay = val;
+        props.ReflectionsDelay = values[0];
         return;
 
     case ReverbParamF::ReflectionsPan:
-        break;
+        CheckSize(3);
+        if(!std::ranges::all_of(values.first(3), [](float const f) { return std::isfinite(f); }))
+            context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections pan out of range");
+        std::ranges::copy(values.first(3), props.ReflectionsPan.begin());
+        return;
 
     case ReverbParamF::LateReverbGain:
-        if(!(val >= AL_EAXREVERB_MIN_LATE_REVERB_GAIN && val <= AL_EAXREVERB_MAX_LATE_REVERB_GAIN))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_LATE_REVERB_GAIN
+            and values[0] <= AL_EAXREVERB_MAX_LATE_REVERB_GAIN))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb gain out of range");
-        props.LateReverbGain = val;
+        props.LateReverbGain = values[0];
         return;
 
     case ReverbParamF::LateReverbDelay:
-        if(!(val >= AL_EAXREVERB_MIN_LATE_REVERB_DELAY && val <= AL_EAXREVERB_MAX_LATE_REVERB_DELAY))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_LATE_REVERB_DELAY
+            and values[0] <= AL_EAXREVERB_MAX_LATE_REVERB_DELAY))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb delay out of range");
-        props.LateReverbDelay = val;
+        props.LateReverbDelay = values[0];
         return;
 
     case ReverbParamF::LateReverbPan:
-        break;
+        CheckSize(3);
+        if(!std::ranges::all_of(values.first(3), [](float const f) { return std::isfinite(f); }))
+            context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb pan out of range");
+        std::ranges::copy(values.first(3), props.LateReverbPan.begin());
+        return;
 
     case ReverbParamF::EchoTime:
-        if(!(val >= AL_EAXREVERB_MIN_ECHO_TIME && val <= AL_EAXREVERB_MAX_ECHO_TIME))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_ECHO_TIME and values[0] <= AL_EAXREVERB_MAX_ECHO_TIME))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb echo time out of range");
-        props.EchoTime = val;
+        props.EchoTime = values[0];
         return;
 
     case ReverbParamF::EchoDepth:
-        if(!(val >= AL_EAXREVERB_MIN_ECHO_DEPTH && val <= AL_EAXREVERB_MAX_ECHO_DEPTH))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_ECHO_DEPTH
+            and values[0] <= AL_EAXREVERB_MAX_ECHO_DEPTH))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb echo depth out of range");
-        props.EchoDepth = val;
+        props.EchoDepth = values[0];
         return;
 
     case ReverbParamF::ModulationTime:
-        if(!(val >= AL_EAXREVERB_MIN_MODULATION_TIME && val <= AL_EAXREVERB_MAX_MODULATION_TIME))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_MODULATION_TIME
+            and values[0] <= AL_EAXREVERB_MAX_MODULATION_TIME))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb modulation time out of range");
-        props.ModulationTime = val;
+        props.ModulationTime = values[0];
         return;
 
     case ReverbParamF::ModulationDepth:
-        if(!(val >= AL_EAXREVERB_MIN_MODULATION_DEPTH && val <= AL_EAXREVERB_MAX_MODULATION_DEPTH))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_MODULATION_DEPTH
+            and values[0] <= AL_EAXREVERB_MAX_MODULATION_DEPTH))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb modulation depth out of range");
-        props.ModulationDepth = val;
+        props.ModulationDepth = values[0];
         return;
 
     case ReverbParamF::AirAbsorptionGainHf:
-        if(!(val >= AL_EAXREVERB_MIN_AIR_ABSORPTION_GAINHF && val <= AL_EAXREVERB_MAX_AIR_ABSORPTION_GAINHF))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_AIR_ABSORPTION_GAINHF
+            and values[0] <= AL_EAXREVERB_MAX_AIR_ABSORPTION_GAINHF))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb air absorption gainhf out of range");
-        props.AirAbsorptionGainHF = val;
+        props.AirAbsorptionGainHF = values[0];
         return;
 
     case ReverbParamF::HfReference:
-        if(!(val >= AL_EAXREVERB_MIN_HFREFERENCE && val <= AL_EAXREVERB_MAX_HFREFERENCE))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_HFREFERENCE
+            and values[0] <= AL_EAXREVERB_MAX_HFREFERENCE))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb hfreference out of range");
-        props.HFReference = val;
+        props.HFReference = values[0];
         return;
 
     case ReverbParamF::LfReference:
-        if(!(val >= AL_EAXREVERB_MIN_LFREFERENCE && val <= AL_EAXREVERB_MAX_LFREFERENCE))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_LFREFERENCE
+            and values[0] <= AL_EAXREVERB_MAX_LFREFERENCE))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb lfreference out of range");
-        props.LFReference = val;
+        props.LFReference = values[0];
         return;
 
     case ReverbParamF::RoomRolloffFactor:
-        if(!(val >= AL_EAXREVERB_MIN_ROOM_ROLLOFF_FACTOR && val <= AL_EAXREVERB_MAX_ROOM_ROLLOFF_FACTOR))
+        CheckSize(1);
+        if(!(values[0] >= AL_EAXREVERB_MIN_ROOM_ROLLOFF_FACTOR
+            and values[0] <= AL_EAXREVERB_MAX_ROOM_ROLLOFF_FACTOR))
             context.throw_error(AL_INVALID_VALUE, "EAX Reverb room rolloff factor out of range");
-        props.RoomRolloffFactor = val;
+        props.RoomRolloffFactor = values[0];
         return;
     }
-    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb float property {:#04x}",
+    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb effect float property {:#04x}",
         as_unsigned(param));
 }
-void ReverbEffectHandler::SetParamfv(al::Context& context, ReverbProps &props, ALenum param, const float *vals)
-{
-    static constexpr auto is_finite = [](const float f) -> bool { return std::isfinite(f); };
-    auto values = std::span<const float>{};
-    switch(ReverbParamF{param})
-    {
-    case ReverbParamF::ReflectionsPan:
-        values = {vals, 3_uz};
-        if(!std::ranges::all_of(values, is_finite))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections pan out of range");
-        std::ranges::copy(values, props.ReflectionsPan.begin());
-        return;
-    case ReverbParamF::LateReverbPan:
-        values = {vals, 3_uz};
-        if(!std::ranges::all_of(values, is_finite))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb pan out of range");
-        std::ranges::copy(values, props.LateReverbPan.begin());
-        return;
-    default: /* TODO: Get rid of default cases. */
-        break;
-    }
-    SetParamf(context, props, param, *vals);
-}
 
-void ReverbEffectHandler::GetParami(al::Context& context, const ReverbProps &props, ALenum param, int *val)
+auto ReverbEffectHandler::GetParam(al::Context& context, ReverbProps const& props,
+    ALenum const param, int*const vals, std::optional<std::size_t> const count) -> void
 {
+    auto const values = span_from(vals, count, ReverbParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(ReverbParamI{param})
     {
-    case ReverbParamI::DecayHfLimit: *val = props.DecayHFLimit; return;
+    case ReverbParamI::DecayHfLimit: CheckSize(1); values[0] = props.DecayHFLimit; return;
     }
-    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb integer property {:#04x}",
+    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb effect integer property {:#04x}",
         as_unsigned(param));
 }
-void ReverbEffectHandler::GetParamiv(al::Context& context, const ReverbProps &props, ALenum param, int *vals)
-{ GetParami(context, props, param, vals); }
-void ReverbEffectHandler::GetParamf(al::Context& context, const ReverbProps &props, ALenum param, float *val)
+auto ReverbEffectHandler::GetParam(al::Context& context, ReverbProps const& props,
+    ALenum const param, float*const vals, std::optional<std::size_t> const count) -> void
 {
+    auto const values = span_from(vals, count, ReverbParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(ReverbParamF{param})
     {
-    case ReverbParamF::Density: *val = props.Density; return;
-    case ReverbParamF::Diffusion: *val = props.Diffusion; return;
-    case ReverbParamF::Gain: *val = props.Gain; return;
-    case ReverbParamF::GainHf: *val = props.GainHF; return;
-    case ReverbParamF::GainLf: *val = props.GainLF; return;
-    case ReverbParamF::DecayTime: *val = props.DecayTime; return;
-    case ReverbParamF::DecayHfRatio: *val = props.DecayHFRatio; return;
-    case ReverbParamF::DecayLfRatio: *val = props.DecayLFRatio; return;
-    case ReverbParamF::ReflectionsGain: *val = props.ReflectionsGain; return;
-    case ReverbParamF::ReflectionsDelay: *val = props.ReflectionsDelay; return;
-    case ReverbParamF::ReflectionsPan: break;
-    case ReverbParamF::LateReverbGain: *val = props.LateReverbGain; return;
-    case ReverbParamF::LateReverbDelay: *val = props.LateReverbDelay; return;
-    case ReverbParamF::LateReverbPan: break;
-    case ReverbParamF::EchoTime: *val = props.EchoTime; return;
-    case ReverbParamF::EchoDepth: *val = props.EchoDepth; return;
-    case ReverbParamF::ModulationTime: *val = props.ModulationTime; return;
-    case ReverbParamF::ModulationDepth: *val = props.ModulationDepth; return;
-    case ReverbParamF::AirAbsorptionGainHf: *val = props.AirAbsorptionGainHF; return;
-    case ReverbParamF::HfReference: *val = props.HFReference; return;
-    case ReverbParamF::LfReference: *val = props.LFReference; return;
-    case ReverbParamF::RoomRolloffFactor: *val = props.RoomRolloffFactor; return;
-    }
-
-    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb float property {:#04x}",
-        as_unsigned(param));
-}
-void ReverbEffectHandler::GetParamfv(al::Context& context, const ReverbProps &props, ALenum param, float *vals)
-{
-    auto values = std::span<float>{};
-    switch(ReverbParamF{param})
-    {
+    case ReverbParamF::Density: CheckSize(1); values[0] = props.Density; return;
+    case ReverbParamF::Diffusion: CheckSize(1); values[0] = props.Diffusion; return;
+    case ReverbParamF::Gain: CheckSize(1); values[0] = props.Gain; return;
+    case ReverbParamF::GainHf: CheckSize(1); values[0] = props.GainHF; return;
+    case ReverbParamF::GainLf: CheckSize(1); values[0] = props.GainLF; return;
+    case ReverbParamF::DecayTime: CheckSize(1); values[0] = props.DecayTime; return;
+    case ReverbParamF::DecayHfRatio: CheckSize(1); values[0] = props.DecayHFRatio; return;
+    case ReverbParamF::DecayLfRatio: CheckSize(1); values[0] = props.DecayLFRatio; return;
+    case ReverbParamF::ReflectionsGain: CheckSize(1); values[0] = props.ReflectionsGain; return;
+    case ReverbParamF::ReflectionsDelay: CheckSize(1); values[0] = props.ReflectionsDelay; return;
     case ReverbParamF::ReflectionsPan:
-        values = {vals, 3_uz};
+        CheckSize(3);
         std::ranges::copy(props.ReflectionsPan, values.begin());
         return;
+    case ReverbParamF::LateReverbGain: CheckSize(1); values[0] = props.LateReverbGain; return;
+    case ReverbParamF::LateReverbDelay: CheckSize(1); values[0] = props.LateReverbDelay; return;
     case ReverbParamF::LateReverbPan:
-        values = {vals, 3_uz};
+        CheckSize(3);
         std::ranges::copy(props.LateReverbPan, values.begin());
         return;
-    default: /* TODO: Get rid of default cases. */
-        break;
+    case ReverbParamF::EchoTime: CheckSize(1); values[0] = props.EchoTime; return;
+    case ReverbParamF::EchoDepth: CheckSize(1); values[0] = props.EchoDepth; return;
+    case ReverbParamF::ModulationTime: CheckSize(1); values[0] = props.ModulationTime; return;
+    case ReverbParamF::ModulationDepth: CheckSize(1); values[0] = props.ModulationDepth; return;
+    case ReverbParamF::AirAbsorptionGainHf:
+        CheckSize(1);
+        values[0] = props.AirAbsorptionGainHF;
+        return;
+    case ReverbParamF::HfReference: CheckSize(1); values[0] = props.HFReference; return;
+    case ReverbParamF::LfReference: CheckSize(1); values[0] = props.LFReference; return;
+    case ReverbParamF::RoomRolloffFactor:
+        CheckSize(1);
+        values[0] = props.RoomRolloffFactor;
+        return;
     }
-
-    GetParamf(context, props, param, vals);
+    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb effect float property {:#04x}",
+        as_unsigned(param));
 }
 
 
-void StdReverbEffectHandler::SetParami(al::Context& context, ReverbProps &props, ALenum param, int val)
+auto StdReverbEffectHandler::SetParam(al::Context& context, ReverbProps& props, ALenum const param,
+    int const*const vals, std::optional<std::size_t> const count) -> void
 {
+    auto const values = span_from(vals, count, StdReverbParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(StdReverbParamI{param})
     {
     case StdReverbParamI::DecayHfLimit:
-        if(!(val >= AL_REVERB_MIN_DECAY_HFLIMIT && val <= AL_REVERB_MAX_DECAY_HFLIMIT))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay hflimit out of range");
-        props.DecayHFLimit = val != AL_FALSE;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_DECAY_HFLIMIT
+            and values[0] <= AL_REVERB_MAX_DECAY_HFLIMIT))
+            context.throw_error(AL_INVALID_VALUE, "Reverb decay hflimit out of range");
+        props.DecayHFLimit = values[0] != AL_FALSE;
         return;
     }
-
-    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb integer property {:#04x}",
+    context.throw_error(AL_INVALID_ENUM, "Invalid reverb effect integer property {:#04x}",
         as_unsigned(param));
 }
-void StdReverbEffectHandler::SetParamiv(al::Context& context, ReverbProps &props, ALenum param, const int *vals)
-{ SetParami(context, props, param, *vals); }
-void StdReverbEffectHandler::SetParamf(al::Context& context, ReverbProps &props, ALenum param, float val)
+auto StdReverbEffectHandler::SetParam(al::Context& context, ReverbProps& props, ALenum const param,
+    float const*const vals, std::optional<std::size_t> const count) -> void
 {
+    auto const values = span_from(vals, count, StdReverbParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(StdReverbParamF{param})
     {
     case StdReverbParamF::Density:
-        if(!(val >= AL_REVERB_MIN_DENSITY && val <= AL_REVERB_MAX_DENSITY))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb density out of range");
-        props.Density = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_DENSITY and values[0] <= AL_REVERB_MAX_DENSITY))
+            context.throw_error(AL_INVALID_VALUE, "Reverb density out of range");
+        props.Density = values[0];
         return;
 
     case StdReverbParamF::Diffusion:
-        if(!(val >= AL_REVERB_MIN_DIFFUSION && val <= AL_REVERB_MAX_DIFFUSION))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb diffusion out of range");
-        props.Diffusion = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_DIFFUSION and values[0] <= AL_REVERB_MAX_DIFFUSION))
+            context.throw_error(AL_INVALID_VALUE, "Reverb diffusion out of range");
+        props.Diffusion = values[0];
         return;
 
     case StdReverbParamF::Gain:
-        if(!(val >= AL_REVERB_MIN_GAIN && val <= AL_REVERB_MAX_GAIN))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb gain out of range");
-        props.Gain = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_GAIN and values[0] <= AL_REVERB_MAX_GAIN))
+            context.throw_error(AL_INVALID_VALUE, "Reverb gain out of range");
+        props.Gain = values[0];
         return;
 
     case StdReverbParamF::GainHf:
-        if(!(val >= AL_REVERB_MIN_GAINHF && val <= AL_REVERB_MAX_GAINHF))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb gainhf out of range");
-        props.GainHF = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_GAINHF and values[0] <= AL_REVERB_MAX_GAINHF))
+            context.throw_error(AL_INVALID_VALUE, "Reverb gainhf out of range");
+        props.GainHF = values[0];
         return;
 
     case StdReverbParamF::DecayTime:
-        if(!(val >= AL_REVERB_MIN_DECAY_TIME && val <= AL_REVERB_MAX_DECAY_TIME))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay time out of range");
-        props.DecayTime = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_DECAY_TIME and values[0] <= AL_REVERB_MAX_DECAY_TIME))
+            context.throw_error(AL_INVALID_VALUE, "Reverb decay time out of range");
+        props.DecayTime = values[0];
         return;
 
     case StdReverbParamF::DecayHfRatio:
-        if(!(val >= AL_REVERB_MIN_DECAY_HFRATIO && val <= AL_REVERB_MAX_DECAY_HFRATIO))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb decay hfratio out of range");
-        props.DecayHFRatio = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_DECAY_HFRATIO
+            and values[0] <= AL_REVERB_MAX_DECAY_HFRATIO))
+            context.throw_error(AL_INVALID_VALUE, "Reverb decay hfratio out of range");
+        props.DecayHFRatio = values[0];
         return;
 
     case StdReverbParamF::ReflectionsGain:
-        if(!(val >= AL_REVERB_MIN_REFLECTIONS_GAIN && val <= AL_REVERB_MAX_REFLECTIONS_GAIN))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections gain out of range");
-        props.ReflectionsGain = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_REFLECTIONS_GAIN
+            and values[0] <= AL_REVERB_MAX_REFLECTIONS_GAIN))
+            context.throw_error(AL_INVALID_VALUE, "Reverb reflections gain out of range");
+        props.ReflectionsGain = values[0];
         return;
 
     case StdReverbParamF::ReflectionsDelay:
-        if(!(val >= AL_REVERB_MIN_REFLECTIONS_DELAY && val <= AL_REVERB_MAX_REFLECTIONS_DELAY))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb reflections delay out of range");
-        props.ReflectionsDelay = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_REFLECTIONS_DELAY
+            and values[0] <= AL_REVERB_MAX_REFLECTIONS_DELAY))
+            context.throw_error(AL_INVALID_VALUE, "Reverb reflections delay out of range");
+        props.ReflectionsDelay = values[0];
         return;
 
     case StdReverbParamF::LateReverbGain:
-        if(!(val >= AL_REVERB_MIN_LATE_REVERB_GAIN && val <= AL_REVERB_MAX_LATE_REVERB_GAIN))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb gain out of range");
-        props.LateReverbGain = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_LATE_REVERB_GAIN
+            and values[0] <= AL_REVERB_MAX_LATE_REVERB_GAIN))
+            context.throw_error(AL_INVALID_VALUE, "Reverb late reverb gain out of range");
+        props.LateReverbGain = values[0];
         return;
 
     case StdReverbParamF::LateReverbDelay:
-        if(!(val >= AL_REVERB_MIN_LATE_REVERB_DELAY && val <= AL_REVERB_MAX_LATE_REVERB_DELAY))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb late reverb delay out of range");
-        props.LateReverbDelay = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_LATE_REVERB_DELAY
+            and values[0] <= AL_REVERB_MAX_LATE_REVERB_DELAY))
+            context.throw_error(AL_INVALID_VALUE, "Reverb late reverb delay out of range");
+        props.LateReverbDelay = values[0];
         return;
 
     case StdReverbParamF::AirAbsorptionGainHf:
-        if(!(val >= AL_REVERB_MIN_AIR_ABSORPTION_GAINHF && val <= AL_REVERB_MAX_AIR_ABSORPTION_GAINHF))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb air absorption gainhf out of range");
-        props.AirAbsorptionGainHF = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_AIR_ABSORPTION_GAINHF
+            and values[0] <= AL_REVERB_MAX_AIR_ABSORPTION_GAINHF))
+            context.throw_error(AL_INVALID_VALUE, "Reverb air absorption gainhf out of range");
+        props.AirAbsorptionGainHF = values[0];
         return;
 
     case StdReverbParamF::RoomRolloffFactor:
-        if(!(val >= AL_REVERB_MIN_ROOM_ROLLOFF_FACTOR && val <= AL_REVERB_MAX_ROOM_ROLLOFF_FACTOR))
-            context.throw_error(AL_INVALID_VALUE, "EAX Reverb room rolloff factor out of range");
-        props.RoomRolloffFactor = val;
+        CheckSize(1);
+        if(!(values[0] >= AL_REVERB_MIN_ROOM_ROLLOFF_FACTOR
+            and values[0] <= AL_REVERB_MAX_ROOM_ROLLOFF_FACTOR))
+            context.throw_error(AL_INVALID_VALUE, "Reverb room rolloff factor out of range");
+        props.RoomRolloffFactor = values[0];
         return;
     }
-
-    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb float property {:#04x}",
+    context.throw_error(AL_INVALID_ENUM, "Invalid reverb effect float property {:#04x}",
         as_unsigned(param));
 }
-void StdReverbEffectHandler::SetParamfv(al::Context& context, ReverbProps &props, ALenum param, const float *vals)
-{ SetParamf(context, props, param, *vals); }
 
-void StdReverbEffectHandler::GetParami(al::Context& context, const ReverbProps &props, ALenum param, int *val)
+auto StdReverbEffectHandler::GetParam(al::Context& context, ReverbProps const& props,
+    ALenum const param, int*const vals, std::optional<std::size_t> const count) -> void
 {
+    auto const values = span_from(vals, count, StdReverbParamI{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(StdReverbParamI{param})
     {
-    case StdReverbParamI::DecayHfLimit: *val = props.DecayHFLimit; return;
+    case StdReverbParamI::DecayHfLimit: CheckSize(1); values[0] = props.DecayHFLimit; return;
     }
-    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb integer property {:#04x}",
+    context.throw_error(AL_INVALID_ENUM, "Invalid reverb effect integer property {:#04x}",
         as_unsigned(param));
 }
-void StdReverbEffectHandler::GetParamiv(al::Context& context, const ReverbProps &props, ALenum param, int *vals)
-{ GetParami(context, props, param, vals); }
-void StdReverbEffectHandler::GetParamf(al::Context& context, const ReverbProps &props, ALenum param, float *val)
+auto StdReverbEffectHandler::GetParam(al::Context& context, ReverbProps const& props,
+    ALenum const param, float*const vals, std::optional<std::size_t> const count) -> void
 {
+    auto const values = span_from(vals, count, StdReverbParamF{param});
+    auto CheckSize = GetSizeChecker(context, param, values);
     switch(StdReverbParamF{param})
     {
-    case StdReverbParamF::Density: *val = props.Density; return;
-    case StdReverbParamF::Diffusion: *val = props.Diffusion; return;
-    case StdReverbParamF::Gain: *val = props.Gain; return;
-    case StdReverbParamF::GainHf: *val = props.GainHF; return;
-    case StdReverbParamF::DecayTime: *val = props.DecayTime; return;
-    case StdReverbParamF::DecayHfRatio: *val = props.DecayHFRatio; return;
-    case StdReverbParamF::ReflectionsGain: *val = props.ReflectionsGain; return;
-    case StdReverbParamF::ReflectionsDelay: *val = props.ReflectionsDelay; return;
-    case StdReverbParamF::LateReverbGain: *val = props.LateReverbGain; return;
-    case StdReverbParamF::LateReverbDelay: *val = props.LateReverbDelay; return;
-    case StdReverbParamF::AirAbsorptionGainHf: *val = props.AirAbsorptionGainHF; return;
-    case StdReverbParamF::RoomRolloffFactor: *val = props.RoomRolloffFactor; return;
+    case StdReverbParamF::Density: CheckSize(1); values[0] = props.Density; return;
+    case StdReverbParamF::Diffusion: CheckSize(1); values[0] = props.Diffusion; return;
+    case StdReverbParamF::Gain: CheckSize(1); values[0] = props.Gain; return;
+    case StdReverbParamF::GainHf: CheckSize(1); values[0] = props.GainHF; return;
+    case StdReverbParamF::DecayTime: CheckSize(1); values[0] = props.DecayTime; return;
+    case StdReverbParamF::DecayHfRatio: CheckSize(1); values[0] = props.DecayHFRatio; return;
+    case StdReverbParamF::ReflectionsGain: CheckSize(1); values[0] = props.ReflectionsGain; return;
+    case StdReverbParamF::ReflectionsDelay:
+        CheckSize(1);
+        values[0] = props.ReflectionsDelay;
+        return;
+    case StdReverbParamF::LateReverbGain: CheckSize(1); values[0] = props.LateReverbGain; return;
+    case StdReverbParamF::LateReverbDelay: CheckSize(1); values[0] = props.LateReverbDelay; return;
+    case StdReverbParamF::AirAbsorptionGainHf:
+        CheckSize(1);
+        values[0] = props.AirAbsorptionGainHF;
+        return;
+    case StdReverbParamF::RoomRolloffFactor:
+        CheckSize(1);
+        values[0] = props.RoomRolloffFactor;
+        return;
     }
-
-    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb float property {:#04x}",
+    context.throw_error(AL_INVALID_ENUM, "Invalid EAX reverb effect float property {:#04x}",
         as_unsigned(param));
 }
-void StdReverbEffectHandler::GetParamfv(al::Context& context, const ReverbProps &props, ALenum param, float *vals)
-{ GetParamf(context, props, param, vals); }
 
 
 #if ALSOFT_EAX

@@ -307,6 +307,9 @@ namespace {
 
 using SubListAllocator = al::allocator<std::array<al::Filter,64>>;
 
+enum class FilterParamI : ALenum {
+    Type = AL_FILTER_TYPE,
+};
 
 void InitFilterParams(al::Filter& filter, ALenum const type)
 {
@@ -494,9 +497,9 @@ try {
     auto const filterlock = std::lock_guard{device.FilterLock};
 
     auto& alfilt = LookupFilter(context, filter);
-    switch(param)
+    switch(FilterParamI{param})
     {
-    case AL_FILTER_TYPE:
+    case FilterParamI::Type:
         if(!(value == AL_FILTER_NULL || value == AL_FILTER_LOWPASS
             || value == AL_FILTER_HIGHPASS || value == AL_FILTER_BANDPASS))
             context.throw_error(AL_INVALID_VALUE, "Invalid filter type {:#04x}",
@@ -517,9 +520,9 @@ catch(std::exception &e) {
 
 void alFilteriv_(al::Context& context, ALuint filter, ALenum param, const ALint *values) noexcept
 try {
-    switch(param)
+    switch(FilterParamI{param})
     {
-    case AL_FILTER_TYPE:
+    case FilterParamI::Type:
         alFilteri_(context, filter, param, *values);
         return;
     }
@@ -580,9 +583,9 @@ try {
 
     auto const& alfilt = LookupFilter(context, filter);
 
-    switch(param)
+    switch(FilterParamI{param})
     {
-    case AL_FILTER_TYPE: *value = alfilt.mType; return;
+    case FilterParamI::Type: *value = alfilt.mType; return;
     }
 
     /* Call the appropriate handler */
@@ -597,9 +600,9 @@ catch(std::exception &e) {
 
 void alGetFilteriv_(al::Context& context, ALuint filter, ALenum param, ALint *values) noexcept
 try {
-    switch(param)
+    switch(FilterParamI{param})
     {
-    case AL_FILTER_TYPE:
+    case FilterParamI::Type:
         alGetFilteri_(context, filter, param, values);
         return;
     }

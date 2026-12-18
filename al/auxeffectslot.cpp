@@ -105,6 +105,18 @@ namespace {
 
 using SubListAllocator = al::allocator<std::array<al::EffectSlot,64>>;
 
+
+enum class EffectSlotParamI : ALenum {
+    Effect = AL_EFFECTSLOT_EFFECT,
+    AuxiliarySendAuto = AL_EFFECTSLOT_AUXILIARY_SEND_AUTO,
+    TargetSOFT = AL_EFFECTSLOT_TARGET_SOFT,
+    Buffer = AL_BUFFER,
+};
+enum class EffectSlotParamF : ALenum {
+    Gain = AL_EFFECTSLOT_GAIN,
+};
+
+
 [[nodiscard]]
 auto getFactoryByType(EffectSlotType const type) -> EffectStateFactory&
 {
@@ -482,9 +494,9 @@ try {
 
     auto& slot = LookupEffectSlot(context, effectslot);
     auto targetref = al::intrusive_ptr<al::EffectSlot>{};
-    switch(param)
+    switch(EffectSlotParamI{param})
     {
-    case AL_EFFECTSLOT_EFFECT:
+    case EffectSlotParamI::Effect:
         {
             auto& device = *context.mALDevice;
             const auto effectlock = std::lock_guard{device.EffectLock};
@@ -509,7 +521,7 @@ try {
         UpdateProps(slot, context);
         return;
 
-    case AL_EFFECTSLOT_AUXILIARY_SEND_AUTO:
+    case EffectSlotParamI::AuxiliarySendAuto:
         if(!(value == AL_TRUE || value == AL_FALSE))
             context.throw_error(AL_INVALID_VALUE, "Effect slot auxiliary send auto out of range");
         if(!(slot.mAuxSendAuto == !!value)) [[likely]]
@@ -519,7 +531,7 @@ try {
         }
         return;
 
-    case AL_EFFECTSLOT_TARGET_SOFT:
+    case EffectSlotParamI::TargetSOFT:
         if(value != 0)
         {
             auto& target = LookupEffectSlot(context, as_unsigned(value));
@@ -556,7 +568,7 @@ try {
         }
         return;
 
-    case AL_BUFFER:
+    case EffectSlotParamI::Buffer:
         if(auto const *const buffer = slot.mBuffer.get())
         {
             if(buffer->mId == as_unsigned(value))
@@ -636,12 +648,12 @@ catch(std::exception &e) {
 void alAuxiliaryEffectSlotiv_(al::Context& context, ALuint effectslot, ALenum param,
     const ALint *values) noexcept
 try {
-    switch(param)
+    switch(EffectSlotParamI{param})
     {
-    case AL_EFFECTSLOT_EFFECT:
-    case AL_EFFECTSLOT_AUXILIARY_SEND_AUTO:
-    case AL_EFFECTSLOT_TARGET_SOFT:
-    case AL_BUFFER:
+    case EffectSlotParamI::Effect:
+    case EffectSlotParamI::AuxiliarySendAuto:
+    case EffectSlotParamI::TargetSOFT:
+    case EffectSlotParamI::Buffer:
         alAuxiliaryEffectSloti_(context, effectslot, param, *values);
         return;
     }
@@ -665,9 +677,9 @@ try {
     const auto slotlock = std::lock_guard{context.mEffectSlotLock};
 
     auto& slot = LookupEffectSlot(context, effectslot);
-    switch(param)
+    switch(EffectSlotParamF{param})
     {
-    case AL_EFFECTSLOT_GAIN:
+    case EffectSlotParamF::Gain:
         if(!(value >= 0.0f && value <= 1.0f))
             context.throw_error(AL_INVALID_VALUE, "Effect slot gain {} out of range", value);
         if(!(slot.mGain == value)) [[likely]]
@@ -690,9 +702,9 @@ catch(std::exception &e) {
 void alAuxiliaryEffectSlotfv_(al::Context& context, ALuint effectslot, ALenum param,
     const ALfloat *values) noexcept
 try {
-    switch(param)
+    switch(EffectSlotParamF{param})
     {
-    case AL_EFFECTSLOT_GAIN:
+    case EffectSlotParamF::Gain:
         alAuxiliaryEffectSlotf_(context, effectslot, param, *values);
         return;
     }
@@ -716,25 +728,25 @@ try {
     const auto slotlock = std::lock_guard{context.mEffectSlotLock};
 
     auto& slot = LookupEffectSlot(context, effectslot);
-    switch(param)
+    switch(EffectSlotParamI{param})
     {
-    case AL_EFFECTSLOT_EFFECT:
+    case EffectSlotParamI::Effect:
         *value = as_signed(slot.mEffectId);
         return;
 
-    case AL_EFFECTSLOT_AUXILIARY_SEND_AUTO:
+    case EffectSlotParamI::AuxiliarySendAuto:
         *value = slot.mAuxSendAuto ? AL_TRUE : AL_FALSE;
         return;
 
-    case AL_EFFECTSLOT_TARGET_SOFT:
-        if(auto *target = slot.mTarget.get())
+    case EffectSlotParamI::TargetSOFT:
+        if(auto const*const target = slot.mTarget.get())
             *value = as_signed(target->mId);
         else
             *value = 0;
         return;
 
-    case AL_BUFFER:
-        if(auto *buffer = slot.mBuffer.get())
+    case EffectSlotParamI::Buffer:
+        if(auto const*const buffer = slot.mBuffer.get())
             *value = as_signed(buffer->mId);
         else
             *value = 0;
@@ -753,12 +765,12 @@ catch(std::exception &e) {
 void alGetAuxiliaryEffectSlotiv_(al::Context& context, ALuint effectslot, ALenum param,
     ALint *values) noexcept
 try {
-    switch(param)
+    switch(EffectSlotParamI{param})
     {
-    case AL_EFFECTSLOT_EFFECT:
-    case AL_EFFECTSLOT_AUXILIARY_SEND_AUTO:
-    case AL_EFFECTSLOT_TARGET_SOFT:
-    case AL_BUFFER:
+    case EffectSlotParamI::Effect:
+    case EffectSlotParamI::AuxiliarySendAuto:
+    case EffectSlotParamI::TargetSOFT:
+    case EffectSlotParamI::Buffer:
         alGetAuxiliaryEffectSloti_(context, effectslot, param, values);
         return;
     }
@@ -781,9 +793,9 @@ try {
     const auto slotlock = std::lock_guard{context.mEffectSlotLock};
 
     auto& slot = LookupEffectSlot(context, effectslot);
-    switch(param)
+    switch(EffectSlotParamF{param})
     {
-    case AL_EFFECTSLOT_GAIN: *value = slot.mGain; return;
+    case EffectSlotParamF::Gain: *value = slot.mGain; return;
     }
 
     context.throw_error(AL_INVALID_ENUM, "Invalid effect slot float property {:#04x}",
@@ -798,9 +810,9 @@ catch(std::exception &e) {
 void alGetAuxiliaryEffectSlotfv_(al::Context& context, ALuint effectslot, ALenum param,
     ALfloat *values) noexcept
 try {
-    switch(param)
+    switch(EffectSlotParamF{param})
     {
-    case AL_EFFECTSLOT_GAIN:
+    case EffectSlotParamF::Gain:
         alGetAuxiliaryEffectSlotf_(context, effectslot, param, values);
         return;
     }

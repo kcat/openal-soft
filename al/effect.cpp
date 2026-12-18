@@ -85,6 +85,11 @@ using namespace std::string_view_literals;
 
 using SubListAllocator = al::allocator<std::array<al::Effect,64>>;
 
+enum class EffectParamI : ALenum {
+    Type = AL_EFFECT_TYPE,
+};
+
+
 [[nodiscard]] constexpr
 auto GetDefaultProps(ALenum const type) noexcept -> EffectProps
 {
@@ -107,8 +112,8 @@ auto GetDefaultProps(ALenum const type) noexcept -> EffectProps
     case AL_EFFECT_DEDICATED_DIALOGUE: return DedicatedDialogEffectProps;
     case AL_EFFECT_DEDICATED_LOW_FREQUENCY_EFFECT: return DedicatedLfeEffectProps;
     case AL_EFFECT_CONVOLUTION_SOFT: return ConvolutionEffectProps;
+    default: return NullEffectProps;
     }
-    return NullEffectProps;
 }
 
 void InitEffectParams(al::Effect& effect, ALenum const type) noexcept
@@ -137,6 +142,8 @@ void InitEffectParams(al::Effect& effect, ALenum const type) noexcept
         break;
     case AL_EFFECT_CONVOLUTION_SOFT:
         effect.mPropsVariant.emplace<ConvolutionEffectHandler>();
+        break;
+    default:
         break;
     }
     effect.mProps = GetDefaultProps(type);
@@ -287,9 +294,9 @@ try {
     auto const effectlock = std::lock_guard{device.EffectLock};
 
     auto& aleffect = LookupEffect(context, effect);
-    switch(param)
+    switch(EffectParamI{param})
     {
-    case AL_EFFECT_TYPE:
+    case EffectParamI::Type:
         if(value != AL_EFFECT_NULL)
         {
             auto check_effect = [value](EffectList const& item) -> bool
@@ -318,9 +325,9 @@ catch(std::exception &e) {
 
 void alEffectiv_(al::Context& context, ALuint effect, ALenum param, const ALint *values) noexcept
 try {
-    switch(param)
+    switch(EffectParamI{param})
     {
-    case AL_EFFECT_TYPE:
+    case EffectParamI::Type:
         alEffecti_(context, effect, param, *values);
         return;
     }
@@ -391,9 +398,9 @@ try {
     auto const effectlock = std::lock_guard{device.EffectLock};
 
     auto& aleffect = LookupEffect(context, effect);
-    switch(param)
+    switch(EffectParamI{param})
     {
-    case AL_EFFECT_TYPE: *value = aleffect.mType; return;
+    case EffectParamI::Type: *value = aleffect.mType; return;
     }
 
     /* Call the appropriate handler */
@@ -411,9 +418,9 @@ catch(std::exception &e) {
 
 void alGetEffectiv_(al::Context& context, ALuint effect, ALenum param, ALint *values) noexcept
 try {
-    switch(param)
+    switch(EffectParamI{param})
     {
-    case AL_EFFECT_TYPE:
+    case EffectParamI::Type:
         alGetEffecti_(context, effect, param, values);
         return;
     }

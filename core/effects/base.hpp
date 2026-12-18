@@ -48,7 +48,7 @@ enum class ModulatorWaveform : std::uint8_t {
     Square
 };
 
-enum class VMorpherPhenome : std::uint8_t {
+enum class VMorpherPhoneme : std::uint8_t {
     A, E, I, O, U,
     AA, AE, AH, AO, EH, ER, IH, IY, UH, UW,
     B, D, F, G, J, K, L, M, N, P, R, S, T, V, Z
@@ -156,8 +156,8 @@ struct PshifterProps {
 
 struct VmorpherProps {
     float Rate;
-    VMorpherPhenome PhonemeA;
-    VMorpherPhenome PhonemeB;
+    VMorpherPhoneme PhonemeA;
+    VMorpherPhoneme PhonemeB;
     int PhonemeACoarseTuning;
     int PhonemeBCoarseTuning;
     VMorpherWaveform Waveform;

@@ -106,83 +106,83 @@ auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const 
 }
 
 
-constexpr std::optional<VMorpherPhenome> PhenomeFromEnum(ALenum val) noexcept
+constexpr std::optional<VMorpherPhoneme> PhonemeFromEnum(ALenum const val) noexcept
 {
-#define HANDLE_PHENOME(x) case AL_VOCAL_MORPHER_PHONEME_ ## x: return VMorpherPhenome::x
+#define HANDLE_PHONEME(x) case AL_VOCAL_MORPHER_PHONEME_ ## x: return VMorpherPhoneme::x
     switch(val)
     {
-    HANDLE_PHENOME(A);
-    HANDLE_PHENOME(E);
-    HANDLE_PHENOME(I);
-    HANDLE_PHENOME(O);
-    HANDLE_PHENOME(U);
-    HANDLE_PHENOME(AA);
-    HANDLE_PHENOME(AE);
-    HANDLE_PHENOME(AH);
-    HANDLE_PHENOME(AO);
-    HANDLE_PHENOME(EH);
-    HANDLE_PHENOME(ER);
-    HANDLE_PHENOME(IH);
-    HANDLE_PHENOME(IY);
-    HANDLE_PHENOME(UH);
-    HANDLE_PHENOME(UW);
-    HANDLE_PHENOME(B);
-    HANDLE_PHENOME(D);
-    HANDLE_PHENOME(F);
-    HANDLE_PHENOME(G);
-    HANDLE_PHENOME(J);
-    HANDLE_PHENOME(K);
-    HANDLE_PHENOME(L);
-    HANDLE_PHENOME(M);
-    HANDLE_PHENOME(N);
-    HANDLE_PHENOME(P);
-    HANDLE_PHENOME(R);
-    HANDLE_PHENOME(S);
-    HANDLE_PHENOME(T);
-    HANDLE_PHENOME(V);
-    HANDLE_PHENOME(Z);
+    HANDLE_PHONEME(A);
+    HANDLE_PHONEME(E);
+    HANDLE_PHONEME(I);
+    HANDLE_PHONEME(O);
+    HANDLE_PHONEME(U);
+    HANDLE_PHONEME(AA);
+    HANDLE_PHONEME(AE);
+    HANDLE_PHONEME(AH);
+    HANDLE_PHONEME(AO);
+    HANDLE_PHONEME(EH);
+    HANDLE_PHONEME(ER);
+    HANDLE_PHONEME(IH);
+    HANDLE_PHONEME(IY);
+    HANDLE_PHONEME(UH);
+    HANDLE_PHONEME(UW);
+    HANDLE_PHONEME(B);
+    HANDLE_PHONEME(D);
+    HANDLE_PHONEME(F);
+    HANDLE_PHONEME(G);
+    HANDLE_PHONEME(J);
+    HANDLE_PHONEME(K);
+    HANDLE_PHONEME(L);
+    HANDLE_PHONEME(M);
+    HANDLE_PHONEME(N);
+    HANDLE_PHONEME(P);
+    HANDLE_PHONEME(R);
+    HANDLE_PHONEME(S);
+    HANDLE_PHONEME(T);
+    HANDLE_PHONEME(V);
+    HANDLE_PHONEME(Z);
     }
     return std::nullopt;
-#undef HANDLE_PHENOME
+#undef HANDLE_PHONEME
 }
-constexpr ALenum EnumFromPhenome(VMorpherPhenome phenome)
+constexpr ALenum EnumFromPhoneme(VMorpherPhoneme const phoneme)
 {
-#define HANDLE_PHENOME(x) case VMorpherPhenome::x: return AL_VOCAL_MORPHER_PHONEME_ ## x
-    switch(phenome)
+#define HANDLE_PHONEME(x) case VMorpherPhoneme::x: return AL_VOCAL_MORPHER_PHONEME_ ## x
+    switch(phoneme)
     {
-    HANDLE_PHENOME(A);
-    HANDLE_PHENOME(E);
-    HANDLE_PHENOME(I);
-    HANDLE_PHENOME(O);
-    HANDLE_PHENOME(U);
-    HANDLE_PHENOME(AA);
-    HANDLE_PHENOME(AE);
-    HANDLE_PHENOME(AH);
-    HANDLE_PHENOME(AO);
-    HANDLE_PHENOME(EH);
-    HANDLE_PHENOME(ER);
-    HANDLE_PHENOME(IH);
-    HANDLE_PHENOME(IY);
-    HANDLE_PHENOME(UH);
-    HANDLE_PHENOME(UW);
-    HANDLE_PHENOME(B);
-    HANDLE_PHENOME(D);
-    HANDLE_PHENOME(F);
-    HANDLE_PHENOME(G);
-    HANDLE_PHENOME(J);
-    HANDLE_PHENOME(K);
-    HANDLE_PHENOME(L);
-    HANDLE_PHENOME(M);
-    HANDLE_PHENOME(N);
-    HANDLE_PHENOME(P);
-    HANDLE_PHENOME(R);
-    HANDLE_PHENOME(S);
-    HANDLE_PHENOME(T);
-    HANDLE_PHENOME(V);
-    HANDLE_PHENOME(Z);
+    HANDLE_PHONEME(A);
+    HANDLE_PHONEME(E);
+    HANDLE_PHONEME(I);
+    HANDLE_PHONEME(O);
+    HANDLE_PHONEME(U);
+    HANDLE_PHONEME(AA);
+    HANDLE_PHONEME(AE);
+    HANDLE_PHONEME(AH);
+    HANDLE_PHONEME(AO);
+    HANDLE_PHONEME(EH);
+    HANDLE_PHONEME(ER);
+    HANDLE_PHONEME(IH);
+    HANDLE_PHONEME(IY);
+    HANDLE_PHONEME(UH);
+    HANDLE_PHONEME(UW);
+    HANDLE_PHONEME(B);
+    HANDLE_PHONEME(D);
+    HANDLE_PHONEME(F);
+    HANDLE_PHONEME(G);
+    HANDLE_PHONEME(J);
+    HANDLE_PHONEME(K);
+    HANDLE_PHONEME(L);
+    HANDLE_PHONEME(M);
+    HANDLE_PHONEME(N);
+    HANDLE_PHONEME(P);
+    HANDLE_PHONEME(R);
+    HANDLE_PHONEME(S);
+    HANDLE_PHONEME(T);
+    HANDLE_PHONEME(V);
+    HANDLE_PHONEME(Z);
     }
-    throw std::runtime_error{al::format("Invalid phenome: {}", al::to_underlying(phenome))};
-#undef HANDLE_PHENOME
+    throw std::runtime_error{al::format("Invalid phoneme: {}", al::to_underlying(phoneme))};
+#undef HANDLE_PHONEME
 }
 
 constexpr std::optional<VMorpherWaveform> WaveformFromEmum(ALenum value) noexcept
@@ -218,8 +218,8 @@ auto VmorpherEffectHandler::SetParam(al::Context& context, VmorpherProps& props,
     {
     case VMorpherParamI::PhonemeA:
         CheckSize(1);
-        if(auto const phenomeopt = PhenomeFromEnum(values[0]))
-            props.PhonemeA = *phenomeopt;
+        if(auto const phonemeopt = PhonemeFromEnum(values[0]))
+            props.PhonemeA = *phonemeopt;
         else
             context.throw_error(AL_INVALID_VALUE,
                 "Vocal morpher phoneme-a out of range: {:#04x}", as_unsigned(values[0]));
@@ -236,8 +236,8 @@ auto VmorpherEffectHandler::SetParam(al::Context& context, VmorpherProps& props,
 
     case VMorpherParamI::PhonemeB:
         CheckSize(1);
-        if(auto const phenomeopt = PhenomeFromEnum(values[0]))
-            props.PhonemeB = *phenomeopt;
+        if(auto const phonemeopt = PhonemeFromEnum(values[0]))
+            props.PhonemeB = *phonemeopt;
         else
             context.throw_error(AL_INVALID_VALUE,
                 "Vocal morpher phoneme-b out of range: {:#04x}", as_unsigned(values[0]));
@@ -291,7 +291,7 @@ auto VmorpherEffectHandler::GetParam(al::Context& context, VmorpherProps const& 
     {
     case VMorpherParamI::PhonemeA:
         CheckSize(1);
-        values[0] = EnumFromPhenome(props.PhonemeA);
+        values[0] = EnumFromPhoneme(props.PhonemeA);
         return;
     case VMorpherParamI::PhonemeACoarseTuning:
         CheckSize(1);
@@ -299,7 +299,7 @@ auto VmorpherEffectHandler::GetParam(al::Context& context, VmorpherProps const& 
         return;
     case VMorpherParamI::PhonemeB:
         CheckSize(1);
-        values[0] = EnumFromPhenome(props.PhonemeB);
+        values[0] = EnumFromPhoneme(props.PhonemeB);
         return;
     case VMorpherParamI::PhonemeBCoarseTuning:
         CheckSize(1);
@@ -429,43 +429,43 @@ auto EaxVocalMorpherCommitter::commit(const EAXVOCALMORPHERPROPERTIES &props) co
 
     static constexpr auto get_phoneme = [](eax_ulong const phoneme) noexcept
     {
-#define HANDLE_PHENOME(x) case EAX_VOCALMORPHER_PHONEME_##x: return VMorpherPhenome::x
+#define HANDLE_PHONEME(x) case EAX_VOCALMORPHER_PHONEME_##x: return VMorpherPhoneme::x
         switch(phoneme)
         {
-        HANDLE_PHENOME(A);
-        HANDLE_PHENOME(E);
-        HANDLE_PHENOME(I);
-        HANDLE_PHENOME(O);
-        HANDLE_PHENOME(U);
-        HANDLE_PHENOME(AA);
-        HANDLE_PHENOME(AE);
-        HANDLE_PHENOME(AH);
-        HANDLE_PHENOME(AO);
-        HANDLE_PHENOME(EH);
-        HANDLE_PHENOME(ER);
-        HANDLE_PHENOME(IH);
-        HANDLE_PHENOME(IY);
-        HANDLE_PHENOME(UH);
-        HANDLE_PHENOME(UW);
-        HANDLE_PHENOME(B);
-        HANDLE_PHENOME(D);
-        HANDLE_PHENOME(F);
-        HANDLE_PHENOME(G);
-        HANDLE_PHENOME(J);
-        HANDLE_PHENOME(K);
-        HANDLE_PHENOME(L);
-        HANDLE_PHENOME(M);
-        HANDLE_PHENOME(N);
-        HANDLE_PHENOME(P);
-        HANDLE_PHENOME(R);
-        HANDLE_PHENOME(S);
-        HANDLE_PHENOME(T);
-        HANDLE_PHENOME(V);
-        HANDLE_PHENOME(Z);
+        HANDLE_PHONEME(A);
+        HANDLE_PHONEME(E);
+        HANDLE_PHONEME(I);
+        HANDLE_PHONEME(O);
+        HANDLE_PHONEME(U);
+        HANDLE_PHONEME(AA);
+        HANDLE_PHONEME(AE);
+        HANDLE_PHONEME(AH);
+        HANDLE_PHONEME(AO);
+        HANDLE_PHONEME(EH);
+        HANDLE_PHONEME(ER);
+        HANDLE_PHONEME(IH);
+        HANDLE_PHONEME(IY);
+        HANDLE_PHONEME(UH);
+        HANDLE_PHONEME(UW);
+        HANDLE_PHONEME(B);
+        HANDLE_PHONEME(D);
+        HANDLE_PHONEME(F);
+        HANDLE_PHONEME(G);
+        HANDLE_PHONEME(J);
+        HANDLE_PHONEME(K);
+        HANDLE_PHONEME(L);
+        HANDLE_PHONEME(M);
+        HANDLE_PHONEME(N);
+        HANDLE_PHONEME(P);
+        HANDLE_PHONEME(R);
+        HANDLE_PHONEME(S);
+        HANDLE_PHONEME(T);
+        HANDLE_PHONEME(V);
+        HANDLE_PHONEME(Z);
         default: break;
         }
-        return VMorpherPhenome::A;
-#undef HANDLE_PHENOME
+        return VMorpherPhoneme::A;
+#undef HANDLE_PHONEME
     };
     static constexpr auto get_waveform = [](eax_ulong const form) noexcept
     {

@@ -84,43 +84,43 @@ namespace detail {
     }
 
     [[nodiscard]] consteval
-    auto PhenomeFromEnum(ALenum const val) noexcept -> VMorpherPhenome
+    auto PhonemeFromEnum(ALenum const val) noexcept -> VMorpherPhoneme
     {
-#define HANDLE_PHENOME(x) case AL_VOCAL_MORPHER_PHONEME_ ## x: return VMorpherPhenome::x
+#define HANDLE_PHONEME(x) case AL_VOCAL_MORPHER_PHONEME_ ## x: return VMorpherPhoneme::x
         switch(val)
         {
-        HANDLE_PHENOME(A);
-        HANDLE_PHENOME(E);
-        HANDLE_PHENOME(I);
-        HANDLE_PHENOME(O);
-        HANDLE_PHENOME(U);
-        HANDLE_PHENOME(AA);
-        HANDLE_PHENOME(AE);
-        HANDLE_PHENOME(AH);
-        HANDLE_PHENOME(AO);
-        HANDLE_PHENOME(EH);
-        HANDLE_PHENOME(ER);
-        HANDLE_PHENOME(IH);
-        HANDLE_PHENOME(IY);
-        HANDLE_PHENOME(UH);
-        HANDLE_PHENOME(UW);
-        HANDLE_PHENOME(B);
-        HANDLE_PHENOME(D);
-        HANDLE_PHENOME(F);
-        HANDLE_PHENOME(G);
-        HANDLE_PHENOME(J);
-        HANDLE_PHENOME(K);
-        HANDLE_PHENOME(L);
-        HANDLE_PHENOME(M);
-        HANDLE_PHENOME(N);
-        HANDLE_PHENOME(P);
-        HANDLE_PHENOME(R);
-        HANDLE_PHENOME(S);
-        HANDLE_PHENOME(T);
-        HANDLE_PHENOME(V);
-        HANDLE_PHENOME(Z);
+        HANDLE_PHONEME(A);
+        HANDLE_PHONEME(E);
+        HANDLE_PHONEME(I);
+        HANDLE_PHONEME(O);
+        HANDLE_PHONEME(U);
+        HANDLE_PHONEME(AA);
+        HANDLE_PHONEME(AE);
+        HANDLE_PHONEME(AH);
+        HANDLE_PHONEME(AO);
+        HANDLE_PHONEME(EH);
+        HANDLE_PHONEME(ER);
+        HANDLE_PHONEME(IH);
+        HANDLE_PHONEME(IY);
+        HANDLE_PHONEME(UH);
+        HANDLE_PHONEME(UW);
+        HANDLE_PHONEME(B);
+        HANDLE_PHONEME(D);
+        HANDLE_PHONEME(F);
+        HANDLE_PHONEME(G);
+        HANDLE_PHONEME(J);
+        HANDLE_PHONEME(K);
+        HANDLE_PHONEME(L);
+        HANDLE_PHONEME(M);
+        HANDLE_PHONEME(N);
+        HANDLE_PHONEME(P);
+        HANDLE_PHONEME(R);
+        HANDLE_PHONEME(S);
+        HANDLE_PHONEME(T);
+        HANDLE_PHONEME(V);
+        HANDLE_PHONEME(Z);
         }
-#undef HANDLE_PHENOME
+#undef HANDLE_PHONEME
         ASSUME(false);
     }
 
@@ -259,8 +259,8 @@ inline auto constexpr PshifterEffectProps = PshifterProps{
 
 inline auto constexpr VmorpherEffectProps = VmorpherProps{
     .Rate = AL_VOCAL_MORPHER_DEFAULT_RATE,
-    .PhonemeA = detail::PhenomeFromEnum(AL_VOCAL_MORPHER_DEFAULT_PHONEMEA),
-    .PhonemeB = detail::PhenomeFromEnum(AL_VOCAL_MORPHER_DEFAULT_PHONEMEB),
+    .PhonemeA = detail::PhonemeFromEnum(AL_VOCAL_MORPHER_DEFAULT_PHONEMEA),
+    .PhonemeB = detail::PhonemeFromEnum(AL_VOCAL_MORPHER_DEFAULT_PHONEMEB),
     .PhonemeACoarseTuning = AL_VOCAL_MORPHER_DEFAULT_PHONEMEA_COARSE_TUNING,
     .PhonemeBCoarseTuning = AL_VOCAL_MORPHER_DEFAULT_PHONEMEB_COARSE_TUNING,
     .Waveform = detail::VMorpherWaveformFromEmum(AL_VOCAL_MORPHER_DEFAULT_WAVEFORM)};

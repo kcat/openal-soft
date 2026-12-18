@@ -15,7 +15,7 @@ export {
     using ::EchoMaxLRDelay;
     using ::FShifterDirection;
     using ::ModulatorWaveform;
-    using ::VMorpherPhenome;
+    using ::VMorpherPhoneme;
     using ::VMorpherWaveform;
 
     using ::ReverbProps;

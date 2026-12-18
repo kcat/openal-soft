@@ -247,14 +247,14 @@ catch(...) {
 auto AllocBuffer(al::Device& device) noexcept -> gsl::not_null<al::Buffer*>
 {
     auto const sublist = std::ranges::find_if(device.BufferList,
-        [](BufferSubList const &slist) { return slist.mFreeMask != 0; });
+        [](BufferSubList const& slist) { return slist.mFreeMask != 0; });
     auto const lidx = gsl::narrow_cast<ALuint>(std::distance(device.BufferList.begin(), sublist));
     auto const slidx = as_unsigned(std::countr_zero(sublist->mFreeMask));
 
     auto const buffer = gsl::make_not_null(std::construct_at(&(*sublist->mBuffers)[slidx]));
 
     /* Add 1 to avoid buffer ID 0. */
-    buffer->mId = gsl::narrow_cast<ALuint>((lidx<<6) | slidx) + 1;
+    buffer->mId = ((lidx<<6) | slidx) + 1;
 
     sublist->mFreeMask &= ~(std::uint64_t{1} << slidx);
 

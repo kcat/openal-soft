@@ -322,7 +322,7 @@ catch(...) {
 auto AllocEffectSlot(al::Context& context) -> gsl::not_null<al::EffectSlot*>
 {
     auto const sublist = std::ranges::find_if(context.mEffectSlotList,
-        [](EffectSlotSubList const &slist) { return slist.mFreeMask != 0; });
+        [](EffectSlotSubList const& slist) { return slist.mFreeMask != 0; });
     auto const lidx = gsl::narrow_cast<ALuint>(std::distance(context.mEffectSlotList.begin(),
         sublist));
     auto const slidx = as_unsigned(std::countr_zero(sublist->mFreeMask));

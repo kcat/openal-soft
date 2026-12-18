@@ -907,7 +907,7 @@ auto EnsureSources(al::Context& context, std::size_t const needed) -> bool
 auto AllocSource(al::Context& context) noexcept -> gsl::not_null<al::Source*>
 {
     auto const sublist = std::ranges::find_if(context.mSourceList,
-        [](SourceSubList const &slist) { return slist.mFreeMask != 0; });
+        [](SourceSubList const& slist) { return slist.mFreeMask != 0; });
     auto const lidx = gsl::narrow_cast<ALuint>(std::distance(context.mSourceList.begin(),
         sublist));
     auto const slidx = as_unsigned(std::countr_zero(sublist->mFreeMask));

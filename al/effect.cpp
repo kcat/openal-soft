@@ -170,7 +170,7 @@ catch(...) {
 auto AllocEffect(al::Device& device) noexcept -> gsl::not_null<al::Effect*>
 {
     auto const sublist = std::ranges::find_if(device.EffectList,
-        [](EffectSubList const &slist) { return slist.mFreeMask != 0; });
+        [](EffectSubList const& slist) { return slist.mFreeMask != 0; });
     auto const lidx = gsl::narrow_cast<ALuint>(std::distance(device.EffectList.begin(), sublist));
     auto const slidx = as_unsigned(std::countr_zero(sublist->mFreeMask));
 

@@ -142,6 +142,7 @@ import eax.effect;
 #include "alstring.h"
 #include "atomic.hpp"
 #include "core/ambidefs.h"
+#include "core/ambi_utils.hpp"
 #include "core/bformatdec.hpp"
 #include "core/bs2b.hpp"
 #include "core/cpu_caps.hpp"

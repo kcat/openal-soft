@@ -23,6 +23,13 @@ export {
     using ::DedicatedLfeEffectHandler;
     using ::ConvolutionEffectHandler;
 
+    using ::ChorusWaveformFromEnum;
+    using ::FlangerWaveformFromEnum;
+    using ::FShifterDirectionFromEmum;
+    using ::ModulatorWaveformFromEmum;
+    using ::PhonemeFromEnum;
+    using ::VMorpherWaveformFromEmum;
+
     using ::NullEffectProps;
     using ::ReverbEffectProps;
     using ::StdReverbEffectProps;

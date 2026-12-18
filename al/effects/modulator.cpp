@@ -104,17 +104,8 @@ auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const 
     };
 }
 
-constexpr auto WaveformFromEmum(ALenum value) noexcept -> std::optional<ModulatorWaveform>
-{
-    switch(value)
-    {
-    case AL_RING_MODULATOR_SINUSOID: return ModulatorWaveform::Sinusoid;
-    case AL_RING_MODULATOR_SAWTOOTH: return ModulatorWaveform::Sawtooth;
-    case AL_RING_MODULATOR_SQUARE: return ModulatorWaveform::Square;
-    }
-    return std::nullopt;
-}
-constexpr auto EnumFromWaveform(ModulatorWaveform type) -> ALenum
+[[nodiscard]] constexpr
+auto EnumFromWaveform(ModulatorWaveform const type) -> ALenum
 {
     switch(type)
     {
@@ -146,7 +137,7 @@ void ModulatorEffectHandler::SetParam(al::Context& context, ModulatorProps& prop
 
     case ModulatorParamI::Waveform:
         CheckSize(1);
-        if(auto const formopt = WaveformFromEmum(values[0]))
+        if(auto const formopt = ModulatorWaveformFromEmum(values[0]))
             props.Waveform = *formopt;
         else
             context.throw_error(AL_INVALID_VALUE, "Invalid modulator waveform: {:#04x}",

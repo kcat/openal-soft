@@ -98,17 +98,8 @@ auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const 
     };
 }
 
-constexpr std::optional<FShifterDirection> DirectionFromEmum(ALenum value) noexcept
-{
-    switch(value)
-    {
-    case AL_FREQUENCY_SHIFTER_DIRECTION_DOWN: return FShifterDirection::Down;
-    case AL_FREQUENCY_SHIFTER_DIRECTION_UP: return FShifterDirection::Up;
-    case AL_FREQUENCY_SHIFTER_DIRECTION_OFF: return FShifterDirection::Off;
-    }
-    return std::nullopt;
-}
-constexpr ALenum EnumFromDirection(FShifterDirection dir)
+[[nodiscard]] constexpr
+auto EnumFromDirection(FShifterDirection const dir) -> ALenum
 {
     switch(dir)
     {
@@ -130,7 +121,7 @@ void FshifterEffectHandler::SetParam(al::Context& context, FshifterProps& props,
     {
     case FShifterParamI::LeftDirection:
         CheckSize(1);
-        if(auto const diropt = DirectionFromEmum(values[0]))
+        if(auto const diropt = FShifterDirectionFromEmum(values[0]))
             props.LeftDirection = *diropt;
         else
             context.throw_error(AL_INVALID_VALUE,
@@ -139,7 +130,7 @@ void FshifterEffectHandler::SetParam(al::Context& context, FshifterProps& props,
 
     case FShifterParamI::RightDirection:
         CheckSize(1);
-        if(auto const diropt = DirectionFromEmum(values[0]))
+        if(auto const diropt = FShifterDirectionFromEmum(values[0]))
             props.RightDirection = *diropt;
         else
             context.throw_error(AL_INVALID_VALUE,

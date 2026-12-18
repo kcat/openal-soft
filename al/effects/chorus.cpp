@@ -152,16 +152,6 @@ auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const 
 
 
 [[nodiscard]] constexpr
-auto WaveformFromEnum(ALenum const type) noexcept -> std::optional<ChorusWaveform>
-{
-    switch(type)
-    {
-    case AL_CHORUS_WAVEFORM_SINUSOID: return ChorusWaveform::Sinusoid;
-    case AL_CHORUS_WAVEFORM_TRIANGLE: return ChorusWaveform::Triangle;
-    default: return std::nullopt;
-    }
-}
-[[nodiscard]] constexpr
 auto EnumFromWaveform(ChorusWaveform const type) -> ALenum
 {
     switch(type)
@@ -184,7 +174,7 @@ void ChorusEffectHandler::SetParam(al::Context& context, ChorusProps& props,
     {
     case ChorusParamI::Waveform:
         CheckSize(1);
-        if(auto const formopt = WaveformFromEnum(values[0]))
+        if(auto const formopt = ChorusWaveformFromEnum(values[0]))
             props.Waveform = *formopt;
         else
             context.throw_error(AL_INVALID_VALUE, "Invalid chorus waveform: {:#04x}",
@@ -286,7 +276,7 @@ void FlangerEffectHandler::SetParam(al::Context& context, ChorusProps& props,
     {
     case FlangerParamI::Waveform:
         CheckSize(1);
-        if(auto const formopt = WaveformFromEnum(values[0]))
+        if(auto const formopt = FlangerWaveformFromEnum(values[0]))
             props.Waveform = *formopt;
         else
             context.throw_error(AL_INVALID_VALUE, "Invalid flanger waveform: {:#04x}",

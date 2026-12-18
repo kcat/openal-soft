@@ -9,7 +9,6 @@
 #include "AL/efx.h"
 
 #include "core/effects/base.hpp"
-#include "opthelper_macros.hpp"
 
 namespace al {
 struct Context;
@@ -47,93 +46,103 @@ DECL_HANDLER(DedicatedLfeEffectHandler, DedicatedProps)
 DECL_HANDLER(ConvolutionEffectHandler, ConvolutionProps)
 #undef DECL_HANDLER
 
-namespace detail {
-    [[nodiscard]] consteval
-    auto ChorusWaveformFromEnum(ALenum const type) noexcept -> ChorusWaveform
-    {
-        switch(type)
-        {
-        case AL_CHORUS_WAVEFORM_SINUSOID: return ChorusWaveform::Sinusoid;
-        case AL_CHORUS_WAVEFORM_TRIANGLE: return ChorusWaveform::Triangle;
-        }
-        ASSUME(false);
-    }
 
-    [[nodiscard]] consteval
-    auto DirectionFromEmum(ALenum const value) noexcept -> FShifterDirection
+[[nodiscard]] constexpr
+auto ChorusWaveformFromEnum(ALenum const type) noexcept -> std::optional<ChorusWaveform>
+{
+    switch(type)
     {
-        switch(value)
-        {
-        case AL_FREQUENCY_SHIFTER_DIRECTION_DOWN: return FShifterDirection::Down;
-        case AL_FREQUENCY_SHIFTER_DIRECTION_UP: return FShifterDirection::Up;
-        case AL_FREQUENCY_SHIFTER_DIRECTION_OFF: return FShifterDirection::Off;
-        }
-        ASSUME(false);
+    case AL_CHORUS_WAVEFORM_SINUSOID: return ChorusWaveform::Sinusoid;
+    case AL_CHORUS_WAVEFORM_TRIANGLE: return ChorusWaveform::Triangle;
+    default: return std::nullopt;
     }
+}
 
-    [[nodiscard]] consteval
-    auto ModulatorWaveformFromEmum(ALenum const value) noexcept -> ModulatorWaveform
+[[nodiscard]] constexpr
+auto FlangerWaveformFromEnum(ALenum const type) noexcept -> std::optional<ChorusWaveform>
+{
+    switch(type)
     {
-        switch(value)
-        {
-        case AL_RING_MODULATOR_SINUSOID: return ModulatorWaveform::Sinusoid;
-        case AL_RING_MODULATOR_SAWTOOTH: return ModulatorWaveform::Sawtooth;
-        case AL_RING_MODULATOR_SQUARE: return ModulatorWaveform::Square;
-        }
-        ASSUME(false);
+        case AL_FLANGER_WAVEFORM_SINUSOID: return ChorusWaveform::Sinusoid;
+        case AL_FLANGER_WAVEFORM_TRIANGLE: return ChorusWaveform::Triangle;
+        default: return std::nullopt;
     }
+}
 
-    [[nodiscard]] consteval
-    auto PhonemeFromEnum(ALenum const val) noexcept -> VMorpherPhoneme
+[[nodiscard]] constexpr
+auto FShifterDirectionFromEmum(ALenum const value) noexcept -> std::optional<FShifterDirection>
+{
+    switch(value)
     {
+    case AL_FREQUENCY_SHIFTER_DIRECTION_DOWN: return FShifterDirection::Down;
+    case AL_FREQUENCY_SHIFTER_DIRECTION_UP: return FShifterDirection::Up;
+    case AL_FREQUENCY_SHIFTER_DIRECTION_OFF: return FShifterDirection::Off;
+    default: return std::nullopt;
+    }
+}
+
+[[nodiscard]] constexpr
+auto ModulatorWaveformFromEmum(ALenum const value) noexcept -> std::optional<ModulatorWaveform>
+{
+    switch(value)
+    {
+    case AL_RING_MODULATOR_SINUSOID: return ModulatorWaveform::Sinusoid;
+    case AL_RING_MODULATOR_SAWTOOTH: return ModulatorWaveform::Sawtooth;
+    case AL_RING_MODULATOR_SQUARE: return ModulatorWaveform::Square;
+    default: return std::nullopt;
+    }
+}
+
+[[nodiscard]] constexpr
+auto PhonemeFromEnum(ALenum const val) noexcept -> std::optional<VMorpherPhoneme>
+{
 #define HANDLE_PHONEME(x) case AL_VOCAL_MORPHER_PHONEME_ ## x: return VMorpherPhoneme::x
-        switch(val)
-        {
-        HANDLE_PHONEME(A);
-        HANDLE_PHONEME(E);
-        HANDLE_PHONEME(I);
-        HANDLE_PHONEME(O);
-        HANDLE_PHONEME(U);
-        HANDLE_PHONEME(AA);
-        HANDLE_PHONEME(AE);
-        HANDLE_PHONEME(AH);
-        HANDLE_PHONEME(AO);
-        HANDLE_PHONEME(EH);
-        HANDLE_PHONEME(ER);
-        HANDLE_PHONEME(IH);
-        HANDLE_PHONEME(IY);
-        HANDLE_PHONEME(UH);
-        HANDLE_PHONEME(UW);
-        HANDLE_PHONEME(B);
-        HANDLE_PHONEME(D);
-        HANDLE_PHONEME(F);
-        HANDLE_PHONEME(G);
-        HANDLE_PHONEME(J);
-        HANDLE_PHONEME(K);
-        HANDLE_PHONEME(L);
-        HANDLE_PHONEME(M);
-        HANDLE_PHONEME(N);
-        HANDLE_PHONEME(P);
-        HANDLE_PHONEME(R);
-        HANDLE_PHONEME(S);
-        HANDLE_PHONEME(T);
-        HANDLE_PHONEME(V);
-        HANDLE_PHONEME(Z);
-        }
-#undef HANDLE_PHONEME
-        ASSUME(false);
-    }
-
-    [[nodiscard]] consteval
-    auto VMorpherWaveformFromEmum(ALenum const value) noexcept -> VMorpherWaveform
+    switch(val)
     {
-        switch(value)
-        {
-        case AL_VOCAL_MORPHER_WAVEFORM_SINUSOID: return VMorpherWaveform::Sinusoid;
-        case AL_VOCAL_MORPHER_WAVEFORM_TRIANGLE: return VMorpherWaveform::Triangle;
-        case AL_VOCAL_MORPHER_WAVEFORM_SAWTOOTH: return VMorpherWaveform::Sawtooth;
-        }
-        ASSUME(false);
+    HANDLE_PHONEME(A);
+    HANDLE_PHONEME(E);
+    HANDLE_PHONEME(I);
+    HANDLE_PHONEME(O);
+    HANDLE_PHONEME(U);
+    HANDLE_PHONEME(AA);
+    HANDLE_PHONEME(AE);
+    HANDLE_PHONEME(AH);
+    HANDLE_PHONEME(AO);
+    HANDLE_PHONEME(EH);
+    HANDLE_PHONEME(ER);
+    HANDLE_PHONEME(IH);
+    HANDLE_PHONEME(IY);
+    HANDLE_PHONEME(UH);
+    HANDLE_PHONEME(UW);
+    HANDLE_PHONEME(B);
+    HANDLE_PHONEME(D);
+    HANDLE_PHONEME(F);
+    HANDLE_PHONEME(G);
+    HANDLE_PHONEME(J);
+    HANDLE_PHONEME(K);
+    HANDLE_PHONEME(L);
+    HANDLE_PHONEME(M);
+    HANDLE_PHONEME(N);
+    HANDLE_PHONEME(P);
+    HANDLE_PHONEME(R);
+    HANDLE_PHONEME(S);
+    HANDLE_PHONEME(T);
+    HANDLE_PHONEME(V);
+    HANDLE_PHONEME(Z);
+    default: return std::nullopt;
+    }
+#undef HANDLE_PHONEME
+}
+
+[[nodiscard]] constexpr
+auto VMorpherWaveformFromEmum(ALenum const value) noexcept -> std::optional<VMorpherWaveform>
+{
+    switch(value)
+    {
+    case AL_VOCAL_MORPHER_WAVEFORM_SINUSOID: return VMorpherWaveform::Sinusoid;
+    case AL_VOCAL_MORPHER_WAVEFORM_TRIANGLE: return VMorpherWaveform::Triangle;
+    case AL_VOCAL_MORPHER_WAVEFORM_SAWTOOTH: return VMorpherWaveform::Sawtooth;
+    default: return std::nullopt;
     }
 }
 
@@ -199,7 +208,7 @@ inline auto constexpr AutowahEffectProps = AutowahProps{
     .PeakGain = AL_AUTOWAH_DEFAULT_PEAK_GAIN};
 
 inline auto constexpr ChorusEffectProps = ChorusProps{
-    .Waveform = detail::ChorusWaveformFromEnum(AL_CHORUS_DEFAULT_WAVEFORM),
+    .Waveform = *ChorusWaveformFromEnum(AL_CHORUS_DEFAULT_WAVEFORM),
     .Phase = AL_CHORUS_DEFAULT_PHASE,
     .Rate = AL_CHORUS_DEFAULT_RATE,
     .Depth = AL_CHORUS_DEFAULT_DEPTH,
@@ -236,7 +245,7 @@ inline auto constexpr EqualizerEffectProps = EqualizerProps{
     .HighGain = AL_EQUALIZER_DEFAULT_HIGH_GAIN};
 
 inline auto constexpr FlangerEffectProps = ChorusProps{
-    .Waveform = detail::ChorusWaveformFromEnum(AL_FLANGER_DEFAULT_WAVEFORM),
+    .Waveform = *ChorusWaveformFromEnum(AL_FLANGER_DEFAULT_WAVEFORM),
     .Phase = AL_FLANGER_DEFAULT_PHASE,
     .Rate = AL_FLANGER_DEFAULT_RATE,
     .Depth = AL_FLANGER_DEFAULT_DEPTH,
@@ -245,13 +254,13 @@ inline auto constexpr FlangerEffectProps = ChorusProps{
 
 inline auto constexpr FshifterEffectProps = FshifterProps{
     .Frequency = AL_FREQUENCY_SHIFTER_DEFAULT_FREQUENCY,
-    .LeftDirection = detail::DirectionFromEmum(AL_FREQUENCY_SHIFTER_DEFAULT_LEFT_DIRECTION),
-    .RightDirection = detail::DirectionFromEmum(AL_FREQUENCY_SHIFTER_DEFAULT_RIGHT_DIRECTION)};
+    .LeftDirection = *FShifterDirectionFromEmum(AL_FREQUENCY_SHIFTER_DEFAULT_LEFT_DIRECTION),
+    .RightDirection = *FShifterDirectionFromEmum(AL_FREQUENCY_SHIFTER_DEFAULT_RIGHT_DIRECTION)};
 
 inline auto constexpr ModulatorEffectProps = ModulatorProps{
     .Frequency = AL_RING_MODULATOR_DEFAULT_FREQUENCY,
     .HighPassCutoff = AL_RING_MODULATOR_DEFAULT_HIGHPASS_CUTOFF,
-    .Waveform = detail::ModulatorWaveformFromEmum(AL_RING_MODULATOR_DEFAULT_WAVEFORM)};
+    .Waveform = *ModulatorWaveformFromEmum(AL_RING_MODULATOR_DEFAULT_WAVEFORM)};
 
 inline auto constexpr PshifterEffectProps = PshifterProps{
     .CoarseTune = AL_PITCH_SHIFTER_DEFAULT_COARSE_TUNE,
@@ -259,11 +268,11 @@ inline auto constexpr PshifterEffectProps = PshifterProps{
 
 inline auto constexpr VmorpherEffectProps = VmorpherProps{
     .Rate = AL_VOCAL_MORPHER_DEFAULT_RATE,
-    .PhonemeA = detail::PhonemeFromEnum(AL_VOCAL_MORPHER_DEFAULT_PHONEMEA),
-    .PhonemeB = detail::PhonemeFromEnum(AL_VOCAL_MORPHER_DEFAULT_PHONEMEB),
+    .PhonemeA = *PhonemeFromEnum(AL_VOCAL_MORPHER_DEFAULT_PHONEMEA),
+    .PhonemeB = *PhonemeFromEnum(AL_VOCAL_MORPHER_DEFAULT_PHONEMEB),
     .PhonemeACoarseTuning = AL_VOCAL_MORPHER_DEFAULT_PHONEMEA_COARSE_TUNING,
     .PhonemeBCoarseTuning = AL_VOCAL_MORPHER_DEFAULT_PHONEMEB_COARSE_TUNING,
-    .Waveform = detail::VMorpherWaveformFromEmum(AL_VOCAL_MORPHER_DEFAULT_WAVEFORM)};
+    .Waveform = *VMorpherWaveformFromEmum(AL_VOCAL_MORPHER_DEFAULT_WAVEFORM)};
 
 inline auto constexpr DedicatedDialogEffectProps = DedicatedProps{
     .Target = DedicatedProps::Dialog,

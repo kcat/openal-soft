@@ -106,46 +106,8 @@ auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const 
 }
 
 
-constexpr std::optional<VMorpherPhoneme> PhonemeFromEnum(ALenum const val) noexcept
-{
-#define HANDLE_PHONEME(x) case AL_VOCAL_MORPHER_PHONEME_ ## x: return VMorpherPhoneme::x
-    switch(val)
-    {
-    HANDLE_PHONEME(A);
-    HANDLE_PHONEME(E);
-    HANDLE_PHONEME(I);
-    HANDLE_PHONEME(O);
-    HANDLE_PHONEME(U);
-    HANDLE_PHONEME(AA);
-    HANDLE_PHONEME(AE);
-    HANDLE_PHONEME(AH);
-    HANDLE_PHONEME(AO);
-    HANDLE_PHONEME(EH);
-    HANDLE_PHONEME(ER);
-    HANDLE_PHONEME(IH);
-    HANDLE_PHONEME(IY);
-    HANDLE_PHONEME(UH);
-    HANDLE_PHONEME(UW);
-    HANDLE_PHONEME(B);
-    HANDLE_PHONEME(D);
-    HANDLE_PHONEME(F);
-    HANDLE_PHONEME(G);
-    HANDLE_PHONEME(J);
-    HANDLE_PHONEME(K);
-    HANDLE_PHONEME(L);
-    HANDLE_PHONEME(M);
-    HANDLE_PHONEME(N);
-    HANDLE_PHONEME(P);
-    HANDLE_PHONEME(R);
-    HANDLE_PHONEME(S);
-    HANDLE_PHONEME(T);
-    HANDLE_PHONEME(V);
-    HANDLE_PHONEME(Z);
-    }
-    return std::nullopt;
-#undef HANDLE_PHONEME
-}
-constexpr ALenum EnumFromPhoneme(VMorpherPhoneme const phoneme)
+[[nodiscard]] constexpr
+auto EnumFromPhoneme(VMorpherPhoneme const phoneme) -> ALenum
 {
 #define HANDLE_PHONEME(x) case VMorpherPhoneme::x: return AL_VOCAL_MORPHER_PHONEME_ ## x
     switch(phoneme)
@@ -185,17 +147,8 @@ constexpr ALenum EnumFromPhoneme(VMorpherPhoneme const phoneme)
 #undef HANDLE_PHONEME
 }
 
-constexpr std::optional<VMorpherWaveform> WaveformFromEmum(ALenum value) noexcept
-{
-    switch(value)
-    {
-    case AL_VOCAL_MORPHER_WAVEFORM_SINUSOID: return VMorpherWaveform::Sinusoid;
-    case AL_VOCAL_MORPHER_WAVEFORM_TRIANGLE: return VMorpherWaveform::Triangle;
-    case AL_VOCAL_MORPHER_WAVEFORM_SAWTOOTH: return VMorpherWaveform::Sawtooth;
-    }
-    return std::nullopt;
-}
-constexpr ALenum EnumFromWaveform(VMorpherWaveform type)
+[[nodiscard]] constexpr
+auto EnumFromWaveform(VMorpherWaveform const type) -> ALenum
 {
     switch(type)
     {
@@ -254,7 +207,7 @@ auto VmorpherEffectHandler::SetParam(al::Context& context, VmorpherProps& props,
 
     case VMorpherParamI::Waveform:
         CheckSize(1);
-        if(auto const formopt = WaveformFromEmum(values[0]))
+        if(auto const formopt = VMorpherWaveformFromEmum(values[0]))
             props.Waveform = *formopt;
         else
             context.throw_error(AL_INVALID_VALUE, "Vocal morpher waveform out of range: {:#04x}",

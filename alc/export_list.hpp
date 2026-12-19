@@ -228,6 +228,12 @@ DeclareFuncAlias(alGetObjectLabelEXT)
 DeclareFuncAlias(alGetPointerEXT)
 DeclareFuncAlias(alGetPointervEXT)
 
+DeclareFuncAlias(alBufferivzSOFT)
+DeclareFuncAlias(alBufferfvzSOFT)
+DeclareFuncAlias(alGetBufferivzSOFT)
+DeclareFuncAlias(alGetBufferfvzSOFT)
+DeclareFuncAlias(alGetBufferPtrvzSOFT)
+
 DeclareFuncAlias(alAuxiliaryEffectSlotivzSOFT)
 DeclareFuncAlias(alAuxiliaryEffectSlotfvzSOFT)
 DeclareFuncAlias(alGetAuxiliaryEffectSlotivzSOFT)
@@ -386,6 +392,12 @@ DeclareFuncAlias(alObjectLabelDirectEXT)
 DeclareFuncAlias(alGetObjectLabelDirectEXT)
 DeclareFuncAlias(alGetPointerDirectEXT)
 DeclareFuncAlias(alGetPointervDirectEXT)
+
+DeclareFuncAlias(alBufferivzDirectSOFT)
+DeclareFuncAlias(alBufferfvzDirectSOFT)
+DeclareFuncAlias(alGetBufferivzDirectSOFT)
+DeclareFuncAlias(alGetBufferfvzDirectSOFT)
+DeclareFuncAlias(alGetBufferPtrvzDirectSOFT)
 
 DeclareFuncAlias(alAuxiliaryEffectSlotivzDirectSOFT)
 DeclareFuncAlias(alAuxiliaryEffectSlotfvzDirectSOFT)
@@ -613,6 +625,12 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetPointerEXT),
     DECL(alGetPointervEXT),
 
+    DECL(alBufferivzSOFT),
+    DECL(alBufferfvzSOFT),
+    DECL(alGetBufferivzSOFT),
+    DECL(alGetBufferfvzSOFT),
+    DECL(alGetBufferPtrvzSOFT),
+
     DECL(alAuxiliaryEffectSlotivzSOFT),
     DECL(alAuxiliaryEffectSlotfvzSOFT),
     DECL(alGetAuxiliaryEffectSlotivzSOFT),
@@ -771,6 +789,12 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetObjectLabelDirectEXT),
     DECL(alGetPointerDirectEXT),
     DECL(alGetPointervDirectEXT),
+
+    DECL(alBufferivzDirectSOFT),
+    DECL(alBufferfvzDirectSOFT),
+    DECL(alGetBufferivzDirectSOFT),
+    DECL(alGetBufferfvzDirectSOFT),
+    DECL(alGetBufferPtrvzDirectSOFT),
 
     DECL(alAuxiliaryEffectSlotivzDirectSOFT),
     DECL(alAuxiliaryEffectSlotfvzDirectSOFT),

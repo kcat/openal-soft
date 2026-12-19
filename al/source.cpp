@@ -2279,7 +2279,7 @@ void GetProperty(al::Context& Context, ALuint const sid, SourceProp const prop,
     case SourceProp::StereoAngles:
         if constexpr(std::is_floating_point_v<T>)
         {
-            CheckSize(2);
+            CheckSize(Source.mStereoPan.size());
             std::ranges::copy(Source.mStereoPan, values.begin());
             return;
         }
@@ -2366,34 +2366,27 @@ void GetProperty(al::Context& Context, ALuint const sid, SourceProp const prop,
         break;
 
     case SourceProp::Position:
-        CheckSize(3);
-        values[0] = gsl::narrow_cast<T>(Source.mPosition[0]);
-        values[1] = gsl::narrow_cast<T>(Source.mPosition[1]);
-        values[2] = gsl::narrow_cast<T>(Source.mPosition[2]);
+        CheckSize(Source.mPosition.size());
+        std::ranges::transform(Source.mPosition, values.begin(),
+            [](float const v) { return gsl::narrow_cast<T>(v); });
         return;
 
     case SourceProp::Velocity:
-        CheckSize(3);
-        values[0] = gsl::narrow_cast<T>(Source.mVelocity[0]);
-        values[1] = gsl::narrow_cast<T>(Source.mVelocity[1]);
-        values[2] = gsl::narrow_cast<T>(Source.mVelocity[2]);
+        CheckSize(Source.mVelocity.size());
+        std::ranges::transform(Source.mVelocity, values.begin(),
+            [](float const v) { return gsl::narrow_cast<T>(v); });
         return;
 
     case SourceProp::Direction:
-        CheckSize(3);
-        values[0] = gsl::narrow_cast<T>(Source.mDirection[0]);
-        values[1] = gsl::narrow_cast<T>(Source.mDirection[1]);
-        values[2] = gsl::narrow_cast<T>(Source.mDirection[2]);
+        CheckSize(Source.mDirection.size());
+        std::ranges::transform(Source.mDirection, values.begin(),
+            [](float const v) { return gsl::narrow_cast<T>(v); });
         return;
 
     case SourceProp::Orientation:
-        CheckSize(6);
-        values[0] = gsl::narrow_cast<T>(Source.mOrientAt[0]);
-        values[1] = gsl::narrow_cast<T>(Source.mOrientAt[1]);
-        values[2] = gsl::narrow_cast<T>(Source.mOrientAt[2]);
-        values[3] = gsl::narrow_cast<T>(Source.mOrientUp[0]);
-        values[4] = gsl::narrow_cast<T>(Source.mOrientUp[1]);
-        values[5] = gsl::narrow_cast<T>(Source.mOrientUp[2]);
+        CheckSize(Source.mOrientAt.size() + Source.mOrientUp.size());
+        std::ranges::transform(std::array{Source.mOrientAt, Source.mOrientUp} | std::views::join,
+            values.begin(), [](float const v) { return gsl::narrow_cast<T>(v); });
         return;
 
 

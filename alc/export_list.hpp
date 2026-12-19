@@ -248,6 +248,13 @@ DeclareFuncAlias(alGetSourcefvzSOFT)
 DeclareFuncAlias(alGetSourcedvzSOFT)
 DeclareFuncAlias(alGetSourcei64vzSOFT)
 
+DeclareFuncAlias(alGetBooleanvzSOFT)
+DeclareFuncAlias(alGetDoublevzSOFT)
+DeclareFuncAlias(alGetFloatvzSOFT)
+DeclareFuncAlias(alGetIntegervzSOFT)
+DeclareFuncAlias(alGetInteger64vzSOFT)
+DeclareFuncAlias(alGetPointervzSOFT)
+
 DeclareFuncAlias(alAuxiliaryEffectSlotivzSOFT)
 DeclareFuncAlias(alAuxiliaryEffectSlotfvzSOFT)
 DeclareFuncAlias(alGetAuxiliaryEffectSlotivzSOFT)
@@ -426,6 +433,13 @@ DeclareFuncAlias(alGetSourceivzDirectSOFT)
 DeclareFuncAlias(alGetSourcefvzDirectSOFT)
 DeclareFuncAlias(alGetSourcedvzDirectSOFT)
 DeclareFuncAlias(alGetSourcei64vzDirectSOFT)
+
+DeclareFuncAlias(alGetBooleanvzDirectSOFT)
+DeclareFuncAlias(alGetDoublevzDirectSOFT)
+DeclareFuncAlias(alGetFloatvzDirectSOFT)
+DeclareFuncAlias(alGetIntegervzDirectSOFT)
+DeclareFuncAlias(alGetInteger64vzDirectSOFT)
+DeclareFuncAlias(alGetPointervzDirectSOFT)
 
 DeclareFuncAlias(alAuxiliaryEffectSlotivzDirectSOFT)
 DeclareFuncAlias(alAuxiliaryEffectSlotfvzDirectSOFT)
@@ -673,6 +687,13 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetSourcedvzSOFT),
     DECL(alGetSourcei64vzSOFT),
 
+    DECL(alGetBooleanvzSOFT),
+    DECL(alGetDoublevzSOFT),
+    DECL(alGetFloatvzSOFT),
+    DECL(alGetIntegervzSOFT),
+    DECL(alGetInteger64vzSOFT),
+    DECL(alGetPointervzSOFT),
+
     DECL(alAuxiliaryEffectSlotivzSOFT),
     DECL(alAuxiliaryEffectSlotfvzSOFT),
     DECL(alGetAuxiliaryEffectSlotivzSOFT),
@@ -851,6 +872,13 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetSourcefvzDirectSOFT),
     DECL(alGetSourcedvzDirectSOFT),
     DECL(alGetSourcei64vzDirectSOFT),
+
+    DECL(alGetBooleanvzDirectSOFT),
+    DECL(alGetDoublevzDirectSOFT),
+    DECL(alGetFloatvzDirectSOFT),
+    DECL(alGetIntegervzDirectSOFT),
+    DECL(alGetInteger64vzDirectSOFT),
+    DECL(alGetPointervzDirectSOFT),
 
     DECL(alAuxiliaryEffectSlotivzDirectSOFT),
     DECL(alAuxiliaryEffectSlotfvzDirectSOFT),

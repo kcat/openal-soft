@@ -636,7 +636,7 @@ DECL_FUNC(AL_API, void, alDisable, ALenum,capability)
 DECL_FUNC(AL_API, ALboolean, alIsEnabled, ALenum,capability)
 
 #define DECL_GETFUNC(DECL, R, Name, Ext)                                      \
-DECL auto AL_APIENTRY Name##Ext(ALenum pname) noexcept -> R                   \
+DECL auto AL_APIENTRY Name##Ext(ALenum const pname) noexcept -> R             \
 try {                                                                         \
     auto value = R{};                                                         \
     if(auto context = GetContextRef()) [[likely]]                             \
@@ -651,8 +651,8 @@ catch(std::exception &e) {                                                    \
     return R{};                                                               \
 }                                                                             \
 DefineFuncAlias(Name##Ext)                                                    \
-FORCE_ALIGN auto AL_APIENTRY Name##Direct##Ext(ALCcontext *context,           \
-    ALenum pname) noexcept -> R                                               \
+FORCE_ALIGN auto AL_APIENTRY Name##Direct##Ext(ALCcontext*const context,      \
+    ALenum const pname) noexcept -> R                                         \
 try {                                                                         \
     auto value = R{};                                                         \
     GetValue(*al::verify_context(context), pname, std::span{&value, 1});      \
@@ -666,7 +666,8 @@ catch(std::exception &e) {                                                    \
     return R{};                                                               \
 }                                                                             \
 DefineFuncAlias(Name##Direct##Ext)                                            \
-DECL auto AL_APIENTRY Name##v##Ext(ALenum pname, R* values) noexcept -> void  \
+DECL auto AL_APIENTRY Name##v##Ext(ALenum const pname, R*const values)        \
+    noexcept -> void                                                          \
 try {                                                                         \
     if(auto context = GetContextRef()) [[likely]]                             \
         GetValue(*context, pname, values);                                    \
@@ -677,8 +678,8 @@ catch(std::exception &e) {                                                    \
     ERR("Caught exception: {}", e.what());                                    \
 }                                                                             \
 DefineFuncAlias(Name##v##Ext)                                                 \
-FORCE_ALIGN auto AL_APIENTRY Name##v##Direct##Ext(ALCcontext *context,        \
-    ALenum pname, R* values) noexcept -> void                                 \
+FORCE_ALIGN auto AL_APIENTRY Name##vDirect##Ext(ALCcontext*const context,     \
+    ALenum const pname, R*const values) noexcept -> void                      \
 try {                                                                         \
     GetValue(*al::verify_context(context), pname, values);                    \
 }                                                                             \
@@ -687,7 +688,7 @@ catch(al::base_exception&) {                                                  \
 catch(std::exception &e) {                                                    \
     ERR("Caught exception: {}", e.what());                                    \
 }                                                                             \
-DefineFuncAlias(Name##v##Direct##Ext)
+DefineFuncAlias(Name##vDirect##Ext)
 
 DECL_GETFUNC(AL_API, ALboolean, alGetBoolean,)
 DECL_GETFUNC(AL_API, ALdouble, alGetDouble,)
@@ -697,6 +698,41 @@ DECL_GETFUNC(AL_API, ALint, alGetInteger,)
 DECL_GETFUNC(FORCE_ALIGN, ALvoidptr, alGetPointer,EXT)
 DECL_GETFUNC(AL_API, ALint64SOFT, alGetInteger64,SOFT)
 DECL_GETFUNC(AL_API, ALvoidptr, alGetPointer,SOFT)
+#undef DECL_GETFUNC
+
+#define DECL_GETFUNC(R, Name)                                                 \
+FORCE_ALIGN auto AL_APIENTRY Name##vzSOFT(ALenum const pname, R*const values, \
+    std::size_t const count) noexcept -> void                                 \
+try {                                                                         \
+    if(auto context = GetContextRef()) [[likely]]                             \
+        GetValue(*context, pname, std::span{values, count});                  \
+}                                                                             \
+catch(al::base_exception&) {                                                  \
+}                                                                             \
+catch(std::exception& e) {                                                    \
+    ERR("Caught exception: {}", e.what());                                    \
+}                                                                             \
+DefineFuncAlias(Name##vzSOFT)                                                 \
+FORCE_ALIGN auto AL_APIENTRY Name##vzDirectSOFT(ALCcontext*const context,     \
+    ALenum const pname, R*const values, std::size_t const count) noexcept     \
+    -> void                                                                   \
+try {                                                                         \
+    GetValue(*al::verify_context(context), pname, std::span{values, count});  \
+}                                                                             \
+catch(al::base_exception&) {                                                  \
+}                                                                             \
+catch(std::exception& e) {                                                    \
+    ERR("Caught exception: {}", e.what());                                    \
+}                                                                             \
+DefineFuncAlias(Name##vzDirectSOFT)
+
+DECL_GETFUNC(ALboolean, alGetBoolean)
+DECL_GETFUNC(ALdouble, alGetDouble)
+DECL_GETFUNC(ALfloat, alGetFloat)
+DECL_GETFUNC(ALint, alGetInteger)
+
+DECL_GETFUNC(ALvoidptr, alGetPointer)
+DECL_GETFUNC(ALint64SOFT, alGetInteger64)
 #undef DECL_GETFUNC
 
 

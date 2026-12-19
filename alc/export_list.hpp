@@ -234,6 +234,15 @@ DeclareFuncAlias(alGetBufferivzSOFT)
 DeclareFuncAlias(alGetBufferfvzSOFT)
 DeclareFuncAlias(alGetBufferPtrvzSOFT)
 
+DeclareFuncAlias(alSourceivzSOFT)
+DeclareFuncAlias(alSourcefvzSOFT)
+DeclareFuncAlias(alSourcedvzSOFT)
+DeclareFuncAlias(alSourcei64vzSOFT)
+DeclareFuncAlias(alGetSourceivzSOFT)
+DeclareFuncAlias(alGetSourcefvzSOFT)
+DeclareFuncAlias(alGetSourcedvzSOFT)
+DeclareFuncAlias(alGetSourcei64vzSOFT)
+
 DeclareFuncAlias(alAuxiliaryEffectSlotivzSOFT)
 DeclareFuncAlias(alAuxiliaryEffectSlotfvzSOFT)
 DeclareFuncAlias(alGetAuxiliaryEffectSlotivzSOFT)
@@ -398,6 +407,15 @@ DeclareFuncAlias(alBufferfvzDirectSOFT)
 DeclareFuncAlias(alGetBufferivzDirectSOFT)
 DeclareFuncAlias(alGetBufferfvzDirectSOFT)
 DeclareFuncAlias(alGetBufferPtrvzDirectSOFT)
+
+DeclareFuncAlias(alSourceivzDirectSOFT)
+DeclareFuncAlias(alSourcefvzDirectSOFT)
+DeclareFuncAlias(alSourcedvzDirectSOFT)
+DeclareFuncAlias(alSourcei64vzDirectSOFT)
+DeclareFuncAlias(alGetSourceivzDirectSOFT)
+DeclareFuncAlias(alGetSourcefvzDirectSOFT)
+DeclareFuncAlias(alGetSourcedvzDirectSOFT)
+DeclareFuncAlias(alGetSourcei64vzDirectSOFT)
 
 DeclareFuncAlias(alAuxiliaryEffectSlotivzDirectSOFT)
 DeclareFuncAlias(alAuxiliaryEffectSlotfvzDirectSOFT)
@@ -631,6 +649,15 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetBufferfvzSOFT),
     DECL(alGetBufferPtrvzSOFT),
 
+    DECL(alSourceivzSOFT),
+    DECL(alSourcefvzSOFT),
+    DECL(alSourcedvzSOFT),
+    DECL(alSourcei64vzSOFT),
+    DECL(alGetSourceivzSOFT),
+    DECL(alGetSourcefvzSOFT),
+    DECL(alGetSourcedvzSOFT),
+    DECL(alGetSourcei64vzSOFT),
+
     DECL(alAuxiliaryEffectSlotivzSOFT),
     DECL(alAuxiliaryEffectSlotfvzSOFT),
     DECL(alGetAuxiliaryEffectSlotivzSOFT),
@@ -795,6 +822,15 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetBufferivzDirectSOFT),
     DECL(alGetBufferfvzDirectSOFT),
     DECL(alGetBufferPtrvzDirectSOFT),
+
+    DECL(alSourceivzDirectSOFT),
+    DECL(alSourcefvzDirectSOFT),
+    DECL(alSourcedvzDirectSOFT),
+    DECL(alSourcei64vzDirectSOFT),
+    DECL(alGetSourceivzDirectSOFT),
+    DECL(alGetSourcefvzDirectSOFT),
+    DECL(alGetSourcedvzDirectSOFT),
+    DECL(alGetSourcei64vzDirectSOFT),
 
     DECL(alAuxiliaryEffectSlotivzDirectSOFT),
     DECL(alAuxiliaryEffectSlotfvzDirectSOFT),

@@ -57,6 +57,15 @@ import gsl;
 
 namespace {
 
+enum class ListenerParam : ALenum {
+    Gain = AL_GAIN,
+    MetersPerUnit = AL_METERS_PER_UNIT,
+    Position = AL_POSITION,
+    Velocity = AL_VELOCITY,
+    Orientation = AL_ORIENTATION,
+};
+
+
 void UpdateProps(al::Context &context)
 {
     if(!context.mDeferUpdates)
@@ -90,22 +99,27 @@ void alListenerf_(al::Context& context, ALenum param, ALfloat value) noexcept
 try {
     const auto proplock = std::lock_guard{context.mPropLock};
     auto &listener = context.mListener;
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_GAIN:
+    case ListenerParam::Gain:
         if(!(value >= 0.0f && std::isfinite(value)))
             context.throw_error(AL_INVALID_VALUE, "Listener gain {} out of range", value);
         listener.mGain = value;
         UpdateProps(context);
         return;
 
-    case AL_METERS_PER_UNIT:
+    case ListenerParam::MetersPerUnit:
         if(!(value >= AL_MIN_METERS_PER_UNIT && value <= AL_MAX_METERS_PER_UNIT))
             context.throw_error(AL_INVALID_VALUE, "Listener meters per unit {} out of range",
                 value);
         listener.mMetersPerUnit = value;
         UpdateProps(context);
         return;
+
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
+    case ListenerParam::Orientation:
+        break;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid listener float property {:#04x}",
         as_unsigned(param));
@@ -121,9 +135,9 @@ void alListener3f_(al::Context& context, ALenum param, ALfloat value1, ALfloat v
 try {
     auto &listener = context.mListener;
     const auto proplock = std::lock_guard{context.mPropLock};
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_POSITION:
+    case ListenerParam::Position:
         if(!(std::isfinite(value1) && std::isfinite(value2) && std::isfinite(value3)))
             context.throw_error(AL_INVALID_VALUE, "Listener position out of range");
         listener.mPosition[0] = value1;
@@ -132,7 +146,7 @@ try {
         CommitAndUpdateProps(context);
         return;
 
-    case AL_VELOCITY:
+    case ListenerParam::Velocity:
         if(!(std::isfinite(value1) && std::isfinite(value2) && std::isfinite(value3)))
             context.throw_error(AL_INVALID_VALUE, "Listener velocity out of range");
         listener.mVelocity[0] = value1;
@@ -140,6 +154,11 @@ try {
         listener.mVelocity[2] = value3;
         CommitAndUpdateProps(context);
         return;
+
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
+    case ListenerParam::Orientation:
+        break;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid listener 3-float property {:#04x}",
         as_unsigned(param));
@@ -155,27 +174,38 @@ try {
     if(!values)
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_GAIN:
-    case AL_METERS_PER_UNIT:
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
         alListenerf_(context, param, *values);
         return;
 
-    case AL_POSITION:
-    case AL_VELOCITY:
-        const auto vals = std::span<const float,3>{values, 3_uz};
-        alListener3f_(context, param, vals[0], vals[1], vals[2]);
-        return;
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
+        {
+            const auto vals = std::span<const float,3>{values, 3_uz};
+            alListener3f_(context, param, vals[0], vals[1], vals[2]);
+            return;
+        }
+
+    case ListenerParam::Orientation:
+        break;
     }
 
     const auto proplock = std::lock_guard{context.mPropLock};
     auto &listener = context.mListener;
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_ORIENTATION:
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
+        break;
+
+    case ListenerParam::Orientation:
         const auto vals = std::span<const float,6>{values, 6_uz};
-        if(!std::ranges::all_of(vals, [](float f){ return std::isfinite(f); }))
+        if(!std::ranges::all_of(vals, [](float const f){ return std::isfinite(f); }))
             context.throw_error(AL_INVALID_VALUE, "Listener orientation out of range");
         /* AT then UP */
         std::ranges::copy(vals | std::views::take(3), listener.mOrientAt.begin());
@@ -197,22 +227,27 @@ void alListeneri_(al::Context& context, ALenum param, ALint value) noexcept
 try {
     const auto proplock = std::lock_guard{context.mPropLock};
     auto &listener = context.mListener;
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_GAIN:
+    case ListenerParam::Gain:
         if(value < 0)
             context.throw_error(AL_INVALID_VALUE, "Listener gain {} out of range", value);
         listener.mGain = gsl::narrow_cast<float>(value);
         UpdateProps(context);
         return;
 
-    case AL_METERS_PER_UNIT:
+    case ListenerParam::MetersPerUnit:
         if(value < 1)
             context.throw_error(AL_INVALID_VALUE, "Listener meters per unit {} out of range",
                 value);
         listener.mMetersPerUnit = gsl::narrow_cast<float>(value);
         UpdateProps(context);
         return;
+
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
+    case ListenerParam::Orientation:
+        break;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid listener integer property {:#04x}",
         as_unsigned(param));
@@ -226,13 +261,18 @@ catch(std::exception &e) {
 void alListener3i_(al::Context& context, ALenum param, ALint value1, ALint value2, ALint value3)
     noexcept
 try {
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_POSITION:
-    case AL_VELOCITY:
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
         alListener3f_(context, param, gsl::narrow_cast<float>(value1),
             gsl::narrow_cast<float>(value2), gsl::narrow_cast<float>(value3));
         return;
+
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
+    case ListenerParam::Orientation:
+        break;
     }
 
     const auto proplock [[maybe_unused]] = std::lock_guard{context.mPropLock};
@@ -251,21 +291,21 @@ try {
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
     auto vals = std::span<const ALint>{};
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_GAIN:
-    case AL_METERS_PER_UNIT:
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
         alListeneri_(context, param, *values);
         return;
 
-    case AL_POSITION:
-    case AL_VELOCITY:
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
         vals = {values, 3_uz};
         alListener3f_(context, param, gsl::narrow_cast<float>(vals[0]),
             gsl::narrow_cast<float>(vals[1]), gsl::narrow_cast<float>(vals[2]));
         return;
 
-    case AL_ORIENTATION:
+    case ListenerParam::Orientation:
         vals = {values, 6_uz};
         const auto fvals = std::array{gsl::narrow_cast<float>(vals[0]),
             gsl::narrow_cast<float>(vals[1]), gsl::narrow_cast<float>(vals[2]),
@@ -294,10 +334,14 @@ try {
 
     const auto proplock = std::lock_guard{context.mPropLock};
     const auto &listener = context.mListener;
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_GAIN: *value = listener.mGain; return;
-    case AL_METERS_PER_UNIT: *value = listener.mMetersPerUnit; return;
+    case ListenerParam::Gain: *value = listener.mGain; return;
+    case ListenerParam::MetersPerUnit: *value = listener.mMetersPerUnit; return;
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
+    case ListenerParam::Orientation:
+        break;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid listener float property {:#04x}",
         as_unsigned(param));
@@ -316,19 +360,24 @@ try {
 
     const auto proplock = std::lock_guard{context.mPropLock};
     const auto &listener = context.mListener;
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_POSITION:
+    case ListenerParam::Position:
         *value1 = listener.mPosition[0];
         *value2 = listener.mPosition[1];
         *value3 = listener.mPosition[2];
         return;
 
-    case AL_VELOCITY:
+    case ListenerParam::Velocity:
         *value1 = listener.mVelocity[0];
         *value2 = listener.mVelocity[1];
         *value3 = listener.mVelocity[2];
         return;
+
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
+    case ListenerParam::Orientation:
+        break;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid listener 3-float property {:#04x}",
         as_unsigned(param));
@@ -344,15 +393,18 @@ try {
     if(!values)
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_GAIN:
-    case AL_METERS_PER_UNIT:
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
         alGetListenerf_(context, param, values);
         return;
 
-    case AL_POSITION:
-    case AL_VELOCITY:
+    case ListenerParam::Orientation:
+        break;
+
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
         const auto vals = std::span{values, 3_uz};
         alGetListener3f_(context, param, &vals[0], &vals[1], &vals[2]);
         return;
@@ -360,9 +412,15 @@ try {
 
     const auto proplock = std::lock_guard{context.mPropLock};
     const auto &listener = context.mListener;
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_ORIENTATION:
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
+        break;
+
+    case ListenerParam::Orientation:
         const auto vals = std::span{values, 6_uz};
         // AT then UP
         auto oiter = std::ranges::copy(listener.mOrientAt, vals.begin()).out;
@@ -389,14 +447,19 @@ try {
 
     const auto proplock = std::lock_guard{context.mPropLock};
     const auto &listener = context.mListener;
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_GAIN:
+    case ListenerParam::Gain:
         *value = gsl::narrow_cast<int>(std::min(listener.mGain, float_int_max));
         return;
-    case AL_METERS_PER_UNIT:
+    case ListenerParam::MetersPerUnit:
         *value = gsl::narrow_cast<int>(std::clamp(listener.mMetersPerUnit, 1.0f, float_int_max));
         return;
+
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
+    case ListenerParam::Orientation:
+        break;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid listener integer property {:#04x}",
         as_unsigned(param));
@@ -415,19 +478,24 @@ try {
 
     const auto proplock = std::lock_guard{context.mPropLock};
     const auto &listener = context.mListener;
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_POSITION:
+    case ListenerParam::Position:
         *value1 = gsl::narrow_cast<int>(listener.mPosition[0]);
         *value2 = gsl::narrow_cast<int>(listener.mPosition[1]);
         *value3 = gsl::narrow_cast<int>(listener.mPosition[2]);
         return;
 
-    case AL_VELOCITY:
+    case ListenerParam::Velocity:
         *value1 = gsl::narrow_cast<int>(listener.mVelocity[0]);
         *value2 = gsl::narrow_cast<int>(listener.mVelocity[1]);
         *value3 = gsl::narrow_cast<int>(listener.mVelocity[2]);
         return;
+
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
+    case ListenerParam::Orientation:
+        break;
     }
     context.throw_error(AL_INVALID_ENUM, "Invalid listener 3-integer property {:#04x}",
         as_unsigned(param));
@@ -443,15 +511,18 @@ try {
     if(!values)
         context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_GAIN:
-    case AL_METERS_PER_UNIT:
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
         alGetListeneri_(context, param, values);
         return;
 
-    case AL_POSITION:
-    case AL_VELOCITY:
+    case ListenerParam::Orientation:
+        break;
+
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
         const auto vals = std::span{values, 3_uz};
         alGetListener3i_(context, param, &vals[0], &vals[1], &vals[2]);
         return;
@@ -461,9 +532,15 @@ try {
     const auto &listener = context.mListener;
 
     static constexpr auto f2i = [](const float val) { return gsl::narrow_cast<int>(val); };
-    switch(param)
+    switch(ListenerParam{param})
     {
-    case AL_ORIENTATION:
+    case ListenerParam::Position:
+    case ListenerParam::Velocity:
+    case ListenerParam::Gain:
+    case ListenerParam::MetersPerUnit:
+        break;
+
+    case ListenerParam::Orientation:
         const auto vals = std::span{values, 6_uz};
         // AT then UP
         auto oiter = std::ranges::transform(listener.mOrientAt, vals.begin(), f2i).out;

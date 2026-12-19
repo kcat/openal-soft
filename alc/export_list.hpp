@@ -228,6 +228,11 @@ DeclareFuncAlias(alGetObjectLabelEXT)
 DeclareFuncAlias(alGetPointerEXT)
 DeclareFuncAlias(alGetPointervEXT)
 
+DeclareFuncAlias(alListenerivzSOFT)
+DeclareFuncAlias(alListenerfvzSOFT)
+DeclareFuncAlias(alGetListenerivzSOFT)
+DeclareFuncAlias(alGetListenerfvzSOFT)
+
 DeclareFuncAlias(alBufferivzSOFT)
 DeclareFuncAlias(alBufferfvzSOFT)
 DeclareFuncAlias(alGetBufferivzSOFT)
@@ -401,6 +406,11 @@ DeclareFuncAlias(alObjectLabelDirectEXT)
 DeclareFuncAlias(alGetObjectLabelDirectEXT)
 DeclareFuncAlias(alGetPointerDirectEXT)
 DeclareFuncAlias(alGetPointervDirectEXT)
+
+DeclareFuncAlias(alListenerivzDirectSOFT)
+DeclareFuncAlias(alListenerfvzDirectSOFT)
+DeclareFuncAlias(alGetListenerivzDirectSOFT)
+DeclareFuncAlias(alGetListenerfvzDirectSOFT)
 
 DeclareFuncAlias(alBufferivzDirectSOFT)
 DeclareFuncAlias(alBufferfvzDirectSOFT)
@@ -643,6 +653,11 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetPointerEXT),
     DECL(alGetPointervEXT),
 
+    DECL(alListenerivzSOFT),
+    DECL(alListenerfvzSOFT),
+    DECL(alGetListenerivzSOFT),
+    DECL(alGetListenerfvzSOFT),
+
     DECL(alBufferivzSOFT),
     DECL(alBufferfvzSOFT),
     DECL(alGetBufferivzSOFT),
@@ -816,6 +831,11 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetObjectLabelDirectEXT),
     DECL(alGetPointerDirectEXT),
     DECL(alGetPointervDirectEXT),
+
+    DECL(alListenerivzDirectSOFT),
+    DECL(alListenerfvzDirectSOFT),
+    DECL(alGetListenerivzDirectSOFT),
+    DECL(alGetListenerfvzDirectSOFT),
 
     DECL(alBufferivzDirectSOFT),
     DECL(alBufferfvzDirectSOFT),

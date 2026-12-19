@@ -113,6 +113,15 @@ typedef void (AL_APIENTRY*LPALAUXILIARYEFFECTSLOTFVZDIRECTSOFT)(ALCcontext* cont
 typedef void (AL_APIENTRY*LPALGETAUXILIARYEFFECTSLOTIVZDIRECTSOFT)(ALCcontext* context, ALuint effectslot, ALenum param, ALint* values, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETAUXILIARYEFFECTSLOTFVZDIRECTSOFT)(ALCcontext* context, ALuint effectslot, ALenum param, ALfloat* values, std::size_t count) noexcept;
 #ifdef AL_ALEXT_PROTOTYPES
+void AL_APIENTRY alListenerivzSOFT(ALenum param, ALint const* values, std::size_t count) noexcept;
+void AL_APIENTRY alListenerfvzSOFT(ALenum param, ALfloat const* values, std::size_t count) noexcept;
+void AL_APIENTRY alGetListenerivzSOFT(ALenum param, ALint* values, std::size_t count) noexcept;
+void AL_APIENTRY alGetListenerfvzSOFT(ALenum param, ALfloat* values, std::size_t count) noexcept;
+void AL_APIENTRY alListenerivzDirectSOFT(ALCcontext* context, ALenum param, ALint const* values, std::size_t count) noexcept;
+void AL_APIENTRY alListenerfvzDirectSOFT(ALCcontext* context, ALenum param, ALfloat const* values, std::size_t count) noexcept;
+void AL_APIENTRY alGetListenerivzDirectSOFT(ALCcontext* context, ALenum param, ALint* values, std::size_t count) noexcept;
+void AL_APIENTRY alGetListenerfvzDirectSOFT(ALCcontext* context, ALenum param, ALfloat* values, std::size_t count) noexcept;
+
 void AL_APIENTRY alBufferivzSOFT(ALuint buffer, ALenum param, ALint const* values, std::size_t count) noexcept;
 void AL_APIENTRY alBufferfvzSOFT(ALuint buffer, ALenum param, ALfloat const* values, std::size_t count) noexcept;
 void AL_APIENTRY alGetBufferivzSOFT(ALuint buffer, ALenum param, ALint* values, std::size_t count) noexcept;

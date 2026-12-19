@@ -2571,9 +2571,9 @@ void GetProperty(al::Context& Context, ALuint const sid, SourceProp const prop,
 }
 
 
-using source_store_single = std::array<gsl::not_null<al::Source*>, 1>;
+using source_store_array = std::array<gsl::not_null<al::Source*>, 3>;
 using source_store_vector = std::vector<gsl::not_null<al::Source*>>;
-using source_store_variant = std::variant<std::monostate,source_store_single,source_store_vector>;
+using source_store_variant = std::variant<std::monostate, source_store_array, source_store_vector>;
 
 [[nodiscard]]
 auto get_srchandles(al::Context& context, source_store_variant& source_store,
@@ -2581,10 +2581,26 @@ auto get_srchandles(al::Context& context, source_store_variant& source_store,
 {
     if(sids.size() == 1)
     {
-        auto source = std::array{gsl::make_not_null(&LookupSource(context, sids[0]))};
-        return source_store.emplace<source_store_single>(source);
+        auto const s1 = gsl::make_not_null(&LookupSource(context, sids[0]));
+        return std::span{source_store.emplace<source_store_array>(std::array{s1, s1, s1})}
+            .first(1);
     }
-    auto &sources = source_store.emplace<source_store_vector>();
+    if(sids.size() == 2)
+    {
+        auto const s1 = gsl::make_not_null(&LookupSource(context, sids[0]));
+        auto const s2 = gsl::make_not_null(&LookupSource(context, sids[1]));
+        return std::span{source_store.emplace<source_store_array>(std::array{s1, s2, s2})}
+            .first(2);
+    }
+    if(sids.size() == 3)
+    {
+        auto const s1 = gsl::make_not_null(&LookupSource(context, sids[0]));
+        auto const s2 = gsl::make_not_null(&LookupSource(context, sids[1]));
+        auto const s3 = gsl::make_not_null(&LookupSource(context, sids[2]));
+        return std::span{source_store.emplace<source_store_array>(std::array{s1, s2, s3})}
+            .first(3);
+    }
+    auto& sources = source_store.emplace<source_store_vector>();
     sources.reserve(sids.size());
     std::ranges::transform(sids, std::back_inserter(sources), [&context](ALuint const sid)
     { return &LookupSource(context, sid); });

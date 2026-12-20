@@ -255,6 +255,11 @@ DeclareFuncAlias(alGetIntegervzSOFT)
 DeclareFuncAlias(alGetInteger64vzSOFT)
 DeclareFuncAlias(alGetPointervzSOFT)
 
+DeclareFuncAlias(alEffectivzSOFT)
+DeclareFuncAlias(alEffectfvzSOFT)
+DeclareFuncAlias(alGetEffectivzSOFT)
+DeclareFuncAlias(alGetEffectfvzSOFT)
+
 DeclareFuncAlias(alAuxiliaryEffectSlotivzSOFT)
 DeclareFuncAlias(alAuxiliaryEffectSlotfvzSOFT)
 DeclareFuncAlias(alGetAuxiliaryEffectSlotivzSOFT)
@@ -440,6 +445,11 @@ DeclareFuncAlias(alGetFloatvzDirectSOFT)
 DeclareFuncAlias(alGetIntegervzDirectSOFT)
 DeclareFuncAlias(alGetInteger64vzDirectSOFT)
 DeclareFuncAlias(alGetPointervzDirectSOFT)
+
+DeclareFuncAlias(alEffectivzDirectSOFT)
+DeclareFuncAlias(alEffectfvzDirectSOFT)
+DeclareFuncAlias(alGetEffectivzDirectSOFT)
+DeclareFuncAlias(alGetEffectfvzDirectSOFT)
 
 DeclareFuncAlias(alAuxiliaryEffectSlotivzDirectSOFT)
 DeclareFuncAlias(alAuxiliaryEffectSlotfvzDirectSOFT)
@@ -694,6 +704,11 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetInteger64vzSOFT),
     DECL(alGetPointervzSOFT),
 
+    DECL(alEffectivzSOFT),
+    DECL(alEffectfvzSOFT),
+    DECL(alGetEffectivzSOFT),
+    DECL(alGetEffectfvzSOFT),
+
     DECL(alAuxiliaryEffectSlotivzSOFT),
     DECL(alAuxiliaryEffectSlotfvzSOFT),
     DECL(alGetAuxiliaryEffectSlotivzSOFT),
@@ -879,6 +894,11 @@ inline auto const alcFunctions = std::to_array<FuncExport>({
     DECL(alGetIntegervzDirectSOFT),
     DECL(alGetInteger64vzDirectSOFT),
     DECL(alGetPointervzDirectSOFT),
+
+    DECL(alEffectivzDirectSOFT),
+    DECL(alEffectfvzDirectSOFT),
+    DECL(alGetEffectivzDirectSOFT),
+    DECL(alGetEffectfvzDirectSOFT),
 
     DECL(alAuxiliaryEffectSlotivzDirectSOFT),
     DECL(alAuxiliaryEffectSlotfvzDirectSOFT),

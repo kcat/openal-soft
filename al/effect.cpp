@@ -89,6 +89,27 @@ enum class EffectParamI : ALenum {
     Type = AL_EFFECT_TYPE,
 };
 
+[[nodiscard]] constexpr
+auto NumValsByProp(EffectParamI const param) noexcept -> unsigned
+{
+    switch(param)
+    {
+    case EffectParamI::Type: return 1;
+    }
+    return 0;
+}
+
+template<typename T> [[nodiscard]] constexpr
+auto GetSizeChecker(al::Context& context, ALenum const prop, std::span<T> const values)
+{
+    return [=,&context](std::size_t const expect) -> void
+    {
+        if(values.size() >= expect) [[likely]] return;
+        context.throw_error(AL_INVALID_ENUM, "Property {:#04x} expects {} value{}, got {}",
+            as_unsigned(prop), expect, (expect==1) ? "" : "s", values.size());
+    };
+}
+
 
 [[nodiscard]] constexpr
 auto GetDefaultProps(ALenum const type) noexcept -> EffectProps
@@ -288,8 +309,14 @@ auto alIsEffect_(al::Context& context, ALuint effect) noexcept -> ALboolean
 }
 
 
-void alEffecti_(al::Context& context, ALuint effect, ALenum param, ALint value) noexcept
+void alEffectivzSOFT_(al::Context& context, ALuint const effect, ALenum const param,
+    ALint const*const valptr, std::size_t const count) noexcept
 try {
+    if(!valptr)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
+    auto const values = std::span{valptr, count};
+    auto const CheckSize = GetSizeChecker(context, param, values);
+
     auto& device = *context.mALDevice;
     auto const effectlock = std::lock_guard{device.EffectLock};
 
@@ -297,48 +324,53 @@ try {
     switch(EffectParamI{param})
     {
     case EffectParamI::Type:
-        if(value != AL_EFFECT_NULL)
+        CheckSize(1);
+        if(values[0] != AL_EFFECT_NULL)
         {
-            auto check_effect = [value](EffectList const& item) -> bool
-            { return value == item.val && !DisabledEffects.test(item.type); };
-            if(!std::ranges::any_of(gEffectList, check_effect))
+            if(auto const item = std::ranges::find(gEffectList, values[0], &EffectList::val);
+                item == gEffectList.end() or DisabledEffects.test(item->type))
                 context.throw_error(AL_INVALID_VALUE, "Effect type {:#04x} not supported",
-                    as_unsigned(value));
+                    as_unsigned(values[0]));
         }
 
-        InitEffectParams(aleffect, value);
+        InitEffectParams(aleffect, values[0]);
         return;
     }
 
     /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,&value]<typename T>(T &arg)
+    std::visit([&context, &aleffect, param, values]<typename T>(T& arg)
     {
         using PropType = T::prop_type;
-        return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, &value, 1);
+        return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, values.data(),
+            values.size());
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alEffectiv_(al::Context& context, ALuint effect, ALenum param, const ALint *values) noexcept
+void alEffecti_(al::Context& context, ALuint const effect, ALenum const param, ALint const value)
+    noexcept
+{
+    alEffectivzSOFT_(context, effect, param, &value, 1);
+}
+
+void alEffectiv_(al::Context& context, ALuint const effect, ALenum const param,
+    ALint const*const values) noexcept
 try {
-    switch(EffectParamI{param})
-    {
-    case EffectParamI::Type:
-        alEffecti_(context, effect, param, *values);
-        return;
-    }
+    if(auto const count = NumValsByProp(EffectParamI{param}); count > 0)
+        return alEffectivzSOFT_(context, effect, param, values, count);
+    if(!values)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
     auto& device = *context.mALDevice;
     auto const effectlock = std::lock_guard{device.EffectLock};
 
-    auto& aleffect = LookupEffect(context, effect);
-
     /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,values]<typename T>(T &arg)
+    auto& aleffect = LookupEffect(context, effect);
+    std::visit([&context, &aleffect, param, values]<typename T>(T& arg)
     {
         using PropType = T::prop_type;
         return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, values,
@@ -347,39 +379,49 @@ try {
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alEffectf_(al::Context& context, ALuint effect, ALenum param, ALfloat value) noexcept
+void alEffectfvzSOFT_(al::Context& context, ALuint const effect, ALenum const param,
+    ALfloat const*const valptr, std::size_t const count) noexcept
 try {
+    if(!valptr)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
     auto& device = *context.mALDevice;
     auto const effectlock = std::lock_guard{device.EffectLock};
 
-    auto& aleffect = LookupEffect(context, effect);
-
     /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,&value]<typename T>(T &arg)
+    auto& aleffect = LookupEffect(context, effect);
+    std::visit([&context, &aleffect, param, valptr, count]<typename T>(T& arg)
     {
         using PropType = T::prop_type;
-        return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, &value, 1);
+        return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, valptr, count);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alEffectfv_(al::Context& context, ALuint effect, ALenum param, const ALfloat *values) noexcept
+void alEffectf_(al::Context& context, ALuint const effect, ALenum const param, ALfloat const value)
+    noexcept
+{
+    alEffectfvzSOFT_(context, effect, param, &value, 1);
+}
+
+void alEffectfv_(al::Context& context, ALuint const effect, ALenum const param,
+    ALfloat const*const values) noexcept
 try {
+    if(!values)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
     auto& device = *context.mALDevice;
     auto const effectlock = std::lock_guard{device.EffectLock};
 
-    auto& aleffect = LookupEffect(context, effect);
-
     /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,values]<typename T>(T &arg)
+    auto& aleffect = LookupEffect(context, effect);
+    std::visit([&context, &aleffect, param, values]<typename T>(T& arg)
     {
         using PropType = T::prop_type;
         return arg.SetParam(context, std::get<PropType>(aleffect.mProps), param, values,
@@ -388,50 +430,62 @@ try {
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alGetEffecti_(al::Context& context, ALuint effect, ALenum param, ALint *value) noexcept
+
+void alGetEffectivzSOFT_(al::Context& context, ALuint const effect, ALenum const param,
+    ALint*const valptr, std::size_t const count) noexcept
 try {
-    auto& device = *context.mALDevice;
-    auto const effectlock = std::lock_guard{device.EffectLock};
-
-    auto& aleffect = LookupEffect(context, effect);
-    switch(EffectParamI{param})
-    {
-    case EffectParamI::Type: *value = aleffect.mType; return;
-    }
-
-    /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,value]<typename T>(T &arg)
-    {
-        using PropType = T::prop_type;
-        return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, value, 1);
-    }, aleffect.mPropsVariant);
-}
-catch(al::base_exception&) {
-}
-catch(std::exception &e) {
-    ERR("Caught exception: {}", e.what());
-}
-
-void alGetEffectiv_(al::Context& context, ALuint effect, ALenum param, ALint *values) noexcept
-try {
-    switch(EffectParamI{param})
-    {
-    case EffectParamI::Type:
-        alGetEffecti_(context, effect, param, values);
-        return;
-    }
+    if(!valptr)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
+    auto const values = std::span{valptr, count};
+    auto const CheckSize = GetSizeChecker(context, param, values);
 
     auto& device = *context.mALDevice;
     auto const effectlock = std::lock_guard{device.EffectLock};
 
     auto const& aleffect = LookupEffect(context, effect);
+    switch(EffectParamI{param})
+    {
+    case EffectParamI::Type: CheckSize(1); values[0] = aleffect.mType; return;
+    }
 
     /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,values]<typename T>(T &arg)
+    std::visit([&context, &aleffect, param, values]<typename T>(T& arg)
+    {
+        using PropType = T::prop_type;
+        return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, values.data(),
+            values.size());
+    }, aleffect.mPropsVariant);
+}
+catch(al::base_exception&) {
+}
+catch(std::exception& e) {
+    ERR("Caught exception: {}", e.what());
+}
+
+void alGetEffecti_(al::Context& context, ALuint const effect, ALenum const param,
+    ALint*const value) noexcept
+{
+    alGetEffectivzSOFT_(context, effect, param, value, 1);
+}
+
+void alGetEffectiv_(al::Context& context, ALuint const effect, ALenum const param,
+    ALint*const values) noexcept
+try {
+    if(auto const count = NumValsByProp(EffectParamI{param}); count > 0)
+        return alGetEffectivzSOFT_(context, effect, param, values, count);
+    if(!values)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
+
+    auto& device = *context.mALDevice;
+    auto const effectlock = std::lock_guard{device.EffectLock};
+
+    /* Call the appropriate handler */
+    auto const& aleffect = LookupEffect(context, effect);
+    std::visit([&context, &aleffect, param, values]<typename T>(T& arg)
     {
         using PropType = T::prop_type;
         return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, values,
@@ -440,39 +494,49 @@ try {
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alGetEffectf_(al::Context& context, ALuint effect, ALenum param, ALfloat *value) noexcept
+void alGetEffectfvzSOFT_(al::Context& context, ALuint const effect, ALenum const param,
+    ALfloat*const valptr, std::size_t const count) noexcept
 try {
+    if(!valptr)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
     auto& device = *context.mALDevice;
     auto const effectlock = std::lock_guard{device.EffectLock};
 
-    auto const& aleffect = LookupEffect(context, effect);
-
     /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,value]<typename T>(T &arg)
+    auto const& aleffect = LookupEffect(context, effect);
+    std::visit([&context, &aleffect, param, valptr, count]<typename T>(T& arg)
     {
         using PropType = T::prop_type;
-        return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, value, 1);
+        return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, valptr, count);
     }, aleffect.mPropsVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alGetEffectfv_(al::Context& context, ALuint effect, ALenum param, ALfloat *values) noexcept
+void alGetEffectf_(al::Context& context, ALuint const effect, ALenum const param,
+    ALfloat*const value) noexcept
+{
+    alGetEffectfvzSOFT_(context, effect, param, value, 1);
+}
+
+void alGetEffectfv_(al::Context& context, ALuint const effect, ALenum const param,
+    ALfloat*const values) noexcept
 try {
+    if(!values)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
     auto& device = *context.mALDevice;
     auto const effectlock = std::lock_guard{device.EffectLock};
 
-    auto const& aleffect = LookupEffect(context, effect);
-
     /* Call the appropriate handler */
-    std::visit([&context,&aleffect,param,values]<typename T>(T &arg)
+    auto const& aleffect = LookupEffect(context, effect);
+    std::visit([&context, &aleffect, param, values]<typename T>(T& arg)
     {
         using PropType = T::prop_type;
         return arg.GetParam(context, std::get<PropType>(aleffect.mProps), param, values,
@@ -481,7 +545,7 @@ try {
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
@@ -493,12 +557,16 @@ DECL_FUNC(AL_API, ALboolean, alIsEffect, ALuint,effect)
 
 DECL_FUNC(AL_API, void, alEffecti, ALuint,effect, ALenum,param, ALint,value)
 DECL_FUNC(AL_API, void, alEffectiv, ALuint,effect, ALenum,param, const ALint*,values)
+DECL_FUNCEXT(AL_API, void, alEffectivz,SOFT, ALuint,effect, ALenum,param, ALint const*,valptr, std::size_t,count)
 DECL_FUNC(AL_API, void, alEffectf, ALuint,effect, ALenum,param, ALfloat,value)
-DECL_FUNC(AL_API, void, alEffectfv, ALuint,effect, ALenum,param, const ALfloat*,values)
+DECL_FUNC(AL_API, void, alEffectfv, ALuint,effect, ALenum,param, ALfloat const*,values)
+DECL_FUNCEXT(AL_API, void, alEffectfvz,SOFT, ALuint,effect, ALenum,param, ALfloat const*,valptr, std::size_t,count)
 DECL_FUNC(AL_API, void, alGetEffecti, ALuint,effect, ALenum,param, ALint*,value)
 DECL_FUNC(AL_API, void, alGetEffectiv, ALuint,effect, ALenum,param, ALint*,values)
+DECL_FUNCEXT(AL_API, void, alGetEffectivz,SOFT, ALuint,effect, ALenum,param, ALint*,valptr, std::size_t,count)
 DECL_FUNC(AL_API, void, alGetEffectf, ALuint,effect, ALenum,param, ALfloat*,value)
 DECL_FUNC(AL_API, void, alGetEffectfv, ALuint,effect, ALenum,param, ALfloat*,values)
+DECL_FUNCEXT(AL_API, void, alGetEffectfvz,SOFT, ALuint,effect, ALenum,param, ALfloat*,valptr, std::size_t,count)
 
 
 void InitEffect(al::Effect& effect)

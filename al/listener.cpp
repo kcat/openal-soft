@@ -20,6 +20,7 @@
 
 #include "config.h"
 
+#include "alc/inprogext.h"
 #include "direct_defs.h"
 
 #if HAVE_CXXMODULES

@@ -891,10 +891,10 @@ DECL_FUNC(AL_API, void, alGetAuxiliaryEffectSlotiv, ALuint,effectslot, ALenum,pa
 DECL_FUNC(AL_API, void, alGetAuxiliaryEffectSlotf, ALuint,effectslot, ALenum,param, ALfloat*,value)
 DECL_FUNC(AL_API, void, alGetAuxiliaryEffectSlotfv, ALuint,effectslot, ALenum,param, ALfloat*,values)
 
-DECL_FUNCEXT(AL_API, void, alAuxiliaryEffectSlotivz,SOFT, ALuint,effectslot, ALenum,param, const ALint*,values, std::size_t,count)
-DECL_FUNCEXT(AL_API, void, alAuxiliaryEffectSlotfvz,SOFT, ALuint,effectslot, ALenum,param, const ALfloat*,values, std::size_t,count)
-DECL_FUNCEXT(AL_API, void, alGetAuxiliaryEffectSlotivz,SOFT, ALuint,effectslot, ALenum,param, ALint*,values, std::size_t,count)
-DECL_FUNCEXT(AL_API, void, alGetAuxiliaryEffectSlotfvz,SOFT, ALuint,effectslot, ALenum,param, ALfloat*,values, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alAuxiliaryEffectSlotivz,SOFT, ALuint,effectslot, ALenum,param, ALint const*,values, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alAuxiliaryEffectSlotfvz,SOFT, ALuint,effectslot, ALenum,param, ALfloat const*,values, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alGetAuxiliaryEffectSlotivz,SOFT, ALuint,effectslot, ALenum,param, ALint*,values, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alGetAuxiliaryEffectSlotfvz,SOFT, ALuint,effectslot, ALenum,param, ALfloat*,values, std::size_t,count)
 
 
 al::EffectSlot::EffectSlot(al::Context& context) : mSlot{&context.getEffectSlot()}

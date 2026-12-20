@@ -479,19 +479,19 @@ catch(std::exception& e) {
 DECL_FUNC(AL_API, void, alListenerf, ALenum,param, ALfloat,value)
 DECL_FUNC(AL_API, void, alListener3f, ALenum,param, ALfloat,value1, ALfloat,value2, ALfloat,value3)
 DECL_FUNC(AL_API, void, alListenerfv, ALenum,param, ALfloat const*,values)
-DECL_FUNCEXT(AL_API, void, alListenerfvz,SOFT, ALenum,param, ALfloat const*,values, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alListenerfvz,SOFT, ALenum,param, ALfloat const*,values, std::size_t,count)
 
 DECL_FUNC(AL_API, void, alListeneri, ALenum,param, ALint,value)
 DECL_FUNC(AL_API, void, alListener3i, ALenum,param, ALint,value1, ALint,value2, ALint,value3)
 DECL_FUNC(AL_API, void, alListeneriv, ALenum,param, ALint const*,values)
-DECL_FUNCEXT(AL_API, void, alListenerivz,SOFT, ALenum,param, ALint const*,values, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alListenerivz,SOFT, ALenum,param, ALint const*,values, std::size_t,count)
 
 DECL_FUNC(AL_API, void, alGetListenerf, ALenum,param, ALfloat*,value)
 DECL_FUNC(AL_API, void, alGetListener3f, ALenum,param, ALfloat*,value1, ALfloat*,value2, ALfloat*,value3)
 DECL_FUNC(AL_API, void, alGetListenerfv, ALenum,param, ALfloat*,values)
-DECL_FUNCEXT(AL_API, void, alGetListenerfvz,SOFT, ALenum,param, ALfloat*,values, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alGetListenerfvz,SOFT, ALenum,param, ALfloat*,values, std::size_t,count)
 
 DECL_FUNC(AL_API, void, alGetListeneri, ALenum,param, ALint*,value)
 DECL_FUNC(AL_API, void, alGetListener3i, ALenum,param, ALint*,value1, ALint*,value2, ALint*,value3)
 DECL_FUNC(AL_API, void, alGetListeneriv, ALenum,param, ALint*,values)
-DECL_FUNCEXT(AL_API, void, alGetListenerivz,SOFT, ALenum,param, ALint*,values, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alGetListenerivz,SOFT, ALenum,param, ALint*,values, std::size_t,count)

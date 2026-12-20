@@ -1814,27 +1814,27 @@ DECL_FUNCEXT(AL_API, void, alFlushMappedBuffer,SOFT, ALuint,buffer, ALsizei,offs
 DECL_FUNC(AL_API, void, alBufferf, ALuint,buffer, ALenum,param, ALfloat,value)
 DECL_FUNC(AL_API, void, alBuffer3f, ALuint,buffer, ALenum,param, ALfloat,value1, ALfloat,value2, ALfloat,value3)
 DECL_FUNC(AL_API, void, alBufferfv, ALuint,buffer, ALenum,param, const ALfloat*,values)
-DECL_FUNCEXT(AL_API, void, alBufferfvz,SOFT, ALuint,buffer, ALenum,param, const ALfloat*,valptr, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alBufferfvz,SOFT, ALuint,buffer, ALenum,param, const ALfloat*,valptr, std::size_t,count)
 
 DECL_FUNC(AL_API, void, alBufferi, ALuint,buffer, ALenum,param, ALint,value)
 DECL_FUNC(AL_API, void, alBuffer3i, ALuint,buffer, ALenum,param, ALint,value1, ALint,value2, ALint,value3)
 DECL_FUNC(AL_API, void, alBufferiv, ALuint,buffer, ALenum,param, const ALint*,values)
-DECL_FUNCEXT(AL_API, void, alBufferivz,SOFT, ALuint,buffer, ALenum,param, const ALint*,valptr, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alBufferivz,SOFT, ALuint,buffer, ALenum,param, const ALint*,valptr, std::size_t,count)
 
 DECL_FUNC(AL_API, void, alGetBufferf, ALuint,buffer, ALenum,param, ALfloat*,value)
 DECL_FUNC(AL_API, void, alGetBuffer3f, ALuint,buffer, ALenum,param, ALfloat*,value1, ALfloat*,value2, ALfloat*,value3)
 DECL_FUNC(AL_API, void, alGetBufferfv, ALuint,buffer, ALenum,param, ALfloat*,values)
-DECL_FUNCEXT(AL_API, void, alGetBufferfvz,SOFT, ALuint,buffer, ALenum,param, ALfloat*,valptr, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alGetBufferfvz,SOFT, ALuint,buffer, ALenum,param, ALfloat*,valptr, std::size_t,count)
 
 DECL_FUNC(AL_API, void, alGetBufferi, ALuint,buffer, ALenum,param, ALint*,value)
 DECL_FUNC(AL_API, void, alGetBuffer3i, ALuint,buffer, ALenum,param, ALint*,value1, ALint*,value2, ALint*,value3)
 DECL_FUNC(AL_API, void, alGetBufferiv, ALuint,buffer, ALenum,param, ALint*,values)
-DECL_FUNCEXT(AL_API, void, alGetBufferivz,SOFT, ALuint,buffer, ALenum,param, ALint*,valptr, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alGetBufferivz,SOFT, ALuint,buffer, ALenum,param, ALint*,valptr, std::size_t,count)
 
 DECL_FUNCEXT(AL_API, void, alGetBufferPtr,SOFT, ALuint,buffer, ALenum,param, ALvoid**,value)
 DECL_FUNCEXT(AL_API, void, alGetBuffer3Ptr,SOFT, ALuint,buffer, ALenum,param, ALvoid**,value1, ALvoid**,value2, ALvoid**,value3)
 DECL_FUNCEXT(AL_API, void, alGetBufferPtrv,SOFT, ALuint,buffer, ALenum,param, ALvoid**,values)
-DECL_FUNCEXT(AL_API, void, alGetBufferPtrvz,SOFT, ALuint,buffer, ALenum,param, ALvoid**,valptr, std::size_t,count)
+DECL_FUNCEXT(FORCE_ALIGN, void, alGetBufferPtrvz,SOFT, ALuint,buffer, ALenum,param, ALvoid**,valptr, std::size_t,count)
 
 #if ALSOFT_EAX
 DECL_FUNC(FORCE_ALIGN, ALboolean, EAXSetBufferMode, ALsizei,n, const ALuint*,buffers, ALint,value)

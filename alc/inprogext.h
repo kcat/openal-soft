@@ -74,8 +74,8 @@ void AL_APIENTRY alFlushMappedBufferDirectSOFT(ALCcontext *context, ALuint buffe
 #define AL_FORMAT_UHJ4CHN_I32_SOFT               0x19EB
 #endif
 
-#ifndef AL_SOFT_sized_arrays
-#define AL_SOFT_sized_arrays
+#ifndef AL_SOFT_array_size_parameters
+#define AL_SOFT_array_size_parameters
 typedef void (AL_APIENTRY*LPALBUFFERIVZSOFT)(ALuint buffer, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALBUFFERFVZSOFT)(ALuint buffer, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETBUFFERIVZSOFT)(ALuint buffer, ALenum param, ALint* valptr, std::size_t count) noexcept;
@@ -86,7 +86,6 @@ typedef void (AL_APIENTRY*LPALBUFFERFVZDIRECTSOFT)(ALCcontext* context, ALuint b
 typedef void (AL_APIENTRY*LPALGETBUFFERIVZDIRECTSOFT)(ALCcontext* context, ALuint buffer, ALenum param, ALint* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETBUFFERFVZDIRECTSOFT)(ALCcontext* context, ALuint buffer, ALenum param, ALfloat* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETBUFFERPTRVZDIRECTSOFT)(ALCcontext* context, ALuint buffer, ALenum param, ALvoid** valptr, std::size_t count) noexcept;
-
 typedef void (AL_APIENTRY*LPALSOURCEIVZSOFT)(ALuint source, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALSOURCEFVZSOFT)(ALuint source, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALSOURCEDVZSOFT)(ALuint source, ALenum param, ALdouble const* valptr, std::size_t count) noexcept;
@@ -103,7 +102,6 @@ typedef void (AL_APIENTRY*LPALGETSOURCEIVZDIRECTSOFT)(ALCcontext* context, ALuin
 typedef void (AL_APIENTRY*LPALGETSOURCEFVZDIRECTSOFT)(ALCcontext* context, ALuint source, ALenum param, ALfloat* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETSOURCEDVZDIRECTSOFT)(ALCcontext* context, ALuint source, ALenum param, ALdouble* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETSOURCEI64VZDIRECTSOFT)(ALCcontext* context, ALuint source, ALenum param, ALint64SOFT* valptr, std::size_t count) noexcept;
-
 typedef void (AL_APIENTRY*LPALGETBOOLEANVZSOFT)(ALenum pname, ALboolean* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETDOUBLEVZSOFT)(ALenum pname, ALdouble* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETFLOATVZSOFT)(ALenum pname, ALfloat* valptr, std::size_t count) noexcept;
@@ -116,7 +114,6 @@ typedef void (AL_APIENTRY*LPALGETFLOATVZDIRECTSOFT)(ALCcontext* context, ALenum 
 typedef void (AL_APIENTRY*LPALGETINTEGERVZDIRECTSOFT)(ALCcontext* context, ALenum pname, ALint* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETINTEGER64VZDIRECTSOFT)(ALCcontext* context, ALenum pname, ALint64SOFT* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETPOINTERVZDIRECTSOFT)(ALCcontext* context, ALenum pname, ALvoid** valptr, std::size_t count) noexcept;
-
 typedef void (AL_APIENTRY*LPALEFFECTIVZSOFT)(ALuint effect, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALEFFECTFVZSOFT)(ALuint effect, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETEFFECTIVZSOFT)(ALuint effect, ALenum param, ALint* valptr, std::size_t count) noexcept;
@@ -125,7 +122,6 @@ typedef void (AL_APIENTRY*LPALEFFECTIVZDIRECTSOFT)(ALCcontext* context, ALuint e
 typedef void (AL_APIENTRY*LPALEFFECTFVZDIRECTSOFT)(ALCcontext* context, ALuint effect, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETEFFECTIVZDIRECTSOFT)(ALCcontext* context, ALuint effect, ALenum param, ALint* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETEFFECTFVZDIRECTSOFT)(ALCcontext* context, ALuint effect, ALenum param, ALfloat* valptr, std::size_t count) noexcept;
-
 typedef void (AL_APIENTRY*LPALFILTERIVZSOFT)(ALuint filter, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALFILTERFVZSOFT)(ALuint filter, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETFILTERIVZSOFT)(ALuint filter, ALenum param, ALint* valptr, std::size_t count) noexcept;
@@ -134,7 +130,6 @@ typedef void (AL_APIENTRY*LPALFILTERIVZDIRECTSOFT)(ALCcontext* context, ALuint f
 typedef void (AL_APIENTRY*LPALFILTERFVZDIRECTSOFT)(ALCcontext* context, ALuint filter, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETFILTERIVZDIRECTSOFT)(ALCcontext* context, ALuint filter, ALenum param, ALint* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETFILTERFVZDIRECTSOFT)(ALCcontext* context, ALuint filter, ALenum param, ALfloat* valptr, std::size_t count) noexcept;
-
 typedef void (AL_APIENTRY*LPALAUXILIARYEFFECTSLOTIVZSOFT)(ALuint effectslot, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALAUXILIARYEFFECTSLOTFVZSOFT)(ALuint effectslot, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 typedef void (AL_APIENTRY*LPALGETAUXILIARYEFFECTSLOTIVZSOFT)(ALuint effectslot, ALenum param, ALint* valptr, std::size_t count) noexcept;
@@ -152,7 +147,6 @@ void AL_APIENTRY alListenerivzDirectSOFT(ALCcontext* context, ALenum param, ALin
 void AL_APIENTRY alListenerfvzDirectSOFT(ALCcontext* context, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetListenerivzDirectSOFT(ALCcontext* context, ALenum param, ALint* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetListenerfvzDirectSOFT(ALCcontext* context, ALenum param, ALfloat* valptr, std::size_t count) noexcept;
-
 void AL_APIENTRY alBufferivzSOFT(ALuint buffer, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alBufferfvzSOFT(ALuint buffer, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetBufferivzSOFT(ALuint buffer, ALenum param, ALint* valptr, std::size_t count) noexcept;
@@ -163,7 +157,6 @@ void AL_APIENTRY alBufferfvzDirectSOFT(ALCcontext* context, ALuint buffer, ALenu
 void AL_APIENTRY alGetBufferivzDirectSOFT(ALCcontext* context, ALuint buffer, ALenum param, ALint* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetBufferfvzDirectSOFT(ALCcontext* context, ALuint buffer, ALenum param, ALfloat* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetBufferPtrvzDirectSOFT(ALCcontext* context, ALuint buffer, ALenum param, ALvoid** valptr, std::size_t count) noexcept;
-
 void AL_APIENTRY alSourceivzSOFT(ALuint source, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alSourcefvzSOFT(ALuint source, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alSourcedvzSOFT(ALuint source, ALenum param, ALdouble const* valptr, std::size_t count) noexcept;
@@ -180,7 +173,6 @@ void AL_APIENTRY alGetSourceivzDirectSOFT(ALCcontext* context, ALuint source, AL
 void AL_APIENTRY alGetSourcefvzDirectSOFT(ALCcontext* context, ALuint source, ALenum param, ALfloat* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetSourcedvzDirectSOFT(ALCcontext* context, ALuint source, ALenum param, ALdouble* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetSourcei64vzDirectSOFT(ALCcontext* context, ALuint source, ALenum param, ALint64SOFT* valptr, std::size_t count) noexcept;
-
 void AL_APIENTRY alGetBooleanvzSOFT(ALenum pname, ALboolean* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetDoublevzSOFT(ALenum pname, ALdouble* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetFloatvzSOFT(ALenum pname, ALfloat* valptr, std::size_t count) noexcept;
@@ -193,7 +185,6 @@ void AL_APIENTRY alGetFloatvzDirectSOFT(ALCcontext* context, ALenum pname, ALflo
 void AL_APIENTRY alGetIntegervzDirectSOFT(ALCcontext* context, ALenum pname, ALint* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetInteger64vzDirectSOFT(ALCcontext* context, ALenum pname, ALint64SOFT* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetPointervzDirectSOFT(ALCcontext* context, ALenum pname, ALvoid** valptr, std::size_t count) noexcept;
-
 void AL_APIENTRY alEffectivzSOFT(ALuint effect, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alEffectfvzSOFT(ALuint effect, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetEffectivzSOFT(ALuint effect, ALenum param, ALint* valptr, std::size_t count) noexcept;
@@ -202,7 +193,6 @@ void AL_APIENTRY alEffectivzDirectSOFT(ALCcontext* context, ALuint effect, ALenu
 void AL_APIENTRY alEffectfvzDirectSOFT(ALCcontext* context, ALuint effect, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetEffectivzDirectSOFT(ALCcontext* context, ALuint effect, ALenum param, ALint* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetEffectfvzDirectSOFT(ALCcontext* context, ALuint effect, ALenum param, ALfloat* valptr, std::size_t count) noexcept;
-
 void AL_APIENTRY alFilterivzSOFT(ALuint filter, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alFilterfvzSOFT(ALuint filter, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetFilterivzSOFT(ALuint filter, ALenum param, ALint* valptr, std::size_t count) noexcept;
@@ -211,7 +201,6 @@ void AL_APIENTRY alFilterivzDirectSOFT(ALCcontext* context, ALuint filter, ALenu
 void AL_APIENTRY alFilterfvzDirectSOFT(ALCcontext* context, ALuint filter, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetFilterivzDirectSOFT(ALCcontext* context, ALuint filter, ALenum param, ALint* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetFilterfvzDirectSOFT(ALCcontext* context, ALuint filter, ALenum param, ALfloat* valptr, std::size_t count) noexcept;
-
 void AL_APIENTRY alAuxiliaryEffectSlotivzSOFT(ALuint effectslot, ALenum param, ALint const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alAuxiliaryEffectSlotfvzSOFT(ALuint effectslot, ALenum param, ALfloat const* valptr, std::size_t count) noexcept;
 void AL_APIENTRY alGetAuxiliaryEffectSlotivzSOFT(ALuint effectslot, ALenum param, ALint* valptr, std::size_t count) noexcept;

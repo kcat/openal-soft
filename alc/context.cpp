@@ -104,6 +104,7 @@ auto getContextExtensions() noexcept -> std::vector<std::string_view>
         "AL_EXT_STATIC_BUFFER"sv,
         "AL_EXT_STEREO_ANGLES"sv,
         "AL_LOKI_quadriphonic"sv,
+        "AL_SOFTX_array_size_parameters"sv,
         "AL_SOFT_bformat_ex"sv,
         "AL_SOFT_bformat_hoa"sv,
         "AL_SOFT_block_alignment"sv,

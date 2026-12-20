@@ -85,7 +85,7 @@ namespace {
     };
 
     [[nodiscard]] constexpr
-    auto NumValsFromProp(LowpassParam const param) noexcept -> unsigned
+    auto NumValsByProp(LowpassParam const param) noexcept -> unsigned
     {
         switch(param)
         {
@@ -96,7 +96,7 @@ namespace {
         return 0;
     }
     [[nodiscard]] constexpr
-    auto NumValsFromProp(HighpassParam const param) noexcept -> unsigned
+    auto NumValsByProp(HighpassParam const param) noexcept -> unsigned
     {
         switch(param)
         {
@@ -107,7 +107,7 @@ namespace {
         return 0;
     }
     [[nodiscard]] constexpr
-    auto NumValsFromProp(BandpassParam const param) noexcept -> unsigned
+    auto NumValsByProp(BandpassParam const param) noexcept -> unsigned
     {
         switch(param)
         {
@@ -124,7 +124,7 @@ namespace {
         noexcept
     {
         return std::span{vals, count.value_or(
-            al::assign_result{[param]{ return NumValsFromProp(param); }})};
+            al::assign_result{[param]{ return NumValsByProp(param); }})};
     }
 
     template<typename T> [[nodiscard]] constexpr
@@ -311,6 +311,17 @@ enum class FilterParamI : ALenum {
     Type = AL_FILTER_TYPE,
 };
 
+[[nodiscard]] constexpr
+auto NumValsByProp(FilterParamI const param) noexcept -> unsigned
+{
+    switch(param)
+    {
+    case FilterParamI::Type: return 1;
+    }
+    return 0;
+}
+
+
 void InitFilterParams(al::Filter& filter, ALenum const type)
 {
     if(type == AL_FILTER_LOWPASS)
@@ -432,7 +443,7 @@ auto LookupFilter(al::Context& context, ALuint const id) -> al::Filter&
 }
 
 
-void alGenFilters_(al::Context& context, ALsizei n, ALuint *filters) noexcept
+void alGenFilters_(al::Context& context, ALsizei const n, ALuint*const filters) noexcept
 try {
     if(n < 0)
         context.throw_error(AL_INVALID_VALUE, "Generating {} filters", n);
@@ -450,11 +461,11 @@ try {
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alDeleteFilters_(al::Context& context, ALsizei n, const ALuint *filters) noexcept
+void alDeleteFilters_(al::Context& context, ALsizei const n, ALuint const*const filters) noexcept
 try {
     if(n < 0)
         context.throw_error(AL_INVALID_VALUE, "Deleting {} filters", n);
@@ -477,11 +488,11 @@ try {
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-auto alIsFilter_(al::Context& context, ALuint filter) noexcept -> ALboolean
+auto alIsFilter_(al::Context& context, ALuint const filter) noexcept -> ALboolean
 {
     auto& device = *context.mALDevice;
     auto const filterlock = std::lock_guard{device.FilterLock};
@@ -491,8 +502,14 @@ auto alIsFilter_(al::Context& context, ALuint filter) noexcept -> ALboolean
 }
 
 
-void alFilteri_(al::Context& context, ALuint filter, ALenum param, ALint value) noexcept
+void alFilterivzSOFT_(al::Context& context, ALuint const filter, ALenum const param,
+    ALint const*const valptr, std::size_t const count) noexcept
 try {
+    if(!valptr)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
+    auto const values = std::span{valptr, count};
+    auto const CheckSize = GetSizeChecker(context, param, values);
+
     auto& device = *context.mALDevice;
     auto const filterlock = std::lock_guard{device.FilterLock};
 
@@ -500,159 +517,196 @@ try {
     switch(FilterParamI{param})
     {
     case FilterParamI::Type:
-        if(!(value == AL_FILTER_NULL || value == AL_FILTER_LOWPASS
-            || value == AL_FILTER_HIGHPASS || value == AL_FILTER_BANDPASS))
+        CheckSize(1);
+        if(!(values[0] == AL_FILTER_NULL || values[0] == AL_FILTER_LOWPASS
+            || values[0] == AL_FILTER_HIGHPASS || values[0] == AL_FILTER_BANDPASS))
             context.throw_error(AL_INVALID_VALUE, "Invalid filter type {:#04x}",
-                as_unsigned(value));
-        InitFilterParams(alfilt, value);
+                as_unsigned(values[0]));
+        InitFilterParams(alfilt, values[0]);
         return;
     }
 
     /* Call the appropriate handler */
-    std::visit([&context, &alfilt, param, &value](auto&& thunk)
-    { thunk.SetParam(context, alfilt, param, &value, 1); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, values](auto& thunk)
+    { thunk.SetParam(context, alfilt, param, values.data(), values.size()); },
+        alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alFilteriv_(al::Context& context, ALuint filter, ALenum param, const ALint *values) noexcept
+void alFilteri_(al::Context& context, ALuint const filter, ALenum const param, ALint const value)
+    noexcept
+{
+    alFilterivzSOFT_(context, filter, param, &value, 1);
+}
+
+void alFilteriv_(al::Context& context, ALuint const filter, ALenum const param,
+    ALint const*const values) noexcept
 try {
-    switch(FilterParamI{param})
-    {
-    case FilterParamI::Type:
-        alFilteri_(context, filter, param, *values);
-        return;
-    }
+    if(auto const count = NumValsByProp(FilterParamI{param}); count > 0)
+        return alFilterivzSOFT_(context, filter, param, values, count);
+    if(!values)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
     auto& device = *context.mALDevice;
     auto const filterlock = std::lock_guard{device.FilterLock};
 
-    auto& alfilt = LookupFilter(context, filter);
-
     /* Call the appropriate handler */
-    std::visit([&context, &alfilt, param, values](auto&& thunk)
+    auto& alfilt = LookupFilter(context, filter);
+    std::visit([&context, &alfilt, param, values](auto& thunk)
     { thunk.SetParam(context, alfilt, param, values, std::nullopt); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alFilterf_(al::Context& context, ALuint filter, ALenum param, ALfloat value) noexcept
+void alFilterfvzSOFT_(al::Context& context, ALuint const filter, ALenum const param,
+    ALfloat const*const valptr, std::size_t const count) noexcept
 try {
+    if(!valptr)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
+    auto const values = std::span{valptr, count};
+
     auto& device = *context.mALDevice;
     auto const filterlock = std::lock_guard{device.FilterLock};
 
     auto& alfilt = LookupFilter(context, filter);
-
     /* Call the appropriate handler */
-    std::visit([&context, &alfilt, param, &value](auto&& thunk)
-    { thunk.SetParam(context, alfilt, param, &value, 1); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, values](auto& thunk)
+    { thunk.SetParam(context, alfilt, param, values.data(), values.size()); },
+        alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alFilterfv_(al::Context& context, ALuint filter, ALenum param, const ALfloat *values) noexcept
+void alFilterf_(al::Context& context, ALuint const filter, ALenum const param, ALfloat const value)
+    noexcept
+{
+    alFilterfvzSOFT_(context, filter, param, &value, 1);
+}
+
+void alFilterfv_(al::Context& context, ALuint const filter, ALenum const param,
+    ALfloat const* values) noexcept
 try {
     auto& device = *context.mALDevice;
     auto const filterlock = std::lock_guard{device.FilterLock};
 
-    auto& alfilt = LookupFilter(context, filter);
-
     /* Call the appropriate handler */
-    std::visit([&context, &alfilt, param, values](auto&& thunk)
+    auto& alfilt = LookupFilter(context, filter);
+    std::visit([&context, &alfilt, param, values](auto& thunk)
     { thunk.SetParam(context, alfilt, param, values, std::nullopt); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alGetFilteri_(al::Context& context, ALuint filter, ALenum param, ALint *value) noexcept
+void alGetFilterivzSOFT_(al::Context& context, ALuint const filter, ALenum const param,
+    ALint*const valptr, std::size_t const count) noexcept
 try {
+    if(!valptr)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
+    auto const values = std::span{valptr, count};
+    auto const CheckSize = GetSizeChecker(context, param, values);
+
     auto& device = *context.mALDevice;
     auto const filterlock = std::lock_guard{device.FilterLock};
 
     auto const& alfilt = LookupFilter(context, filter);
-
     switch(FilterParamI{param})
     {
-    case FilterParamI::Type: *value = alfilt.mType; return;
+    case FilterParamI::Type: CheckSize(1); values[0] = alfilt.mType; return;
     }
 
     /* Call the appropriate handler */
-    std::visit([&context, &alfilt, param, value](auto&& thunk)
-    { thunk.GetParam(context, alfilt, param, value, 1); }, alfilt.mTypeVariant);
+    std::visit([&context, &alfilt, param, values](auto& thunk)
+    { thunk.GetParam(context, alfilt, param, values.data(), values.size()); },
+        alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alGetFilteriv_(al::Context& context, ALuint filter, ALenum param, ALint *values) noexcept
+void alGetFilteri_(al::Context& context, ALuint const filter, ALenum const param,
+    ALint*const value) noexcept
+{
+    alGetFilterivzSOFT_(context, filter, param, value, 1);
+}
+
+void alGetFilteriv_(al::Context& context, ALuint const filter, ALenum const param, ALint*const values) noexcept
 try {
-    switch(FilterParamI{param})
-    {
-    case FilterParamI::Type:
-        alGetFilteri_(context, filter, param, values);
-        return;
-    }
+    if(auto const count = NumValsByProp(FilterParamI{param}); count > 0)
+        return alGetFilterivzSOFT_(context, filter, param, values, count);
+    if(!values)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
 
     auto& device = *context.mALDevice;
     auto const filterlock = std::lock_guard{device.FilterLock};
 
-    auto const& alfilt = LookupFilter(context, filter);
-
     /* Call the appropriate handler */
-    std::visit([&context, &alfilt, param, values](auto&& thunk)
+    auto const& alfilt = LookupFilter(context, filter);
+    std::visit([&context, &alfilt, param, values](auto& thunk)
     { thunk.GetParam(context, alfilt, param, values, std::nullopt); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alGetFilterf_(al::Context& context, ALuint filter, ALenum param, ALfloat *value) noexcept
+void alGetFilterfvzSOFT_(al::Context& context, ALuint const filter, ALenum const param,
+    ALfloat*const valptr, std::size_t const count) noexcept
 try {
+    if(!valptr)
+        context.throw_error(AL_INVALID_VALUE, "NULL pointer");
+    auto const values = std::span{valptr, count};
+
     auto& device = *context.mALDevice;
     auto const filterlock = std::lock_guard{device.FilterLock};
 
-    auto const& alfilt = LookupFilter(context, filter);
-
     /* Call the appropriate handler */
-    std::visit([&context, &alfilt, param, value](auto&& thunk)
-    { thunk.GetParam(context, alfilt, param, value, 1); }, alfilt.mTypeVariant);
+    auto const& alfilt = LookupFilter(context, filter);
+    std::visit([&context, &alfilt, param, values](auto& thunk)
+    { thunk.GetParam(context, alfilt, param, values.data(), values.size()); },
+        alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
-void alGetFilterfv_(al::Context& context, ALuint filter, ALenum param, ALfloat *values) noexcept
+void alGetFilterf_(al::Context& context, ALuint const filter, ALenum const param,
+    ALfloat*const value) noexcept
+{
+    alGetFilterfvzSOFT_(context, filter, param, value, 1);
+}
+
+void alGetFilterfv_(al::Context& context, ALuint const filter, ALenum const param,
+    ALfloat*const values) noexcept
 try {
     auto& device = *context.mALDevice;
     auto const filterlock = std::lock_guard{device.FilterLock};
 
-    auto const& alfilt = LookupFilter(context, filter);
-
     /* Call the appropriate handler */
-    std::visit([&context, &alfilt, param, values](auto&& thunk)
+    auto const& alfilt = LookupFilter(context, filter);
+    std::visit([&context, &alfilt, param, values](auto& thunk)
     { thunk.GetParam(context, alfilt, param, values, std::nullopt); }, alfilt.mTypeVariant);
 }
 catch(al::base_exception&) {
 }
-catch(std::exception &e) {
+catch(std::exception& e) {
     ERR("Caught exception: {}", e.what());
 }
 
@@ -663,13 +717,17 @@ DECL_FUNC(AL_API, void, alDeleteFilters, ALsizei,n, const ALuint*,filters)
 DECL_FUNC(AL_API, ALboolean, alIsFilter, ALuint,filter)
 
 DECL_FUNC(AL_API, void, alFilteri, ALuint,filter, ALenum,param, ALint,value)
-DECL_FUNC(AL_API, void, alFilteriv, ALuint,filter, ALenum,param, const ALint*,values)
+DECL_FUNC(AL_API, void, alFilteriv, ALuint,filter, ALenum,param, ALint const*,values)
+DECL_FUNCEXT(AL_API, void, alFilterivz,SOFT, ALuint,filter, ALenum,param, ALint const*,valptr, std::size_t,count)
 DECL_FUNC(AL_API, void, alFilterf, ALuint,filter, ALenum,param, ALfloat,value)
-DECL_FUNC(AL_API, void, alFilterfv, ALuint,filter, ALenum,param, const ALfloat*,values)
+DECL_FUNC(AL_API, void, alFilterfv, ALuint,filter, ALenum,param, ALfloat const*,values)
+DECL_FUNCEXT(AL_API, void, alFilterfvz,SOFT, ALuint,filter, ALenum,param, ALfloat const*,valptr, std::size_t,count)
 DECL_FUNC(AL_API, void, alGetFilteri, ALuint,filter, ALenum,param, ALint*,value)
 DECL_FUNC(AL_API, void, alGetFilteriv, ALuint,filter, ALenum,param, ALint*,values)
+DECL_FUNCEXT(AL_API, void, alGetFilterivz,SOFT, ALuint,filter, ALenum,param, ALint*,valptr, std::size_t,count)
 DECL_FUNC(AL_API, void, alGetFilterf, ALuint,filter, ALenum,param, ALfloat*,value)
 DECL_FUNC(AL_API, void, alGetFilterfv, ALuint,filter, ALenum,param, ALfloat*,values)
+DECL_FUNCEXT(AL_API, void, alGetFilterfvz,SOFT, ALuint,filter, ALenum,param, ALfloat*,valptr, std::size_t,count)
 
 
 void al::Filter::SetName(al::Context& context, ALuint const id, std::string_view const name)

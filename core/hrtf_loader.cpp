@@ -181,14 +181,14 @@ constexpr auto fixsign(T value) noexcept -> T
 }
 
 template<typename T, size_t num_bits=sizeof(T)*8>
-auto readle(std::istream &data) -> T
+auto readle(std::istream& data) -> T
 {
     static_assert((num_bits&7) == 0, "num_bits must be a multiple of 8");
     static_assert(num_bits <= sizeof(T)*8, "num_bits is too large for the type");
 
     alignas(T) auto ret = std::array<char,sizeof(T)>{};
     if(!data.read(ret.data(), num_bits/8))
-        return static_cast<T>(EOF);
+        return static_cast<T>(std::istream::traits_type::eof());
     if constexpr(std::endian::native == std::endian::big)
         std::reverse(ret.begin(), ret.end());
 

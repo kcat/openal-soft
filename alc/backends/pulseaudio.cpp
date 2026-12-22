@@ -36,7 +36,6 @@ import core.device;
 import core.logging;
 import dlopennote;
 import gsl;
-import opthelpers;
 #include "dlopennote_macros.hpp"
 
 #else

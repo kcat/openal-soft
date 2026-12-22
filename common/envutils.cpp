@@ -11,7 +11,6 @@ import common.stdext;
 
 #if defined(_WIN32)
 import alstring;
-import opthelpers;
 #endif
 
 #else

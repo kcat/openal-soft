@@ -83,7 +83,6 @@ import core.devformat;
 import core.device;
 import core.logging;
 import gsl;
-import opthelpers;
 import ringbuffer;
 #include "opthelper_macros.hpp"
 

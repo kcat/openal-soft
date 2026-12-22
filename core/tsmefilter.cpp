@@ -10,7 +10,6 @@ import common.stdext;
 import core.allpass_conv;
 import core.allpass_iir;
 import core.tsmefilter;
-import opthelpers;
 import pffft;
 import phase_shifter;
 #include "opthelper_macros.hpp"

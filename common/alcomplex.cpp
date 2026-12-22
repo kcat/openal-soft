@@ -8,7 +8,6 @@ import common.std;
 import common.stdext;
 
 import gsl;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 #else

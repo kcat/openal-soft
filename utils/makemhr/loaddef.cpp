@@ -33,13 +33,11 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 
 import alstring;
-import bit;
-import filesystem;
 import fmtlib;
 import gsl;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 #else

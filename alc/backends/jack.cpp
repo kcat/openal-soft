@@ -38,7 +38,6 @@ import core.helpers;
 import core.logging;
 import dlopennote;
 import gsl;
-import opthelpers;
 import ringbuffer;
 #include "dlopennote_macros.hpp"
 #include "opthelper_macros.hpp"

@@ -10,7 +10,6 @@ import common.std;
 import common.stdext;
 
 import core.filters.splitter;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 #else

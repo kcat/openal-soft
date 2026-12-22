@@ -3,14 +3,13 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 #include "openal_apientry.h"
 
 import alsoft.router;
 import alstring;
 import gsl;
-import opthelpers;
-import zudl;
 
 #else
 

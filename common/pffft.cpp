@@ -107,7 +107,6 @@ import common.stdext;
 import fmtlib;
 #endif
 import gsl;
-import opthelpers;
 import pffft;
 #include "opthelper_macros.hpp"
 

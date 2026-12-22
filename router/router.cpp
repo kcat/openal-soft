@@ -8,15 +8,12 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal.alc;
 
 import alsoft.router;
 import alstring;
-import envutils;
-import filesystem;
-import format;
 import gsl;
-import opthelpers;
 
 #else
 

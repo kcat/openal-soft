@@ -39,7 +39,6 @@ import core.logging;
 import core.mixer.defs;
 import core.voice;
 import gsl;
-import opthelpers;
 #if ALSOFT_EAX
 import eax.alapi;
 #endif // ALSOFT_EAX

@@ -61,7 +61,6 @@ import core.storage_formats;
 import core.uhjfilter;
 import core.voice;
 import gsl;
-import opthelpers;
 import vecmat;
 #include "opthelper_macros.hpp"
 

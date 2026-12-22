@@ -56,7 +56,6 @@ import core.storage_formats;
 import core.voice;
 import gsl;
 import intrusive_ptr;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 #else

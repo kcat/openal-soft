@@ -81,7 +81,6 @@ import flexarray;
 import fmtlib;
 import gsl;
 import intrusive_ptr;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 #if ALSOFT_EAX

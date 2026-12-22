@@ -40,7 +40,6 @@ import core.mixer.defs;
 import core.mixparams;
 import gsl;
 import intrusive_ptr;
-import opthelpers;
 import vector;
 #include "opthelper_macros.hpp"
 

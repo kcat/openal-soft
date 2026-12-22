@@ -58,7 +58,6 @@ import alhelpers;
 import alstring;
 import fmtlib;
 import gsl;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 /* AL_APIENTRY is needed, but not exported from the module. */

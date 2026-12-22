@@ -36,7 +36,6 @@ import almalloc;
 import core.except;
 import core.logging;
 import gsl;
-import opthelpers;
 
 #else
 

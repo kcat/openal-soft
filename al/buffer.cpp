@@ -51,7 +51,6 @@ import core.logging;
 import core.storage_formats;
 import core.voice;
 import gsl;
-import opthelpers;
 import vector;
 #if ALSOFT_EAX
 import eax.alapi;

@@ -15,6 +15,7 @@ export import filesystem;
 export import format;
 export import inout_ptr;
 export import numeric;
+export import opthelpers;
 export import spanstream;
 export import zstring_view;
 export import zudl;

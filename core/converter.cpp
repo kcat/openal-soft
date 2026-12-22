@@ -17,7 +17,6 @@ import core.fpu_ctrl;
 import core.mixer.defs;
 import flexarray;
 import gsl;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 #else

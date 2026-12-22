@@ -72,7 +72,6 @@ import alhelpers;
 import alstring;
 import fmtlib;
 import gsl;
-import opthelpers;
 
 #else
 

@@ -14,7 +14,6 @@ import alc.events;
 import backends.base;
 import core.logging;
 import gsl;
-import opthelpers;
 
 #else
 

@@ -29,8 +29,6 @@ import core.storage_formats;
 import core.uhjfilter;
 import core.voice;
 import gsl;
-import opthelpers;
-import zudl;
 #include "opthelper_macros.hpp"
 
 #else

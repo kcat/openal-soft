@@ -31,7 +31,6 @@ import core.storage_formats;
 import core.uhjfilter;
 import gsl;
 import intrusive_ptr;
-import opthelpers;
 import pffft;
 import vecmat;
 import vector;

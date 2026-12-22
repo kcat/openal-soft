@@ -53,7 +53,6 @@ import core.mixparams;
 import core.tsmefilter;
 import core.uhjfilter;
 import gsl;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 #else

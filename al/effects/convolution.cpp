@@ -5,14 +5,12 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import common.stdext;
 import openal;
 
 import al.effects.handlers;
 import alc.context;
 import core.effects.base;
-import numeric;
-import opthelpers;
-import zudl;
 
 #else
 

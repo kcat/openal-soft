@@ -57,7 +57,6 @@ import core.fpu_ctrl;
 import core.logging;
 import gsl;
 import intrusive_ptr;
-import opthelpers;
 
 #else
 

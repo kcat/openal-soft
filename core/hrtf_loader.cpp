@@ -13,7 +13,6 @@ import core.logging;
 import core.mixer.hrtfdefs;
 import fmtlib;
 import gsl;
-import opthelpers;
 #include "opthelper_macros.hpp"
 
 #else

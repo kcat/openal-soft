@@ -32,7 +32,6 @@ import core.logging;
 import fmtlib;
 import gsl;
 import intrusive_ptr;
-import opthelpers;
 import ringbuffer;
 import vecmat;
 

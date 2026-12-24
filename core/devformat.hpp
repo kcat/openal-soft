@@ -2,6 +2,7 @@
 #define CORE_DEVFORMAT_HPP
 
 #include <cstdint>
+#include <stdexcept>
 #include <string_view>
 
 
@@ -48,6 +49,20 @@ enum class Channel : std::uint8_t {
 
     Max = Aux15
 };
+[[nodiscard]] consteval
+auto ChannelLabelCount() -> std::uint8_t
+{ return std::uint8_t{static_cast<std::uint8_t>(Channel::Aux15) + 1}; }
+
+[[nodiscard]] constexpr
+auto ChannelAuxIndex(unsigned const idx) -> Channel
+{
+    auto constexpr maxaux = unsigned{static_cast<std::uint8_t>(Channel::Aux15)
+        - static_cast<std::uint8_t>(Channel::Aux0)};
+    if(idx > maxaux)
+        throw std::out_of_range{"Aux channel index out of range"};
+    return static_cast<Channel>(static_cast<std::uint8_t>(Channel::Aux0) + idx);
+}
+
 
 /* Device formats */
 enum class DevFmtType : std::uint8_t {

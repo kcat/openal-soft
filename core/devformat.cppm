@@ -6,6 +6,9 @@ export module core.devformat;
 
 export {
     using ::Channel;
+    using ::ChannelLabelCount;
+    using ::ChannelAuxIndex;
+
     using ::DevFmtType;
     using ::DevFmtChannels;
     using ::MaxOutputChannels;

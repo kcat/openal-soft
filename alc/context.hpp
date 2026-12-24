@@ -100,6 +100,7 @@ struct Context final : ALCcontext, intrusive_ref<Context,ContextDeleter>, Contex
 
     DistanceModel mDistanceModel{DistanceModel::Default};
     bool mSourceDistanceModel{false};
+    const bool mPreserveChannelLayout;
 
     float mDopplerFactor{1.0f};
     float mDopplerVelocity{1.0f};

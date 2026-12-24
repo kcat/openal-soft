@@ -187,6 +187,8 @@ auto Context::Create(const gsl::not_null<intrusive_ptr<Device>> &device,
 Context::Context(gsl::not_null<intrusive_ptr<Device>> const& device, ContextFlagBitset const flags)
     : ContextBase{*device}, mALDevice{device}, mContextFlags{flags}
     , mDebugEnabled{flags.test(ContextFlags::DebugBit)}
+    , mPreserveChannelLayout{device->configValue<bool>("game_compat"sv,
+        "preserve-channel-layout"sv).value_or(false)}
 {
     mDebugGroups.emplace_back(al::debug_defaults);
 }

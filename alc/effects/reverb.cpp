@@ -641,6 +641,9 @@ struct ReverbState final : EffectState {
 
     std::array<float, MaxAmbiOrder+1> mOrderScales{};
 
+    float mCurrentGain{1.0f};
+    float mTargetGain{1.0f};
+
     bool mUpmixOutput{false};
 
 
@@ -728,6 +731,42 @@ struct ReverbState final : EffectState {
     void mixOut(ReverbPipeline &pipeline, std::span<FloatBufferLine> const samplesOut,
         std::size_t const todo)
     {
+        if(mCurrentGain != 1.0f || mTargetGain != 1.0f)
+        {
+            const auto gain0 = mCurrentGain;
+            const auto gain1 = mTargetGain;
+            const auto scale = [gain0,gain1,todo](std::span<FloatBufferLine, NUM_LINES> const lines)
+            {
+                if(gain0 == gain1)
+                {
+                    for(auto &line : lines)
+                    {
+                        const auto span = std::span{line}.first(todo);
+                        std::ranges::transform(span, span.begin(),
+                            [gain0](float const s) noexcept { return s * gain0; });
+                    }
+                }
+                else
+                {
+                    const auto gainStep = (gain1 - gain0) / static_cast<float>(todo);
+                    for(auto &line : lines)
+                    {
+                        auto gain = gain0;
+                        const auto span = std::span{line}.first(todo);
+                        std::ranges::transform(span, span.begin(),
+                            [gainStep,&gain](float const s) noexcept
+                        {
+                            const auto out = s * gain;
+                            gain += gainStep;
+                            return out;
+                        });
+                    }
+                }
+            };
+            scale(mEarlySamples);
+            scale(mLateSamples);
+        }
+
         if(mUpmixOutput)
             MixOutAmbiUp(pipeline, samplesOut, todo);
         else
@@ -1271,7 +1310,8 @@ void ReverbState::update(ContextBase const *const context, EffectSlotBase const 
     const auto hfDecayTime = std::clamp(reverbprops.DecayTime*hfRatio, MinDecayTime, MaxDecayTime);
 
     /* Determine if a full update is required. */
-    const auto fullUpdate = mPipelineState == DeviceClear ||
+    const auto wasClear = mPipelineState == DeviceClear;
+    const auto fullUpdate = wasClear ||
         /* Density is essentially a master control for the feedback delays, so
          * changes the offsets of many delay lines.
          */
@@ -1320,10 +1360,12 @@ void ReverbState::update(ContextBase const *const context, EffectSlotBase const 
 
     /* Update early and late 3D panning. */
     mOutTarget = target.Main->Buffer;
-    const auto gain = slot->Gain * ReverbBoost;
+    mTargetGain = slot->Gain;
+    if(wasClear)
+        mCurrentGain = mTargetGain;
     pipeline.update3DPanning(reverbprops.ReflectionsPan, reverbprops.LateReverbPan,
-        reverbprops.ReflectionsGain*gain, reverbprops.LateReverbGain*gain, mUpmixOutput,
-        target.Main);
+        reverbprops.ReflectionsGain*ReverbBoost, reverbprops.LateReverbGain*ReverbBoost,
+        mUpmixOutput, target.Main);
 
     /* Calculate the master filters */
     auto const hf0norm = std::min(reverbprops.HFReference/frequency, 0.49f);
@@ -1911,6 +1953,7 @@ void ReverbState::process(std::size_t const samplesToDo,
         }
     }
 
+    mCurrentGain = mTargetGain;
     mOffset = offset + samplesToDo;
 }
 

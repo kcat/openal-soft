@@ -1,6 +1,7 @@
 module;
 
-#if defined(_MSC_VER) && _MSC_VER > 1944 && _MSC_VER <= 1952
+/* HACK: MSVC 19.44 and 19.52 seem to have issues using modules here. */
+#if defined(_MSC_VER) && _MSC_VER <= 1952
 #include <iostream>
 #include <stdexcept>
 #include <span>

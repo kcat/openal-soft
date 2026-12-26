@@ -694,6 +694,14 @@
 ##
 [game_compat]
 
+## preserve-channel-layout:
+#  Route stereo and surround channels to matching speakers and remix missing
+#  channels where supported. LFE may be discarded. Only the direct path is
+#  affected. Explicit direct-channel settings (including off), forced
+#  spatialization and non-default stereo angles take precedence.
+#  May bypass headphone virtualization. Enable per game. Defaults to false.
+#preserve-channel-layout = false
+
 ## default-error: (global)
 #  An error value returned by alGetError when there's no current context. The
 #  default value is AL_INVALID_OPERATION, which lets the caller know the

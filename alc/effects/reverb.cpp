@@ -442,8 +442,10 @@ struct EarlyReflections {
     struct OutGains {
         std::array<float, MaxAmbiChannels> Current{};
         std::array<float, MaxAmbiChannels> Target{};
+        std::array<float, MaxAmbiChannels> PreGainTarget{};
 
-        void clear() noexcept NONBLOCKING { Current.fill(0.0f); Target.fill(0.0); }
+        void clear() noexcept NONBLOCKING
+        { Current.fill(0.0f); Target.fill(0.0f); PreGainTarget.fill(0.0f); }
     };
     std::array<OutGains,NUM_LINES> Gains{};
 
@@ -505,8 +507,10 @@ struct LateReverb {
     struct OutGains {
         std::array<float, MaxAmbiChannels> Current{};
         std::array<float, MaxAmbiChannels> Target{};
+        std::array<float, MaxAmbiChannels> PreGainTarget{};
 
-        void clear() noexcept NONBLOCKING { Current.fill(0.0f); Target.fill(0.0); }
+        void clear() noexcept NONBLOCKING
+        { Current.fill(0.0f); Target.fill(0.0f); PreGainTarget.fill(0.0f); }
     };
     std::array<OutGains,NUM_LINES> Gains{};
 
@@ -1238,14 +1242,14 @@ void ReverbPipeline::update3DPanning(std::span<float const, 3> const Reflections
     std::ignore = std::ranges::mismatch(get_coeffs(EarlyA2B, earlymat), mEarly.Gains,
         [mainMix,earlyGain](const auto &coeffs, EarlyReflections::OutGains &earlygains)
     {
-        ComputePanGains(mainMix, coeffs, earlyGain, earlygains.Target);
+        ComputePanGains(mainMix, coeffs, earlyGain, earlygains.PreGainTarget);
         return true;
     });
 
     std::ignore = std::ranges::mismatch(get_coeffs(LateA2B, latemat), mLate.Gains,
         [mainMix,lateGain](const auto &coeffs, LateReverb::OutGains &lategains)
     {
-        ComputePanGains(mainMix, coeffs, lateGain, lategains.Target);
+        ComputePanGains(mainMix, coeffs, lateGain, lategains.PreGainTarget);
         return true;
     });
 }
@@ -1320,10 +1324,18 @@ void ReverbState::update(ContextBase const *const context, EffectSlotBase const 
 
     /* Update early and late 3D panning. */
     mOutTarget = target.Main->Buffer;
-    const auto gain = slot->Gain * ReverbBoost;
     pipeline.update3DPanning(reverbprops.ReflectionsPan, reverbprops.LateReverbPan,
-        reverbprops.ReflectionsGain*gain, reverbprops.LateReverbGain*gain, mUpmixOutput,
-        target.Main);
+        reverbprops.ReflectionsGain*ReverbBoost, reverbprops.LateReverbGain*ReverbBoost,
+        mUpmixOutput, target.Main);
+    const auto slotGain = slot->Gain;
+    const auto scaleGain = [slotGain](float const g) noexcept -> float { return g * slotGain; };
+    for(auto &pl : mPipelines)
+    {
+        for(auto &gains : pl.mEarly.Gains)
+            std::ranges::transform(gains.PreGainTarget, gains.Target.begin(), scaleGain);
+        for(auto &gains : pl.mLate.Gains)
+            std::ranges::transform(gains.PreGainTarget, gains.Target.begin(), scaleGain);
+    }
 
     /* Calculate the master filters */
     auto const hf0norm = std::min(reverbprops.HFReference/frequency, 0.49f);

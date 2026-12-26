@@ -2,6 +2,15 @@
 #include "config.h"
 
 #if HAVE_CXXMODULES
+/* HACK: MSVC 19.44.35219.0 seems to have an internal compiler error later when
+ * instantiating some templates for ranges, when those templates are defined
+ * through the common.std module. Try to work around it by including the header
+ * directly first.
+ */
+#if defined(_MSC_VER) && _MSC_VER < 1952
+#include <ranges>
+#endif
+
 import common.std;
 import common.stdext;
 import openal;

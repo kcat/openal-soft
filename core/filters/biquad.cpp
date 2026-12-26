@@ -62,20 +62,16 @@ auto BiquadFilter::updateState(bool const is_diff) noexcept NONBLOCKING
         break;
 
     case State::Normal:
-        if(is_diff)
+        if(mCounter > 0)
         {
-            mState = State::Fading;
-            mCounter = gsl::narrow_cast<std::uint16_t>(InterpSteps*SamplesPerStep
-                + SamplesPerStepMask);
+            if(is_diff != false)
+                mCounter = gsl::narrow_cast<std::uint16_t>((InterpSteps*SamplesPerStep)
+                    | (mCounter&SamplesPerStepMask));
         }
+        else if(is_diff != false)
+            mCounter = std::uint16_t{(InterpSteps*SamplesPerStep) | SamplesPerStepMask};
         else
             mCurrentCoeffs = mTargetCoeffs;
-        break;
-
-    case State::Fading:
-        if(is_diff)
-            mCounter = gsl::narrow_cast<std::uint16_t>((InterpSteps*SamplesPerStep)
-                | (mCounter&SamplesPerStepMask));
         break;
     }
 }
@@ -210,7 +206,7 @@ auto BiquadFilter::process(std::span<float const> src, std::span<float> dst) noe
         mState = State::Normal;
         mCounter = 0;
     }
-    else if(mState == State::Fading)
+    else if(mCounter > 0)
     {
         auto counter = mCounter / SamplesPerStep;
         auto steprem = std::size_t{mCounter&SamplesPerStepMask} + 1;
@@ -222,8 +218,7 @@ auto BiquadFilter::process(std::span<float const> src, std::span<float> dst) noe
             steprem -= td;
             if(steprem)
             {
-                mCounter = gsl::narrow_cast<std::uint16_t>((SamplesPerStep - steprem)
-                    | (counter*SamplesPerStep));
+                mCounter = gsl::narrow_cast<std::uint16_t>((counter*SamplesPerStep) | (steprem-1));
                 return;
             }
 
@@ -256,7 +251,7 @@ auto BiquadFilter::process(std::span<float const> src, std::span<float> dst) noe
         }
     }
 
-    if(mState == State::Normal)
+    if(not src.empty())
         processStep(src, dst);
 }
 
@@ -310,16 +305,10 @@ void BiquadFilter::dualProcess(BiquadFilter& other, std::span<float const> src,
         other.mCounter = 0;
     }
 
-    if(mState == State::Fading or other.mState == State::Fading)
+    if(auto const maxcounter = std::max(mCounter, other.mCounter))
     {
-        auto counter = mState == State::Fading ? mCounter/SamplesPerStep : 0u;
-        auto steprem = mState == State::Fading ? std::size_t{mCounter&SamplesPerStepMask}+1
-            : std::size_t{0};
-        if(other.mState == State::Fading)
-        {
-            counter = std::max(other.mCounter/SamplesPerStep, counter);
-            steprem = std::max(std::size_t{other.mCounter&SamplesPerStepMask}+1, steprem);
-        }
+        auto counter = maxcounter / SamplesPerStep;
+        auto steprem = std::size_t{maxcounter&SamplesPerStepMask} + 1;
 
         while(counter > 0)
         {
@@ -330,9 +319,8 @@ void BiquadFilter::dualProcess(BiquadFilter& other, std::span<float const> src,
             if(steprem)
             {
                 counter = (counter*SamplesPerStep) | gsl::narrow_cast<unsigned>(steprem-1);
-                mCounter = gsl::narrow_cast<std::uint16_t>(counter * (mState == State::Fading));
-                other.mCounter = gsl::narrow_cast<std::uint16_t>(counter
-                    * (other.mState == State::Fading));
+                mCounter = gsl::narrow_cast<std::uint16_t>(counter * (mCounter > 0));
+                other.mCounter = gsl::narrow_cast<std::uint16_t>(counter * (other.mCounter > 0));
                 return;
             }
             steprem = SamplesPerStep;
@@ -372,9 +360,8 @@ void BiquadFilter::dualProcess(BiquadFilter& other, std::span<float const> src,
             if(src.empty())
             {
                 counter = (counter*SamplesPerStep) | SamplesPerStepMask;
-                mCounter = gsl::narrow_cast<std::uint16_t>(counter * (mState == State::Fading));
-                other.mCounter = gsl::narrow_cast<std::uint16_t>(counter
-                    * (other.mState == State::Fading));
+                mCounter = gsl::narrow_cast<std::uint16_t>(counter * (mCounter > 0));
+                other.mCounter = gsl::narrow_cast<std::uint16_t>(counter * (other.mCounter > 0));
                 return;
             }
         }

@@ -43,7 +43,6 @@ class BiquadFilter {
     enum class State : std::uint8_t {
         Initial,
         Normal,
-        Fading,
     };
 
     struct Coefficients {

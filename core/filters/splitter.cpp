@@ -89,7 +89,7 @@ void BandSplitter::processHfScale(std::span<float const> const input, std::span<
         /* Low-pass sample processing. */
         auto const d0 = (in - lp_z1) * lp_coeff;
         auto const lp_y0 = lp_z1 + d0;
-        lp_z1 = lp_y0 + d0*lp_coeff;
+        lp_z1 = lp_y0 + d0;
 
         auto const d1 = (lp_y0 - lp_z2) * lp_coeff;
         auto const lp_y1 = lp_z2 + d1;

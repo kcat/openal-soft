@@ -130,9 +130,10 @@ public:
      * the Shelf and Peaking filter types.
      * \param bandwidth Normalized bandwidth of the transition band.
      */
-    void setParamsFromBandwidth(BiquadType const type, float const f0norm, float const gain,
+    void setParamsFromBandwidth(BiquadType const type, float f0norm, float const gain,
         float const bandwidth) noexcept NONBLOCKING
     {
+        f0norm = std::min(f0norm, 0.49f);
         setParams(type, f0norm, gain, rcpQFromBandwidth(f0norm, bandwidth));
     }
 

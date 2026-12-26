@@ -257,6 +257,8 @@ auto AmbDecConf::load(std::string_view const fname) noexcept -> al::expected<voi
                 return make_error(linenum, "Matrix defined without a speaker count");
             if(!ChanMask)
                 return make_error(linenum, "Matrix defined without a channel mask");
+            if(!FreqBands)
+                return make_error(linenum, "Matrix defined without a frequency band count");
 
             if(Matrix.empty())
             {

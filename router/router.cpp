@@ -41,28 +41,6 @@ namespace {
 
 using namespace std::string_view_literals;
 
-/* C++23 has this... */
-struct contains_fn_ {
-    template<std::input_iterator I, std::sentinel_for<I> S, typename T,
-        typename Proj=std::identity>
-        requires std::indirect_binary_predicate<std::ranges::equal_to, std::projected<I, Proj>,
-            const T*>
-    constexpr auto operator()(I first, S last, const T& value, Proj proj={}) const -> bool
-    {
-        return std::ranges::find(std::move(first), last, value, proj) != last;
-    }
-
-    template<std::ranges::input_range R, typename T, typename Proj=std::identity>
-        requires std::indirect_binary_predicate<std::ranges::equal_to,
-            std::projected<std::ranges::iterator_t<R>, Proj>, const T*>
-    constexpr auto operator()(R&& r, const T& value, Proj proj={}) const -> bool
-    {
-        const auto last = std::ranges::end(r);
-        return std::ranges::find(std::ranges::begin(r), last, value, proj) != last;
-    }
-};
-inline constexpr auto contains =  contains_fn_{};
-
 [[nodiscard]] constexpr
 auto get_strview(std::ranges::contiguous_range auto&& str) noexcept
 { return std::basic_string_view{std::ranges::begin(str), std::ranges::find(str, '\0')}; }
@@ -74,13 +52,13 @@ auto gRejectList = std::vector<std::wstring>{};
 
 void AddModule(HMODULE const module, std::wstring_view const name)
 {
-    if(contains(DriverList, module, &DriverIface::Module))
+    if(std::ranges::find(DriverList, module, &DriverIface::Module) != DriverList.end())
     {
         TRACE("Skipping already-loaded module {}", decltype(std::declval<void*>()){module});
         FreeLibrary(module);
         return;
     }
-    if(contains(DriverList, name, &DriverIface::Name))
+    if(std::ranges::find(DriverList, name, &DriverIface::Name) != DriverList.end())
     {
         TRACE("Skipping similarly-named module {}", wstr_to_utf8(name));
         FreeLibrary(module);

@@ -289,13 +289,13 @@ void SendSourceStoppedEvent(ContextBase const& context, unsigned const id)
 }
 
 
-auto DoFilters(BiquadInterpFilter& lpfilter, BiquadInterpFilter& hpfilter,
+auto DoFilters(BiquadFilter& lpfilter, BiquadFilter& hpfilter,
     std::span<float, BufferLineSize> const dst LIFETIMEBOUND,
     std::span<float const> const src LIFETIMEBOUND, bool const active) -> std::span<float const>
 {
     if(active)
     {
-        DualBiquadInterp{lpfilter, hpfilter}.process(src, dst);
+        DualBiquad{lpfilter, hpfilter}.process(src, dst);
         return dst.first(src.size());
     }
     lpfilter.clear();

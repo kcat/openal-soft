@@ -32,16 +32,15 @@ namespace {
  * coefficients. More steps create a smoother transition, but increases the
  * amount of time to reach the target coefficients.
  */
-constexpr auto InterpSteps = 8;
+constexpr auto InterpSteps = 8u;
 /* The number of sample frames to process for each interpolation step. More
  * sample frames improve performance, but increases the amount of time to reach
  * the target coefficients.
  */
-constexpr auto SamplesPerStep = 32;
-constexpr auto SamplesPerStepMask = SamplesPerStep-1;
+constexpr auto SamplesPerStep = 32u;
+constexpr auto SamplesPerStepMask = SamplesPerStep - 1u;
 
-static_assert(std::has_single_bit(unsigned{SamplesPerStep}),
-    "SamplesPerStep must be a power of 2");
+static_assert(std::has_single_bit(SamplesPerStep), "SamplesPerStep must be a power of 2");
 
 /* Sets dst to the given value, returns true if it's meaningfully different. */
 [[nodiscard]]
@@ -55,8 +54,34 @@ auto check_set(float &dst, float const value) noexcept NONBLOCKING -> bool
 } // namespace
 
 
-auto BiquadFilter::SetParams(BiquadType const type, float const f0norm, float gain,
-    float const rcpQ, Coefficients &coeffs) noexcept NONBLOCKING -> bool
+auto BiquadFilter::updateState(bool const is_diff) noexcept NONBLOCKING
+{
+    switch(mState)
+    {
+    case State::Initial:
+        break;
+
+    case State::Normal:
+        if(is_diff)
+        {
+            mState = State::Fading;
+            mCounter = gsl::narrow_cast<std::uint16_t>(InterpSteps*SamplesPerStep
+                + SamplesPerStepMask);
+        }
+        else
+            mCurrentCoeffs = mTargetCoeffs;
+        break;
+
+    case State::Fading:
+        if(is_diff)
+            mCounter = gsl::narrow_cast<std::uint16_t>((InterpSteps*SamplesPerStep)
+                | (mCounter&SamplesPerStepMask));
+        break;
+    }
+}
+
+auto BiquadFilter::setParams(BiquadType const type, float const f0norm, float gain,
+    float const rcpQ) noexcept NONBLOCKING -> void
 {
     /* HACK: Limit gain to -100dB. This shouldn't ever happen, all callers
      * already clamp to minimum of 0.001, or have a limited range of values
@@ -130,64 +155,31 @@ auto BiquadFilter::SetParams(BiquadType const type, float const f0norm, float ga
         break;
     }
 
-    auto is_diff = check_set(coeffs.mB0, b[0] / a[0]);
-    is_diff |= check_set(coeffs.mB1, b[1] / a[0]);
-    is_diff |= check_set(coeffs.mB2, b[2] / a[0]);
-    is_diff |= check_set(coeffs.mA1, a[1] / a[0]);
-    is_diff |= check_set(coeffs.mA2, a[2] / a[0]);
-    return is_diff;
+    auto is_diff = check_set(mTargetCoeffs.mB0, b[0] / a[0]);
+    is_diff |= check_set(mTargetCoeffs.mB1, b[1] / a[0]);
+    is_diff |= check_set(mTargetCoeffs.mB2, b[2] / a[0]);
+    is_diff |= check_set(mTargetCoeffs.mA1, a[1] / a[0]);
+    is_diff |= check_set(mTargetCoeffs.mA2, a[2] / a[0]);
+    updateState(is_diff);
 }
 
-void BiquadInterpFilter::setParams(BiquadType const type, float const f0norm, float const gain,
-    float const rcpQ) noexcept NONBLOCKING
-{
-    if(!SetParams(type, f0norm, gain, rcpQ, mTargetCoeffs))
-    {
-        if(mCounter <= 0)
-        {
-            mCounter = 0;
-            mCoeffs = mTargetCoeffs;
-        }
-    }
-    else if(mCounter >= 0)
-        mCounter = InterpSteps*SamplesPerStep;
-    else
-    {
-        mCounter = 0;
-        mCoeffs = mTargetCoeffs;
-    }
-}
-
-void BiquadInterpFilter::copyParamsFrom(BiquadInterpFilter const &other) noexcept NONBLOCKING
+void BiquadFilter::copyParamsFrom(BiquadFilter const& other) noexcept NONBLOCKING
 {
     auto is_diff = check_set(mTargetCoeffs.mB0, other.mTargetCoeffs.mB0);
     is_diff |= check_set(mTargetCoeffs.mB1, other.mTargetCoeffs.mB1);
     is_diff |= check_set(mTargetCoeffs.mB2, other.mTargetCoeffs.mB2);
     is_diff |= check_set(mTargetCoeffs.mA1, other.mTargetCoeffs.mA1);
     is_diff |= check_set(mTargetCoeffs.mA2, other.mTargetCoeffs.mA2);
-    if(!is_diff)
-    {
-        if(mCounter <= 0)
-        {
-            mCounter = 0;
-            mCoeffs = mTargetCoeffs;
-        }
-    }
-    else if(mCounter >= 0)
-        mCounter = InterpSteps*SamplesPerStep;
-    else
-    {
-        mCounter = 0;
-        mCoeffs = mTargetCoeffs;
-    }
+    updateState(is_diff);
 }
 
 
-void BiquadFilter::process(std::span<float const> const src, std::span<float> const dst) noexcept
-    NONBLOCKING
+auto BiquadFilter::processStep(std::span<float const> const src, std::span<float> const dst)
+    noexcept NONBLOCKING -> void
 {
     auto z1 = mZ1;
     auto z2 = mZ2;
+    auto const coeffs = mCurrentCoeffs;
 
     /* Processing loop is Transposed Direct Form II. This requires less storage
      * compared to Direct Form I (only two delay components, instead of a four-
@@ -197,8 +189,7 @@ void BiquadFilter::process(std::span<float const> const src, std::span<float> co
      *
      * See: http://www.earlevel.com/main/2003/02/28/biquads/
      */
-    std::ranges::transform(src, dst.begin(), [coeffs=mCoeffs,&z1,&z2](float const x) noexcept
-        -> float
+    std::ranges::transform(src, dst.begin(), [&z1, &z2, coeffs](float const x) noexcept -> float
     {
         auto const y = x*coeffs.mB0 + z1;
         z1 = x*coeffs.mB1 - y*coeffs.mA1 + z2;
@@ -210,23 +201,29 @@ void BiquadFilter::process(std::span<float const> const src, std::span<float> co
     mZ2 = z2;
 }
 
-void BiquadInterpFilter::process(std::span<float const> src, std::span<float> dst) noexcept
-    NONBLOCKING
+auto BiquadFilter::process(std::span<float const> src, std::span<float> dst) noexcept NONBLOCKING
+    -> void
 {
-    if(mCounter > 0)
+    if(mState == State::Initial) [[unlikely]]
+    {
+        mCurrentCoeffs = mTargetCoeffs;
+        mState = State::Normal;
+        mCounter = 0;
+    }
+    else if(mState == State::Fading)
     {
         auto counter = mCounter / SamplesPerStep;
-        auto steprem = gsl::narrow_cast<std::size_t>(SamplesPerStep-(mCounter&SamplesPerStepMask));
+        auto steprem = std::size_t{mCounter&SamplesPerStepMask} + 1;
         while(counter > 0)
         {
             auto const td = std::min(steprem, src.size());
-            BiquadFilter::process(src | std::views::take(td), dst);
+            processStep(src.first(td), dst);
 
             steprem -= td;
             if(steprem)
             {
-                steprem = SamplesPerStep - steprem;
-                mCounter = (counter*SamplesPerStep) | gsl::narrow_cast<int>(steprem);
+                mCounter = gsl::narrow_cast<std::uint16_t>((SamplesPerStep - steprem)
+                    | (counter*SamplesPerStep));
                 return;
             }
 
@@ -235,44 +232,48 @@ void BiquadInterpFilter::process(std::span<float const> src, std::span<float> ds
 
             steprem = SamplesPerStep;
             --counter;
-            if(!counter)
+            if(not counter)
             {
+                mCurrentCoeffs = mTargetCoeffs;
+                mState = State::Normal;
                 mCounter = 0;
-                mCoeffs = mTargetCoeffs;
                 break;
             }
 
-            auto const a = 1.0f / static_cast<float>(counter+1);
-            mCoeffs.mB0 = al::lerp(mCoeffs.mB0, mTargetCoeffs.mB0, a);
-            mCoeffs.mB1 = al::lerp(mCoeffs.mB1, mTargetCoeffs.mB1, a);
-            mCoeffs.mB2 = al::lerp(mCoeffs.mB2, mTargetCoeffs.mB2, a);
-            mCoeffs.mA1 = al::lerp(mCoeffs.mA1, mTargetCoeffs.mA1, a);
-            mCoeffs.mA2 = al::lerp(mCoeffs.mA2, mTargetCoeffs.mA2, a);
+            auto const alpha = 1.0f / static_cast<float>(counter+1);
+            mCurrentCoeffs.mB0 = al::lerp(mCurrentCoeffs.mB0, mTargetCoeffs.mB0, alpha);
+            mCurrentCoeffs.mB1 = al::lerp(mCurrentCoeffs.mB1, mTargetCoeffs.mB1, alpha);
+            mCurrentCoeffs.mB2 = al::lerp(mCurrentCoeffs.mB2, mTargetCoeffs.mB2, alpha);
+            mCurrentCoeffs.mA1 = al::lerp(mCurrentCoeffs.mA1, mTargetCoeffs.mA1, alpha);
+            mCurrentCoeffs.mA2 = al::lerp(mCurrentCoeffs.mA2, mTargetCoeffs.mA2, alpha);
 
             if(src.empty())
             {
-                mCounter = counter*SamplesPerStep;
+                mCounter = gsl::narrow_cast<std::uint16_t>((counter*SamplesPerStep)
+                    | SamplesPerStepMask);
                 return;
             }
         }
     }
 
-    BiquadFilter::process(src, dst);
+    if(mState == State::Normal)
+        processStep(src, dst);
 }
 
 
-void BiquadFilter::dualProcess(BiquadFilter &other, std::span<float const> const src,
+void BiquadFilter::dualProcessStep(BiquadFilter& other, std::span<float const> const src,
     std::span<float> const dst) noexcept NONBLOCKING
 {
     ASSUME(this != &other);
     auto z01 = mZ1;
     auto z02 = mZ2;
+    auto const coeffs0 = mCurrentCoeffs;
     auto z11 = other.mZ1;
     auto z12 = other.mZ2;
+    auto const coeffs1 = other.mCurrentCoeffs;
 
-    std::ranges::transform(src, dst.begin(),
-        [coeffs0=mCoeffs,coeffs1=other.mCoeffs,&z01,&z02,&z11,&z12](float const x0) noexcept
-        -> float
+    std::ranges::transform(src, dst.begin(), [&z01,&z02,&z11,&z12,coeffs0,coeffs1](float const x0)
+        noexcept -> float
     {
         auto const y0 = x0*coeffs0.mB0 + z01;
         z01 = x0*coeffs0.mB1 - y0*coeffs0.mA1 + z02;
@@ -291,63 +292,94 @@ void BiquadFilter::dualProcess(BiquadFilter &other, std::span<float const> const
     other.mZ2 = z12;
 }
 
-void BiquadInterpFilter::dualProcess(BiquadInterpFilter &other, std::span<float const> src,
+void BiquadFilter::dualProcess(BiquadFilter& other, std::span<float const> src,
     std::span<float> dst) noexcept NONBLOCKING
 {
     ASSUME(this != &other);
-    if(auto const maxcounter = std::max(mCounter, other.mCounter); maxcounter > 0)
+
+    if(mState == State::Initial) [[unlikely]]
     {
-        auto counter = maxcounter / SamplesPerStep;
-        auto steprem = gsl::narrow_cast<std::size_t>(
-            SamplesPerStep - (maxcounter&SamplesPerStepMask));
+        mCurrentCoeffs = mTargetCoeffs;
+        mState = State::Normal;
+        mCounter = 0;
+    }
+    if(other.mState == State::Initial) [[unlikely]]
+    {
+        other.mCurrentCoeffs = other.mTargetCoeffs;
+        other.mState = State::Normal;
+        other.mCounter = 0;
+    }
+
+    if(mState == State::Fading or other.mState == State::Fading)
+    {
+        auto counter = mState == State::Fading ? mCounter/SamplesPerStep : 0u;
+        auto steprem = mState == State::Fading ? std::size_t{mCounter&SamplesPerStepMask}+1
+            : std::size_t{0};
+        if(other.mState == State::Fading)
+        {
+            counter = std::max(other.mCounter/SamplesPerStep, counter);
+            steprem = std::max(std::size_t{other.mCounter&SamplesPerStepMask}+1, steprem);
+        }
+
         while(counter > 0)
         {
             auto const td = std::min(steprem, src.size());
-            BiquadFilter::dualProcess(other, src | std::views::take(td), dst);
+            dualProcessStep(other, src.first(td), dst);
 
             steprem -= td;
             if(steprem)
             {
-                steprem = SamplesPerStep - steprem;
-                mCounter = (counter*SamplesPerStep) | gsl::narrow_cast<int>(steprem);
-                other.mCounter = mCounter;
+                counter = (counter*SamplesPerStep) | gsl::narrow_cast<unsigned>(steprem-1);
+                mCounter = gsl::narrow_cast<std::uint16_t>(counter * (mState == State::Fading));
+                other.mCounter = gsl::narrow_cast<std::uint16_t>(counter
+                    * (other.mState == State::Fading));
                 return;
             }
+            steprem = SamplesPerStep;
 
             src = src.subspan(td);
             dst = dst.subspan(td);
 
-            steprem = SamplesPerStep;
             --counter;
-            if(!counter)
+            if(not counter)
             {
+                mCurrentCoeffs = mTargetCoeffs;
+                mState = State::Normal;
                 mCounter = 0;
-                mCoeffs = mTargetCoeffs;
+                other.mCurrentCoeffs = other.mTargetCoeffs;
+                other.mState = State::Normal;
                 other.mCounter = 0;
-                other.mCoeffs = other.mTargetCoeffs;
                 break;
             }
 
-            auto const a = 1.0f / static_cast<float>(counter+1);
-            mCoeffs.mB0 = al::lerp(mCoeffs.mB0, mTargetCoeffs.mB0, a);
-            mCoeffs.mB1 = al::lerp(mCoeffs.mB1, mTargetCoeffs.mB1, a);
-            mCoeffs.mB2 = al::lerp(mCoeffs.mB2, mTargetCoeffs.mB2, a);
-            mCoeffs.mA1 = al::lerp(mCoeffs.mA1, mTargetCoeffs.mA1, a);
-            mCoeffs.mA2 = al::lerp(mCoeffs.mA2, mTargetCoeffs.mA2, a);
-            other.mCoeffs.mB0 = al::lerp(other.mCoeffs.mB0, other.mTargetCoeffs.mB0, a);
-            other.mCoeffs.mB1 = al::lerp(other.mCoeffs.mB1, other.mTargetCoeffs.mB1, a);
-            other.mCoeffs.mB2 = al::lerp(other.mCoeffs.mB2, other.mTargetCoeffs.mB2, a);
-            other.mCoeffs.mA1 = al::lerp(other.mCoeffs.mA1, other.mTargetCoeffs.mA1, a);
-            other.mCoeffs.mA2 = al::lerp(other.mCoeffs.mA2, other.mTargetCoeffs.mA2, a);
+            auto const alpha = 1.0f / static_cast<float>(counter+1);
+            mCurrentCoeffs.mB0 = al::lerp(mCurrentCoeffs.mB0, mTargetCoeffs.mB0, alpha);
+            mCurrentCoeffs.mB1 = al::lerp(mCurrentCoeffs.mB1, mTargetCoeffs.mB1, alpha);
+            mCurrentCoeffs.mB2 = al::lerp(mCurrentCoeffs.mB2, mTargetCoeffs.mB2, alpha);
+            mCurrentCoeffs.mA1 = al::lerp(mCurrentCoeffs.mA1, mTargetCoeffs.mA1, alpha);
+            mCurrentCoeffs.mA2 = al::lerp(mCurrentCoeffs.mA2, mTargetCoeffs.mA2, alpha);
+            other.mCurrentCoeffs.mB0 = al::lerp(other.mCurrentCoeffs.mB0, other.mTargetCoeffs.mB0,
+                alpha);
+            other.mCurrentCoeffs.mB1 = al::lerp(other.mCurrentCoeffs.mB1, other.mTargetCoeffs.mB1,
+                alpha);
+            other.mCurrentCoeffs.mB2 = al::lerp(other.mCurrentCoeffs.mB2, other.mTargetCoeffs.mB2,
+                alpha);
+            other.mCurrentCoeffs.mA1 = al::lerp(other.mCurrentCoeffs.mA1, other.mTargetCoeffs.mA1,
+                alpha);
+            other.mCurrentCoeffs.mA2 = al::lerp(other.mCurrentCoeffs.mA2, other.mTargetCoeffs.mA2,
+                alpha);
 
             if(src.empty())
             {
-                mCounter = counter*SamplesPerStep;
-                other.mCounter = mCounter;
+                counter = (counter*SamplesPerStep) | SamplesPerStepMask;
+                mCounter = gsl::narrow_cast<std::uint16_t>(counter * (mState == State::Fading));
+                other.mCounter = gsl::narrow_cast<std::uint16_t>(counter
+                    * (other.mState == State::Fading));
                 return;
             }
         }
     }
 
-    BiquadFilter::dualProcess(other, src, dst);
+    if(not src.empty())
+        dualProcessStep(other, src, dst);
 }

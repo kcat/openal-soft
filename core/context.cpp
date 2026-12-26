@@ -1,18 +1,18 @@
 
 #include "config.h"
 
-#include "context.h"
-#include "effectslot.h"
-#include "opthelper_macros.hpp"
-#include "voice.h"
-#include "voice_change.h"
+#include "core/voice_change.h"
 
 #if HAVE_CXXMODULES
 import common.std;
 import common.stdext;
 
+import core.context;
 import core.device;
+import core.effectslot;
 import core.logging;
+import core.voice;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -23,8 +23,12 @@ import core.logging;
 #include <stdexcept>
 #include <utility>
 
+#include "core/context.h"
 #include "core/device.h"
+#include "core/effectslot.h"
 #include "core/logging.h"
+#include "core/voice.h"
+#include "opthelpers.hpp"
 #include "zudl.hpp"
 #endif
 

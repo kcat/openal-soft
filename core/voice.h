@@ -49,10 +49,10 @@ enum class DirectMode : std::uint8_t {
 
 
 struct DirectParams {
-    BiquadInterpFilter LowPass;
-    BiquadInterpFilter HighPass;
+    BiquadFilter LowPass{};
+    BiquadFilter HighPass{};
 
-    NfcFilter NFCtrlFilter;
+    NfcFilter NFCtrlFilter{};
 
     struct HrtfParams {
         HrtfFilter Old{};
@@ -69,8 +69,8 @@ struct DirectParams {
 };
 
 struct SendParams {
-    BiquadInterpFilter LowPass;
-    BiquadInterpFilter HighPass;
+    BiquadFilter LowPass{};
+    BiquadFilter HighPass{};
 
     struct GainParams {
         std::array<float, MaxAmbiChannels> Current{};

@@ -3,10 +3,18 @@
 
 #if HAVE_DYNLOAD
 
+/* HACK: MSVC 19.44.35219.0 seems to have an internal compiler error here,
+ * while MSVC 19.52.37029.0 is fine. Avoid using these modules here for the
+ * potentially affected versions.
+ */
+#if defined(_MSC_VER) && _MSC_VER < 1952
+#define NO_MODULES 1
+#endif
+
 #ifdef _WIN32
 #include <windows.h>
 
-#if HAVE_CXXMODULES
+#if HAVE_CXXMODULES && !defined(NO_MODULES)
 import alstring;
 import gsl;
 
@@ -22,7 +30,7 @@ import gsl;
 #include <dlfcn.h>
 #endif
 
-#if HAVE_CXXMODULES
+#if HAVE_CXXMODULES && !defined(NO_MODULES)
 import common.std;
 import common.stdext;
 

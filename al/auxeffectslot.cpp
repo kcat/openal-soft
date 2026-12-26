@@ -271,13 +271,19 @@ void AddActiveEffectSlots(std::span<gsl::not_null<al::EffectSlot*> const> const 
     /* Sort and remove duplicates. Reallocate newarray if any duplicates were
      * removed.
      */
-    std::ranges::sort(*newarray | std::views::take(newcount));
-    if(const auto removed = std::ranges::unique(std::span{*newarray}.first(newcount)).size())
-        [[unlikely]]
+    /* HACK: MSVC 19.44 returns a dangling subrange type from
+     * unique(array | take(...)), thinking it's a non-borrowed range, causing
+     * .size() to fail to compile. Make a span to pass by reference to make it
+     * non-dangling.
+     */
+    auto naspan = std::span{*newarray}.first(newcount);
+    std::ranges::sort(naspan);
+    if(const auto removed = std::ranges::unique(naspan).size()) [[unlikely]]
     {
         newcount -= removed;
         auto const oldarray = std::move(newarray);
         newarray = EffectSlotBase::CreatePtrArray(newcount<<1);
+        naspan = std::span{*newarray}.first(newcount);
         std::ranges::copy(*oldarray | std::views::take(newcount), newarray->begin());
     }
     std::ranges::fill(*newarray | std::views::drop(newcount), nullptr);

@@ -1676,7 +1676,6 @@ void CalcPanningAndFilters(Voice& voice, float const xpos, float const ypos, flo
         auto const hfNorm = props.Direct.HFReference * inv_samplerate;
         auto const lfNorm = props.Direct.LFReference * inv_samplerate;
 
-        voice.mDirect.FilterActive = false;
         if(drygain.HF != 1.0f || drygain.LF != 1.0f)
             voice.mDirect.FilterActive = true;
 
@@ -1695,7 +1694,6 @@ void CalcPanningAndFilters(Voice& voice, float const xpos, float const ypos, flo
         auto const hfNorm = props.Send[i].HFReference * inv_samplerate;
         auto const lfNorm = props.Send[i].LFReference * inv_samplerate;
 
-        voice.mSend[i].FilterActive = false;
         if(wetgain[i].HF != 1.0f || wetgain[i].LF != 1.0f)
             voice.mSend[i].FilterActive = true;
 

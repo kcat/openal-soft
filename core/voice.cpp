@@ -1341,7 +1341,8 @@ void Voice::prepare(DeviceBase& device)
      */
     mStep = 0;
 
-    /* Make sure the sample history is cleared. */
+    mDirect = {};
+    mSend = {};
     std::ranges::fill(mPrevSamples | std::views::join, 0.0f);
 
     if(mFmtChannels == FmtChannels::UHJ2

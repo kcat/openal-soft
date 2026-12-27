@@ -124,7 +124,7 @@ struct FormantFilter {
 
     FormantFilter() = default;
     FormantFilter(float f0norm, float gain)
-      : mCoeff{std::tan(std::numbers::pi_v<float> * f0norm)}, mGain{gain}
+      : mCoeff{std::tan(std::numbers::pi_v<float> * std::min(f0norm, 0.49f))}, mGain{gain}
     { }
 
     void process(const float *samplesIn, float *samplesOut, const size_t numInput) noexcept

@@ -233,7 +233,7 @@ void ChorusState::update(const ContextBase *context, const EffectSlotBase *slot,
         const auto range = std::round(frequency / props.Rate);
         const auto lfo_range = al::saturating_cast<unsigned>(std::min(range, float{range_limit}));
 
-        mLfoOffset = mLfoOffset * lfo_range / mLfoRange;
+        mLfoOffset = gsl::narrow_cast<unsigned>(std::uint64_t{mLfoOffset} * lfo_range / mLfoRange);
         mLfoRange = lfo_range;
         switch(mWaveform)
         {

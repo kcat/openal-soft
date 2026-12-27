@@ -280,7 +280,7 @@ void UpdateSourceProps(al::Source const& source, Voice& voice, al::Context& cont
     props->RoomRolloffFactor = source.mRoomRolloffFactor;
     props->DopplerFactor = source.mDopplerFactor;
 
-    props->StereoPan = source.mStereoPan;
+    props->StereoAngles = source.mStereoAngles;
 
     props->Radius = source.mRadius;
     props->EnhWidth = source.mEnhWidth;
@@ -1859,8 +1859,8 @@ void SetProperty(al::Context& Context, ALuint const sid, SourceProp const prop,
         if constexpr(std::is_floating_point_v<T>)
             CheckValue(std::ranges::all_of(values, is_finite));
 
-        Source.mStereoPan[0] = gsl::narrow_cast<float>(values[0]);
-        Source.mStereoPan[1] = gsl::narrow_cast<float>(values[1]);
+        Source.mStereoAngles[0] = gsl::narrow_cast<float>(values[0]);
+        Source.mStereoAngles[1] = gsl::narrow_cast<float>(values[1]);
         return UpdateSourceProps(Source, Context);
 
 
@@ -2278,8 +2278,8 @@ void GetProperty(al::Context& Context, ALuint const sid, SourceProp const prop,
     case SourceProp::StereoAngles:
         if constexpr(std::is_floating_point_v<T>)
         {
-            CheckSize(Source.mStereoPan.size());
-            std::ranges::copy(Source.mStereoPan, values.begin());
+            CheckSize(Source.mStereoAngles.size());
+            std::ranges::copy(Source.mStereoAngles, values.begin());
             return;
         }
         break;

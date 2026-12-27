@@ -1609,10 +1609,10 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
             if(props.DirectChannels == DirectMode::Off)
             {
                 auto chanpos = StereoMap | std::views::transform(&ChanPosMap::pos);
-                std::ranges::transform(props.StereoPan, chanpos | std::views::elements<1>,
+                std::ranges::transform(props.StereoAngles, chanpos | std::views::elements<1>,
                     chanpos.begin(), [](float const a, float const y)
                 {
-                    /* StereoPan is counter-clockwise in radians. */
+                    /* StereoAngles is counter-clockwise in radians. */
                     return std::array{-std::sin(a), y, -std::cos(a)};
                 });
             }

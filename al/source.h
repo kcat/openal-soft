@@ -101,10 +101,10 @@ struct Source {
     float mRoomRolloffFactor{0.0f};
     float mDopplerFactor{1.0f};
 
-    /* NOTE: Stereo pan angles are specified in radians, counter-clockwise
-     * rather than clockwise.
+    /* NOTE: Stereo angles are specified counter-clockwise in radians, rather
+     * than clockwise in degrees.
      */
-    std::array<float, 2> mStereoPan{{std::numbers::pi_v<float>/6.0f,
+    std::array<float, 2> mStereoAngles{{std::numbers::pi_v<float>/6.0f,
         -std::numbers::pi_v<float>/6.0f}};
 
     float mRadius{0.0f};

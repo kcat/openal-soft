@@ -131,7 +131,7 @@ struct VoiceProps {
     float RoomRolloffFactor;
     float DopplerFactor;
 
-    std::array<float, 2> StereoPan;
+    std::array<float, 2> StereoAngles;
 
     float Radius;
     float EnhWidth;

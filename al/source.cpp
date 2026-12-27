@@ -230,6 +230,28 @@ auto GetSourceVoice(al::Source &source, al::Context const& context) -> Voice*
 }
 
 
+auto CanPreserveChannelLayout(al::Source const& source, FmtChannels const fmt) noexcept -> bool
+{
+    /* Direct routing bypasses spatialization and stereo angles. */
+    if(source.mSpatialize == SpatializeMode::On)
+        return false;
+
+    switch(fmt)
+    {
+    case FmtChannels::Stereo:
+        return source.mStereoPan == al::Source::DefaultStereoPan;
+    case FmtChannels::Rear:
+    case FmtChannels::Quad:
+    case FmtChannels::X51:
+    case FmtChannels::X61:
+    case FmtChannels::X71:
+        return true;
+    default:
+        return false;
+    }
+}
+
+
 void UpdateSourceProps(al::Source const& source, Voice& voice, al::Context& context)
 {
     /* Get an unused property container, or allocate a new one as needed. */
@@ -267,7 +289,7 @@ void UpdateSourceProps(al::Source const& source, Voice& voice, al::Context& cont
     props->HeadRelative = source.mHeadRelative;
     props->mDistanceModel = source.mDistanceModel;
     props->mResampler = source.mResampler;
-    props->DirectChannels = source.DirectChannels;
+    props->DirectChannels = source.DirectChannels.value_or(DirectMode::Off);
     props->mSpatializeMode = source.mSpatialize;
     props->mPanningEnabled = source.mPanningEnabled;
 
@@ -306,6 +328,10 @@ void UpdateSourceProps(al::Source const& source, Voice& voice, al::Context& cont
     });
     if(!props->Send[0].Slot && context.mDefaultSlot)
         props->Send[0].Slot = context.mDefaultSlot->mSlot;
+
+    if(context.mPreserveChannelLayout && !source.DirectChannels
+        && CanPreserveChannelLayout(source, voice.mFmtChannels))
+        props->DirectChannels = DirectMode::RemixMismatch;
 
     /* Set the new container for updating internal parameters. */
     props = voice.mUpdate.exchange(props, std::memory_order_acq_rel);
@@ -2519,7 +2545,7 @@ void GetProperty(al::Context& Context, ALuint const sid, SourceProp const prop,
         if constexpr(std::is_integral_v<T>)
         {
             CheckSize(1);
-            values[0] = EnumFromDirectMode(Source.DirectChannels);
+            values[0] = EnumFromDirectMode(Source.DirectChannels.value_or(DirectMode::Off));
             return;
         }
         break;

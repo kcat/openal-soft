@@ -87,7 +87,7 @@ struct Source {
     bool mLooping{false};
     DistanceModel mDistanceModel{DistanceModel::Default};
     Resampler mResampler{ResamplerDefault};
-    DirectMode DirectChannels{DirectMode::Off};
+    std::optional<DirectMode> DirectChannels{};
     SpatializeMode mSpatialize{SpatializeMode::Auto};
     SourceStereo mStereoMode{SourceStereo::Normal};
     bool mPanningEnabled{false};
@@ -104,8 +104,9 @@ struct Source {
     /* NOTE: Stereo pan angles are specified in radians, counter-clockwise
      * rather than clockwise.
      */
-    std::array<float, 2> mStereoPan{{std::numbers::pi_v<float>/6.0f,
+    static constexpr std::array<float, 2> DefaultStereoPan{{std::numbers::pi_v<float>/6.0f,
         -std::numbers::pi_v<float>/6.0f}};
+    std::array<float, 2> mStereoPan{DefaultStereoPan};
 
     float mRadius{0.0f};
     float mEnhWidth{0.46f};

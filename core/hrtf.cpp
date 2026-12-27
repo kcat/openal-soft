@@ -237,7 +237,9 @@ void DirectHrtfState::build(HrtfStore const *const Hrtf, unsigned const irSize,
             ir1offset + ((az1.idx+1) % Hrtf->mElev[elev1_idx].azCount)};
 
         /* The largest blend factor serves as the closest HRIR. */
-        const auto irOffset = idx[(elev0.blend >= 0.5f)*2_uz + (az1.blend >= 0.5f)];
+        const auto b0 = (1.0f - elev0.blend) * std::max(1.0f - az0.blend, az0.blend);
+        const auto b1 = elev0.blend * std::max(1.0f - az1.blend, az1.blend);
+        const auto irOffset = (b1 > b0) ? idx[2_uz + (az1.blend > 0.5f)] : idx[az0.blend > 0.5f];
         const auto res = ImpulseResponse{.hrir=Hrtf->mCoeffs[irOffset],
             .ldelay=Hrtf->mDelays[irOffset][0], .rdelay=Hrtf->mDelays[irOffset][1]};
 

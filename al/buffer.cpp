@@ -25,17 +25,6 @@
 #include "direct_defs.h"
 
 #if HAVE_CXXMODULES
-/* HACK: GCC 16 has an issue with declaring std::array<al::Buffer, 64> after
- * the module imports.
- */
-#if !defined(__clang__) && defined(__GNUC__) && __GNUC__ <= 16
-#include "al/buffer.h"
-namespace {
-    using SubListAllocator = al::allocator<std::array<al::Buffer, 64>>;
-}
-#define BUFFER_SUBLIST_HACK
-#endif
-
 import common.std;
 import common.stdext;
 import openal;
@@ -109,9 +98,7 @@ import eax.alapi;
 
 namespace {
 
-#if !defined(BUFFER_SUBLIST_HACK)
 using SubListAllocator = al::allocator<std::array<al::Buffer, 64>>;
-#endif
 
 enum class BufferParamI : ALenum {
     Frequency = AL_FREQUENCY,

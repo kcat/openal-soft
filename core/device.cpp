@@ -2,13 +2,6 @@
 #include "config.h"
 
 #if HAVE_CXXMODULES
-/* HACK: GCC 16 seems to have an issue when trying to instantiate
- * FlexArray<ContextBase*>::Create. Including the device header seems to work
- * around it.
- */
-#if !defined(__INTEL_COMPILER) && !defined(__clang__) && defined(__GNUC__) && __GNUC__ == 16
-#include "core/device.h"
-#endif
 import common.std;
 
 import core.bformatdec;

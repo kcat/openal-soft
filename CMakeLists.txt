@@ -249,10 +249,11 @@ endif()
 # it supports modules with the given generator and compiler, so we have to do a
 # check ourselves (which is far less inclusive and more pessimistic than what
 # it can actually do, especially as CMake continues to update and improve).
-if(MINGW OR (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19.52))
+if(MINGW OR (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19.52)
+    OR (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 17.0))
     # MinGW is currently broken with modules, as of GCC 16. MSVC 19.44 is also
     # known to have too many failures to be worth working around, while 19.52
-    # works a little better.
+    # works a little better. GCC 16 also results in a number of compile error.
     option(ALSOFT_ENABLE_MODULES "Enable use of C++20 modules when supported" OFF)
 else()
     option(ALSOFT_ENABLE_MODULES "Enable use of C++20 modules when supported" ON)

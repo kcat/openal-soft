@@ -1,10 +1,7 @@
 
 #include "config.h"
 
-/* HACK: GCC 16 seems to have an issue with the modules here, complaining about
- * "recursive lazy load" and "failed to load pendings".
- */
-#if HAVE_CXXMODULES && (defined(__INTEL_COMPILER) || defined(__clang__) || !defined(__GNUC__) || __GNUC__ > 16)
+#if HAVE_CXXMODULES
 import common.std;
 import common.stdext;
 

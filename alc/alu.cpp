@@ -962,7 +962,7 @@ struct GainTriplet { float Base, HF, LF; };
  * Calculates panning gains for a voice playing an ambisonic buffer (B-Format,
  * UHJ, etc.).
  */
-void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos, float const zpos,
+void CalcAmbisonicPanning(Voice& voice, float const xpos, float const ypos, float const zpos,
     float const distance, float const spread, GainTriplet const &drygain,
     std::span<const GainTriplet, MaxSendCount> const wetgain,
     std::span<EffectSlotBase*const, MaxSendCount> const sendslots, ContextParams const &ctxparams,
@@ -970,13 +970,13 @@ void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos
 {
     auto const samplerate = gsl::narrow_cast<float>(device.mSampleRate);
 
-    if(device.AvgSpeakerDist > 0.0f && voice->mFmtChannels != FmtChannels::UHJ2
-        && voice->mFmtChannels != FmtChannels::SuperStereo)
+    if(device.AvgSpeakerDist > 0.0f && voice.mFmtChannels != FmtChannels::UHJ2
+        && voice.mFmtChannels != FmtChannels::SuperStereo)
     {
         if(!(distance > std::numeric_limits<float>::epsilon()))
         {
             /* NOTE: The NFCtrlFilters should use a w0 of 0 for FOA input. */
-            for(auto &chanparams : voice->mChans)
+            for(auto& chanparams : voice.mChans)
                 chanparams.mDryParams.NFCtrlFilter.adjust(0.0f);
         }
         else
@@ -988,10 +988,10 @@ void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos
             auto const w0 = SpeedOfSoundMetersPerSec / (mdist * samplerate);
 
             /* Only need to adjust the first channel of a B-Format source. */
-            voice->mChans[0].mDryParams.NFCtrlFilter.adjust(w0);
+            voice.mChans[0].mDryParams.NFCtrlFilter.adjust(w0);
         }
 
-        voice->mFlags.set(VoiceFlag::HasNfc);
+        voice.mFlags.set(VoiceFlag::HasNfc);
     }
 
     /* Panning a B-Format sound toward some direction is easy. Just pan the
@@ -1001,7 +1001,7 @@ void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos
     auto const coverage = !(distance > std::numeric_limits<float>::epsilon()) ? 1.0f
         : (std::numbers::inv_pi_v<float>*0.5f * spread);
 
-    auto const scales = GetAmbiScales(voice->mAmbiScaling);
+    auto const scales = GetAmbiScales(voice.mAmbiScaling);
     auto coeffs = std::invoke([xpos,ypos,zpos,&device]
     {
         if(device.mRenderMode != RenderMode::Pairwise)
@@ -1013,17 +1013,17 @@ void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos
     if(!(coverage > 0.0f))
     {
         ComputePanGains(&device.Dry, coeffs, drygain.Base*scales[0],
-            std::span{voice->mChans[0].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
+            std::span{voice.mChans[0].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
         for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
         {
-            if(auto const *const slot = sendslots[i])
+            if(auto const*const slot = sendslots[i])
                 ComputePanGains(&slot->Wet, coeffs, wetgain[i].Base*scales[0],
-                    voice->mChans[0].mWetParams[i].Gains.Target);
+                    voice.mChans[0].mWetParams[i].Gains.Target);
         }
         return;
     }
 
-    auto const &props = voice->mProps;
+    auto const& props = voice.mProps;
     /* Local B-Format sources have their XYZ channels rotated according to the
      * orientation.
      */
@@ -1059,29 +1059,29 @@ void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos
      * because higher orders have a height offset on various channels (i.e.
      * when elevation=0, those height-related channels should be non-0).
      */
-    auto &mixmatrix = device.mAmbiRotateMatrix2;
-    if(device.mAmbiOrder > voice->mAmbiOrder || (device.mAmbiOrder >= 2 && !device.m2DMixing
-            && Is2DAmbisonic(voice->mFmtChannels)))
+    auto& mixmatrix = device.mAmbiRotateMatrix2;
+    if(device.mAmbiOrder > voice.mAmbiOrder || (device.mAmbiOrder >= 2 && !device.m2DMixing
+            && Is2DAmbisonic(voice.mFmtChannels)))
     {
-        if(voice->mAmbiOrder == 1)
+        if(voice.mAmbiOrder == 1)
         {
-            auto const upsampler = Is2DAmbisonic(voice->mFmtChannels)
+            auto const upsampler = Is2DAmbisonic(voice.mFmtChannels)
                 ? std::span{AmbiScale::FirstOrder2DUp} : std::span{AmbiScale::FirstOrderUp};
             UpsampleBFormatTransform(mixmatrix, upsampler, shrot, device.mAmbiOrder);
         }
-        else if(voice->mAmbiOrder == 2)
+        else if(voice.mAmbiOrder == 2)
         {
-            auto const upsampler = Is2DAmbisonic(voice->mFmtChannels)
+            auto const upsampler = Is2DAmbisonic(voice.mFmtChannels)
                 ? std::span{AmbiScale::SecondOrder2DUp} : std::span{AmbiScale::SecondOrderUp};
             UpsampleBFormatTransform(mixmatrix, upsampler, shrot, device.mAmbiOrder);
         }
-        else if(voice->mAmbiOrder == 3)
+        else if(voice.mAmbiOrder == 3)
         {
-            auto const upsampler = Is2DAmbisonic(voice->mFmtChannels)
+            auto const upsampler = Is2DAmbisonic(voice.mFmtChannels)
                 ? std::span{AmbiScale::ThirdOrder2DUp} : std::span{AmbiScale::ThirdOrderUp};
             UpsampleBFormatTransform(mixmatrix, upsampler, shrot, device.mAmbiOrder);
         }
-        else if(voice->mAmbiOrder == 4)
+        else if(voice.mAmbiOrder == 4)
         {
             auto const upsampler = std::span{AmbiScale::FourthOrder2DUp};
             UpsampleBFormatTransform(mixmatrix, upsampler, shrot, device.mAmbiOrder);
@@ -1093,9 +1093,9 @@ void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos
     /* Convert the rotation matrix for input ordering and scaling, and whether
      * input is 2D or 3D.
      */
-    auto const index_map = Is2DAmbisonic(voice->mFmtChannels)
-        ? GetAmbi2DLayout(voice->mAmbiLayout).first(voice->mChans.size())
-        : GetAmbiLayout(voice->mAmbiLayout).first(voice->mChans.size());
+    auto const index_map = Is2DAmbisonic(voice.mFmtChannels)
+        ? GetAmbi2DLayout(voice.mAmbiLayout).first(voice.mChans.size())
+        : GetAmbiLayout(voice.mAmbiLayout).first(voice.mChans.size());
 
     /* Scale the panned W signal inversely to coverage (full coverage means no
      * panned signal), and according to the channel scaling.
@@ -1116,13 +1116,13 @@ void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos
             [scale](float const in, float const coeff) noexcept { return in*scale + coeff; });
 
         ComputePanGains(&device.Dry, coeffs, drygain.Base,
-            std::span{voice->mChans[c].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
+            std::span{voice.mChans[c].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
 
         for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
         {
             if(auto const *const slot = sendslots[i])
                 ComputePanGains(&slot->Wet, coeffs, wetgain[i].Base,
-                    voice->mChans[c].mWetParams[i].Gains.Target);
+                    voice.mChans[c].mWetParams[i].Gains.Target);
         }
 
         coeffs.fill(0.0f);
@@ -1130,7 +1130,7 @@ void CalcAmbisonicPanning(Voice *const voice, float const xpos, float const ypos
 }
 
 [[nodiscard]]
-auto GetPanGainSelector(VoiceProps const &props) noexcept NONBLOCKING
+auto GetPanGainSelector(VoiceProps const& props) noexcept NONBLOCKING
 {
     auto const lgain = std::min(1.0f - props.Panning, 1.0f);
     auto const rgain = std::min(1.0f + props.Panning, 1.0f);
@@ -1172,12 +1172,11 @@ auto GetPanGainSelector(VoiceProps const &props) noexcept NONBLOCKING
 /* With non-HRTF mixing, we can cheat for mono-as-stereo by adding the left and
  * right output gains and mix only one channel to output.
  */
-void MergePannedMono(Voice *const voice,
-    std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase &device)
-    noexcept NONBLOCKING
+void MergePannedMono(Voice& voice, std::span<EffectSlotBase*const, MaxSendCount> const sendslots,
+    DeviceBase& device) noexcept NONBLOCKING
 {
-    auto const drytarget0 = std::span{voice->mChans[0].mDryParams.Gains.Target};
-    auto const drytarget1 = std::span{voice->mChans[1].mDryParams.Gains.Target};
+    auto const drytarget0 = std::span{voice.mChans[0].mDryParams.Gains.Target};
+    auto const drytarget1 = std::span{voice.mChans[1].mDryParams.Gains.Target};
     std::ranges::transform(drytarget0, drytarget1, drytarget0.begin(), std::plus{});
 
     for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
@@ -1185,8 +1184,8 @@ void MergePannedMono(Voice *const voice,
         if(!sendslots[i])
             continue;
 
-        auto const wettarget0 = std::span{voice->mChans[0].mWetParams[i].Gains.Target};
-        auto const wettarget1 = std::span{voice->mChans[1].mWetParams[i].Gains.Target};
+        auto const wettarget0 = std::span{voice.mChans[0].mWetParams[i].Gains.Target};
+        auto const wettarget1 = std::span{voice.mChans[1].mWetParams[i].Gains.Target};
         std::ranges::transform(wettarget0, wettarget1, wettarget0.begin(), std::plus{});
     }
 }
@@ -1195,20 +1194,20 @@ void MergePannedMono(Voice *const voice,
  * Calculates panning gains for a voice playing directly to the main output
  * buffer (bypassing the B-Format dry buffer).
  */
-void CalcDirectPanning(Voice *const voice, DirectMode const directmode,
+void CalcDirectPanning(Voice& voice, DirectMode const directmode,
     std::span<ChanPosMap const> const chans, GainTriplet const &drygain,
     std::span<GainTriplet const, MaxSendCount> const wetgain,
     std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase &device)
     noexcept NONBLOCKING
 {
-    auto const &props = voice->mProps;
+    auto const& props = voice.mProps;
     auto ChannelPanGain = GetPanGainSelector(props);
 
     for(auto const c : std::views::iota(0_uz, chans.size()))
     {
         auto const pangain = ChannelPanGain(chans[c].channel);
         if(auto idx = device.RealOut.IndexFor(chans[c].channel); idx != InvalidChannelIndex)
-            voice->mChans[c].mDryParams.Gains.Target[idx] = drygain.Base * pangain;
+            voice.mChans[c].mDryParams.Gains.Target[idx] = drygain.Base * pangain;
         else if(directmode == DirectMode::RemixMismatch)
         {
             auto const remap = std::ranges::find(device.RealOut.RemixMap, chans[c].channel,
@@ -1220,7 +1219,7 @@ void CalcDirectPanning(Voice *const voice, DirectMode const directmode,
             {
                 idx = device.RealOut.IndexFor(target.channel);
                 if(idx != InvalidChannelIndex)
-                    voice->mChans[c].mDryParams.Gains.Target[idx] = drygain.Base * pangain
+                    voice.mChans[c].mDryParams.Gains.Target[idx] = drygain.Base * pangain
                         * target.mix;
             }
         }
@@ -1242,42 +1241,42 @@ void CalcDirectPanning(Voice *const voice, DirectMode const directmode,
         {
             if(auto const *const slot = sendslots[i])
                 ComputePanGains(&slot->Wet, coeffs, wetgain[i].Base * pangain,
-                    voice->mChans[c].mWetParams[i].Gains.Target);
+                    voice.mChans[c].mWetParams[i].Gains.Target);
         }
     }
 
-    if(voice->mFmtChannels == FmtChannels::Mono && props.mPanningEnabled)
+    if(voice.mFmtChannels == FmtChannels::Mono && props.mPanningEnabled)
         MergePannedMono(voice, sendslots, device);
 }
 
 /** Calculates panning filters for a voice mixing with HRTF. */
-void CalcHrtfPanning(Voice *const voice, float const xpos, float const ypos, float const zpos,
+void CalcHrtfPanning(Voice& voice, float const xpos, float const ypos, float const zpos,
     float const distance, float const spread, std::span<ChanPosMap const> const chans,
     GainTriplet const &drygain, std::span<GainTriplet const, MaxSendCount> const wetgain,
     std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase &device) noexcept
     NONBLOCKING
 {
-    auto const &props = voice->mProps;
+    auto const& props = voice.mProps;
     auto ChannelPanGain = GetPanGainSelector(props);
 
     if(distance > std::numeric_limits<float>::epsilon())
     {
-        if(voice->mFmtChannels == FmtChannels::Mono && !props.mPanningEnabled)
+        if(voice.mFmtChannels == FmtChannels::Mono && !props.mPanningEnabled)
         {
             auto const src_ev = std::asin(std::clamp(ypos, -1.0f, 1.0f));
             auto const src_az = std::atan2(xpos, -zpos);
 
             device.mHrtf->getCoeffs(src_ev, src_az, distance*NfcScale, spread,
-                voice->mChans[0].mDryParams.Hrtf.Target.Coeffs,
-                voice->mChans[0].mDryParams.Hrtf.Target.Delay);
-            voice->mChans[0].mDryParams.Hrtf.Target.Gain = drygain.Base;
+                voice.mChans[0].mDryParams.Hrtf.Target.Coeffs,
+                voice.mChans[0].mDryParams.Hrtf.Target.Delay);
+            voice.mChans[0].mDryParams.Hrtf.Target.Gain = drygain.Base;
 
             auto const coeffs = CalcDirectionCoeffs(std::array{xpos, ypos, zpos}, spread);
             for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
             {
                 if(auto const *const slot = sendslots[i])
                     ComputePanGains(&slot->Wet, coeffs, wetgain[i].Base,
-                        voice->mChans[0].mWetParams[i].Gains.Target);
+                        voice.mChans[0].mWetParams[i].Gains.Target);
             }
             return;
         }
@@ -1310,16 +1309,16 @@ void CalcHrtfPanning(Voice *const voice, float const xpos, float const ypos, flo
             auto const az = std::atan2(pos[0], -pos[2]);
 
             device.mHrtf->getCoeffs(ev, az, distance*NfcScale, 0.0f,
-                voice->mChans[c].mDryParams.Hrtf.Target.Coeffs,
-                voice->mChans[c].mDryParams.Hrtf.Target.Delay);
-            voice->mChans[c].mDryParams.Hrtf.Target.Gain = drygain.Base * pangain;
+                voice.mChans[c].mDryParams.Hrtf.Target.Coeffs,
+                voice.mChans[c].mDryParams.Hrtf.Target.Delay);
+            voice.mChans[c].mDryParams.Hrtf.Target.Gain = drygain.Base * pangain;
 
             auto const coeffs = CalcDirectionCoeffs(pos, 0.0f);
             for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
             {
                 if(auto const *slot = sendslots[i])
                     ComputePanGains(&slot->Wet, coeffs, wetgain[i].Base * pangain,
-                        voice->mChans[c].mWetParams[i].Gains.Target);
+                        voice.mChans[c].mWetParams[i].Gains.Target);
             }
         }
         return;
@@ -1328,7 +1327,7 @@ void CalcHrtfPanning(Voice *const voice, float const xpos, float const ypos, flo
     /* With no distance, spread is only meaningful for 3D mono sources where it
      * can be 0 or 1 (non-mono sources are always treated as full spread here).
      */
-    auto const spreadmult = gsl::narrow_cast<float>(voice->mFmtChannels == FmtChannels::Mono
+    auto const spreadmult = gsl::narrow_cast<float>(voice.mFmtChannels == FmtChannels::Mono
         && !props.mPanningEnabled) * spread;
 
     /* Local sources on HRTF play with each channel panned to its relative
@@ -1350,9 +1349,9 @@ void CalcHrtfPanning(Voice *const voice, float const xpos, float const ypos, flo
          * here).
          */
         device.mHrtf->getCoeffs(ev, az, std::numeric_limits<float>::infinity(), spreadmult,
-            voice->mChans[c].mDryParams.Hrtf.Target.Coeffs,
-            voice->mChans[c].mDryParams.Hrtf.Target.Delay);
-        voice->mChans[c].mDryParams.Hrtf.Target.Gain = drygain.Base * pangain;
+            voice.mChans[c].mDryParams.Hrtf.Target.Coeffs,
+            voice.mChans[c].mDryParams.Hrtf.Target.Delay);
+        voice.mChans[c].mDryParams.Hrtf.Target.Gain = drygain.Base * pangain;
 
         /* Normal panning for auxiliary sends. */
         auto const coeffs = CalcDirectionCoeffs(chans[c].pos, spread);
@@ -1361,19 +1360,19 @@ void CalcHrtfPanning(Voice *const voice, float const xpos, float const ypos, flo
         {
             if(auto const *const slot = sendslots[i])
                 ComputePanGains(&slot->Wet, coeffs, wetgain[i].Base * pangain,
-                    voice->mChans[c].mWetParams[i].Gains.Target);
+                    voice.mChans[c].mWetParams[i].Gains.Target);
         }
     }
 }
 
 /** Calculates panning gains for a voice playing normally. */
-void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, float const zpos,
+void CalcNormalPanning(Voice& voice, float const xpos, float const ypos, float const zpos,
     float const distance, float const spread, std::span<ChanPosMap const> const chans,
     GainTriplet const &drygain, std::span<GainTriplet const, MaxSendCount> const wetgain,
     std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase &device) noexcept
     NONBLOCKING
 {
-    auto const &props = voice->mProps;
+    auto const &props = voice.mProps;
     auto ChannelPanGain = GetPanGainSelector(props);
 
     auto const samplerate = gsl::narrow_cast<float>(device.mSampleRate);
@@ -1390,15 +1389,15 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
             auto const w0 = SpeedOfSoundMetersPerSec / (mdist * samplerate);
 
             /* Adjust NFC filters. */
-            for(auto &chanparams : voice->mChans | std::views::take(chans.size()))
+            for(auto &chanparams : voice.mChans | std::views::take(chans.size()))
                 chanparams.mDryParams.NFCtrlFilter.adjust(w0);
 
-            voice->mFlags.set(VoiceFlag::HasNfc);
+            voice.mFlags.set(VoiceFlag::HasNfc);
         }
 
-        if(voice->mFmtChannels == FmtChannels::Mono && !props.mPanningEnabled)
+        if(voice.mFmtChannels == FmtChannels::Mono && !props.mPanningEnabled)
         {
-            auto const coeffs = std::invoke([xpos,ypos,zpos,spread,&device]
+            auto const coeffs = std::invoke([xpos, ypos, zpos, spread, &device]
             {
                 if(device.mRenderMode != RenderMode::Pairwise)
                     return CalcDirectionCoeffs(std::array{xpos, ypos, zpos}, spread);
@@ -1407,12 +1406,12 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
             });
 
             ComputePanGains(&device.Dry, coeffs, drygain.Base,
-                std::span{voice->mChans[0].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
+                std::span{voice.mChans[0].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
             for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
             {
                 if(auto const *const slot = sendslots[i])
                     ComputePanGains(&slot->Wet, coeffs, wetgain[i].Base,
-                        voice->mChans[0].mWetParams[i].Gains.Target);
+                        voice.mChans[0].mWetParams[i].Gains.Target);
             }
 
             return;
@@ -1429,7 +1428,7 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
                 {
                     if(auto const idx = device.RealOut.IndexFor(chans[c].channel);
                         idx != InvalidChannelIndex)
-                        voice->mChans[c].mDryParams.Gains.Target[idx] = drygain.Base*pangain;
+                        voice.mChans[c].mDryParams.Gains.Target[idx] = drygain.Base*pangain;
                 }
                 continue;
             }
@@ -1457,12 +1456,12 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
             auto const coeffs = CalcDirectionCoeffs(pos, 0.0f);
 
             ComputePanGains(&device.Dry, coeffs, drygain.Base * pangain,
-                std::span{voice->mChans[c].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
+                std::span{voice.mChans[c].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
             for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
             {
                 if(auto const *const slot = sendslots[i])
                     ComputePanGains(&slot->Wet, coeffs, wetgain[i].Base * pangain,
-                        voice->mChans[c].mWetParams[i].Gains.Target);
+                        voice.mChans[c].mWetParams[i].Gains.Target);
             }
         }
     }
@@ -1477,17 +1476,17 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
              * with ambisonic output when decoded with near-field compensation.
              */
             auto const w0 = SpeedOfSoundMetersPerSec / (device.AvgSpeakerDist * samplerate);
-            for(auto &chanparams : voice->mChans | std::views::take(chans.size()))
+            for(auto &chanparams : voice.mChans | std::views::take(chans.size()))
                 chanparams.mDryParams.NFCtrlFilter.adjust(w0);
 
-            voice->mFlags.set(VoiceFlag::HasNfc);
+            voice.mFlags.set(VoiceFlag::HasNfc);
         }
 
         /* With no distance, spread is only meaningful for 3D mono sources
          * where it can be 0 or full (non-mono sources are always full spread
          * here).
          */
-        auto const spreadmult = gsl::narrow_cast<float>(voice->mFmtChannels == FmtChannels::Mono
+        auto const spreadmult = gsl::narrow_cast<float>(voice.mFmtChannels == FmtChannels::Mono
             && !props.mPanningEnabled) * spread;
 
         for(auto const c : std::views::iota(0_uz, chans.size()))
@@ -1501,7 +1500,7 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
                 {
                     if(auto const idx = device.RealOut.IndexFor(chans[c].channel);
                         idx != InvalidChannelIndex)
-                        voice->mChans[c].mDryParams.Gains.Target[idx] = drygain.Base*pangain;
+                        voice.mChans[c].mDryParams.Gains.Target[idx] = drygain.Base*pangain;
                 }
                 continue;
             }
@@ -1510,17 +1509,17 @@ void CalcNormalPanning(Voice *const voice, float const xpos, float const ypos, f
                 ? ScaleAzimuthFront3(chans[c].pos) : chans[c].pos, spreadmult);
 
             ComputePanGains(&device.Dry, coeffs, drygain.Base * pangain,
-                std::span{voice->mChans[c].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
+                std::span{voice.mChans[c].mDryParams.Gains.Target}.first<MaxAmbiChannels>());
             for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
             {
                 if(auto const *const slot = sendslots[i])
                     ComputePanGains(&slot->Wet, coeffs, wetgain[i].Base * pangain,
-                        voice->mChans[c].mWetParams[i].Gains.Target);
+                        voice.mChans[c].mWetParams[i].Gains.Target);
             }
         }
     }
 
-    if(voice->mFmtChannels == FmtChannels::Mono && props.mPanningEnabled)
+    if(voice.mFmtChannels == FmtChannels::Mono && props.mPanningEnabled)
         MergePannedMono(voice, sendslots, device);
 }
 
@@ -1565,8 +1564,8 @@ constexpr auto X71Map = std::to_array<ChanPosMap>({
     {.channel=Channel::SideRight,   .pos=std::array{  1.0f, 0.0f, 0.0f}},
 });
 
-void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypos,
-    float const zpos, float const distance, float const spread, GainTriplet const &drygain,
+void CalcPanningAndFilters(Voice& voice, float const xpos, float const ypos, float const zpos,
+    float const distance, float const spread, GainTriplet const &drygain,
     std::span<GainTriplet const, MaxSendCount> const wetgain,
     std::span<EffectSlotBase*const, MaxSendCount> const sendslots, ContextParams const &ctxparams,
     DeviceBase &device) noexcept NONBLOCKING
@@ -1578,9 +1577,9 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
 
     auto const numsends = device.NumAuxSends;
 
-    auto const &props = voice->mProps;
+    auto const& props = voice.mProps;
 
-    std::ranges::for_each(voice->mChans, [numsends](Voice::ChannelData &chandata)
+    std::ranges::for_each(voice.mChans, [numsends](Voice::ChannelData& chandata)
     {
         chandata.mDryParams.Hrtf.Target = HrtfFilter{};
         chandata.mDryParams.Gains.Target.fill(0.0f);
@@ -1588,10 +1587,10 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
             [](SendParams &params) -> void { params.Gains.Target.fill(0.0f); });
     });
 
-    auto const [directmode, chans] = std::invoke([voice,&props,&StereoMap]()
+    auto const [directmode, chans] = std::invoke([&voice, &props, &StereoMap]()
         -> std::pair<DirectMode,std::span<ChanPosMap const>>
     {
-        switch(voice->mFmtChannels)
+        switch(voice.mFmtChannels)
         {
         case FmtChannels::Mono:
             if(!props.mPanningEnabled)
@@ -1608,7 +1607,7 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
         case FmtChannels::Stereo:
             if(props.DirectChannels == DirectMode::Off)
             {
-                auto chanpos = StereoMap | std::views::transform(&ChanPosMap::pos);
+                auto chanpos = std::ranges::transform_view(StereoMap, &ChanPosMap::pos);
                 std::ranges::transform(props.StereoAngles, chanpos | std::views::elements<1>,
                     chanpos.begin(), [](float const a, float const y)
                 {
@@ -1635,11 +1634,11 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
         return {props.DirectChannels, {}};
     });
 
-    voice->mFlags.reset(VoiceFlag::HasHrtf).reset(VoiceFlag::HasNfc);
-    if(auto *const decoder = voice->mDecoder.get())
+    voice.mFlags.reset(VoiceFlag::HasHrtf).reset(VoiceFlag::HasNfc);
+    if(auto *const decoder = voice.mDecoder.get())
         decoder->mWidthControl = std::min(props.EnhWidth, 0.7f);
 
-    if(IsAmbisonic(voice->mFmtChannels))
+    if(IsAmbisonic(voice.mFmtChannels))
     {
         /* Special handling for B-Format and UHJ sources. */
         CalcAmbisonicPanning(voice, xpos, ypos, zpos, distance, spread, drygain, wetgain,
@@ -1650,7 +1649,7 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
         /* Direct source channels always play local. Skip the virtual channels
          * and write inputs to the matching real outputs.
          */
-        voice->mDirect.Buffer = device.RealOut.Buffer;
+        voice.mDirect.Buffer = device.RealOut.Buffer;
         CalcDirectPanning(voice, directmode, chans, drygain, wetgain, sendslots, device);
     }
     else if(device.mRenderMode == RenderMode::Hrtf)
@@ -1658,12 +1657,12 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
         /* Full HRTF rendering. Skip the virtual channels and render to the
          * real outputs with HRTF filters.
          */
-        voice->mDirect.Buffer = device.RealOut.Buffer;
+        voice.mDirect.Buffer = device.RealOut.Buffer;
         CalcHrtfPanning(voice, xpos, ypos, zpos, distance, spread, chans, drygain, wetgain,
             sendslots, device);
 
-        voice->mDuplicateMono = voice->mFmtChannels == FmtChannels::Mono && props.mPanningEnabled;
-        voice->mFlags.set(VoiceFlag::HasHrtf);
+        voice.mDuplicateMono = voice.mFmtChannels == FmtChannels::Mono && props.mPanningEnabled;
+        voice.mFlags.set(VoiceFlag::HasHrtf);
     }
     else
     {
@@ -1677,15 +1676,15 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
         auto const hfNorm = props.Direct.HFReference * inv_samplerate;
         auto const lfNorm = props.Direct.LFReference * inv_samplerate;
 
-        voice->mDirect.FilterActive = false;
+        voice.mDirect.FilterActive = false;
         if(drygain.HF != 1.0f || drygain.LF != 1.0f)
-            voice->mDirect.FilterActive = true;
+            voice.mDirect.FilterActive = true;
 
-        auto &lowpass = voice->mChans[0].mDryParams.LowPass;
-        auto &highpass = voice->mChans[0].mDryParams.HighPass;
+        auto &lowpass = voice.mChans[0].mDryParams.LowPass;
+        auto &highpass = voice.mChans[0].mDryParams.HighPass;
         lowpass.setParamsFromSlope(BiquadType::HighShelf, hfNorm, drygain.HF, 1.0f);
         highpass.setParamsFromSlope(BiquadType::LowShelf, lfNorm, drygain.LF, 1.0f);
-        for(Voice::ChannelData &chandata : voice->mChans | std::views::drop(1))
+        for(Voice::ChannelData &chandata : voice.mChans | std::views::drop(1))
         {
             chandata.mDryParams.LowPass.copyParamsFrom(lowpass);
             chandata.mDryParams.HighPass.copyParamsFrom(highpass);
@@ -1696,15 +1695,15 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
         auto const hfNorm = props.Send[i].HFReference * inv_samplerate;
         auto const lfNorm = props.Send[i].LFReference * inv_samplerate;
 
-        voice->mSend[i].FilterActive = false;
+        voice.mSend[i].FilterActive = false;
         if(wetgain[i].HF != 1.0f || wetgain[i].LF != 1.0f)
-            voice->mSend[i].FilterActive = true;
+            voice.mSend[i].FilterActive = true;
 
-        auto &lowpass = voice->mChans[0].mWetParams[i].LowPass;
-        auto &highpass = voice->mChans[0].mWetParams[i].HighPass;
+        auto &lowpass = voice.mChans[0].mWetParams[i].LowPass;
+        auto &highpass = voice.mChans[0].mWetParams[i].HighPass;
         lowpass.setParamsFromSlope(BiquadType::HighShelf, hfNorm, wetgain[i].HF, 1.0f);
         highpass.setParamsFromSlope(BiquadType::LowShelf, lfNorm, wetgain[i].LF, 1.0f);
-        for(Voice::ChannelData &chandata : voice->mChans | std::views::drop(1))
+        for(Voice::ChannelData &chandata : voice.mChans | std::views::drop(1))
         {
             chandata.mWetParams[i].LowPass.copyParamsFrom(lowpass);
             chandata.mWetParams[i].HighPass.copyParamsFrom(highpass);
@@ -1712,34 +1711,33 @@ void CalcPanningAndFilters(Voice *const voice, float const xpos, float const ypo
     }
 }
 
-void CalcNonAttnVoiceParams(Voice *const voice, ContextBase const *const context) noexcept
-    NONBLOCKING
+void CalcNonAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcept NONBLOCKING
 {
-    auto const &props = voice->mProps;
-    auto &device = context->mDevice;
+    auto const& props = voice.mProps;
+    auto& device = context->mDevice;
     auto sendslots = std::array<EffectSlotBase*,MaxSendCount>{};
 
-    voice->mDirect.Buffer = device.Dry.Buffer;
+    voice.mDirect.Buffer = device.Dry.Buffer;
     for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
     {
         sendslots[i] = props.Send[i].Slot;
         if(!sendslots[i] || sendslots[i]->EffectType == EffectSlotType::None)
         {
             sendslots[i] = nullptr;
-            voice->mSend[i].Buffer = {};
+            voice.mSend[i].Buffer = {};
         }
         else
-            voice->mSend[i].Buffer = sendslots[i]->Wet.Buffer;
+            voice.mSend[i].Buffer = sendslots[i]->Wet.Buffer;
     }
 
     /* Calculate the stepping value */
-    auto const pitch = gsl::narrow_cast<float>(voice->mFrequency) /
+    auto const pitch = gsl::narrow_cast<float>(voice.mFrequency) /
         gsl::narrow_cast<float>(device.mSampleRate) * props.Pitch;
     if(pitch > float{MaxPitch})
-        voice->mStep = MaxPitch<<MixerFracBits;
+        voice.mStep = MaxPitch<<MixerFracBits;
     else
-        voice->mStep = std::max(al::saturating_round<unsigned>(pitch * MixerFracOne), 1u);
-    voice->mResampler = PrepareResampler(props.mResampler, voice->mStep, &voice->mResampleState);
+        voice.mStep = std::max(al::saturating_round<unsigned>(pitch * MixerFracOne), 1u);
+    voice.mResampler = PrepareResampler(props.mResampler, voice.mStep, &voice.mResampleState);
 
     /* Calculate gains */
     auto const mingain = std::min(props.MinGain, props.MaxGain);
@@ -1765,14 +1763,14 @@ void CalcNonAttnVoiceParams(Voice *const voice, ContextBase const *const context
         context->mParams, device);
 }
 
-void CalcAttnVoiceParams(Voice *const voice, ContextBase const *const context) noexcept NONBLOCKING
+void CalcAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcept NONBLOCKING
 {
-    auto const &props = voice->mProps;
-    auto &device = context->mDevice;
+    auto const& props = voice.mProps;
+    auto& device = context->mDevice;
     auto const numsends = device.NumAuxSends;
 
     /* Set mixing buffers and get send parameters. */
-    voice->mDirect.Buffer = device.Dry.Buffer;
+    voice.mDirect.Buffer = device.Dry.Buffer;
 
     auto sendslots = std::array<EffectSlotBase*,MaxSendCount>{};
     auto roomrolloff = std::array<float, MaxSendCount>{};
@@ -1782,7 +1780,7 @@ void CalcAttnVoiceParams(Voice *const voice, ContextBase const *const context) n
         if(!sendslots[i] || sendslots[i]->EffectType == EffectSlotType::None)
         {
             sendslots[i] = nullptr;
-            voice->mSend[i].Buffer = {};
+            voice.mSend[i].Buffer = {};
         }
         else
         {
@@ -1792,7 +1790,7 @@ void CalcAttnVoiceParams(Voice *const voice, ContextBase const *const context) n
              */
             roomrolloff[i] = props.RoomRolloffFactor + sendslots[i]->RoomRolloff;
 
-            voice->mSend[i].Buffer = sendslots[i]->Wet.Buffer;
+            voice.mSend[i].Buffer = sendslots[i]->Wet.Buffer;
         }
     }
 
@@ -1860,9 +1858,9 @@ void CalcAttnVoiceParams(Voice *const voice, ContextBase const *const context) n
                 drygain.Base *= dryAttnBase;
             }
 
-            auto const wetbase = wetgain | std::views::transform(&GainTriplet::Base);
+            auto const wetbase = std::ranges::transform_view(wetgain, &GainTriplet::Base);
             std::ranges::transform(wetbase | std::views::take(numsends), roomrolloff,
-                wetbase.begin(), [&props,attenDistance](float const gain, float const rolloff)
+                wetbase.begin(), [&props, attenDistance](float const gain, float const rolloff)
             {
                 if(auto const dist = std::lerp(props.RefDistance, attenDistance, rolloff);
                     dist > 0.0f)
@@ -1881,7 +1879,7 @@ void CalcAttnVoiceParams(Voice *const voice, ContextBase const *const context) n
             dryAttnBase = std::max(1.0f - scale*props.RolloffFactor, 0.0f);
             drygain.Base *= dryAttnBase;
 
-            auto const wetbase = wetgain | std::views::transform(&GainTriplet::Base);
+            auto const wetbase = std::ranges::transform_view(wetgain, &GainTriplet::Base);
             std::ranges::transform(wetbase | std::views::take(numsends), roomrolloff,
                 wetbase.begin(), [scale](float const gain, float const rolloff)
             { return gain * std::max(1.0f - scale*rolloff, 0.0f); });
@@ -1895,7 +1893,7 @@ void CalcAttnVoiceParams(Voice *const voice, ContextBase const *const context) n
             auto const dist_ratio = attenDistance / props.RefDistance;
             dryAttnBase = std::pow(dist_ratio, -props.RolloffFactor);
             drygain.Base *= dryAttnBase;
-            auto const wetbase = wetgain | std::views::transform(&GainTriplet::Base);
+            auto const wetbase = std::ranges::transform_view(wetgain, &GainTriplet::Base);
             std::ranges::transform(wetbase | std::views::take(numsends), roomrolloff,
                 wetbase.begin(), [dist_ratio](float const gain, float const rolloff)
             { return gain * std::pow(dist_ratio, -rolloff); });
@@ -2047,13 +2045,13 @@ void CalcAttnVoiceParams(Voice *const voice, ContextBase const *const context) n
     /* Adjust pitch based on the buffer and output frequencies, and calculate
      * fixed-point stepping value.
      */
-    pitch *= gsl::narrow_cast<float>(voice->mFrequency)
+    pitch *= gsl::narrow_cast<float>(voice.mFrequency)
         / gsl::narrow_cast<float>(device.mSampleRate);
     if(pitch > float{MaxPitch})
-        voice->mStep = MaxPitch<<MixerFracBits;
+        voice.mStep = MaxPitch<<MixerFracBits;
     else
-        voice->mStep = std::max(al::saturating_round<unsigned>(pitch * MixerFracOne), 1u);
-    voice->mResampler = PrepareResampler(props.mResampler, voice->mStep, &voice->mResampleState);
+        voice.mStep = std::max(al::saturating_round<unsigned>(pitch * MixerFracOne), 1u);
+    voice.mResampler = PrepareResampler(props.mResampler, voice.mStep, &voice.mResampleState);
 
     auto spread = 0.0f;
     if(props.Radius > distance)
@@ -2065,21 +2063,21 @@ void CalcAttnVoiceParams(Voice *const voice, ContextBase const *const context) n
         distance, spread, drygain, wetgain, sendslots, context->mParams, device);
 }
 
-void CalcVoiceParams(Voice *const voice, ContextBase *const context, bool const force) noexcept
+void CalcVoiceParams(Voice& voice, ContextBase *const context, bool const force) noexcept
     NONBLOCKING
 {
-    if(auto *const props = voice->mUpdate.exchange(nullptr, std::memory_order_acq_rel))
+    if(auto*const props = voice.mUpdate.exchange(nullptr, std::memory_order_acq_rel))
     {
-        voice->mProps = static_cast<VoiceProps&>(*props);
+        voice.mProps = static_cast<VoiceProps&>(*props);
         AtomicReplaceHead(context->mFreeVoiceProps, props);
     }
     else if(!force)
         return;
 
-    auto const &props = voice->mProps;
-    if(auto const ismono3d = voice->mFmtChannels == FmtChannels::Mono
-            && !voice->mProps.mPanningEnabled;
-        (props.DirectChannels != DirectMode::Off && !ismono3d && !IsAmbisonic(voice->mFmtChannels))
+    auto const& props = voice.mProps;
+    if(auto const ismono3d = voice.mFmtChannels == FmtChannels::Mono
+            && !voice.mProps.mPanningEnabled;
+        (props.DirectChannels != DirectMode::Off && !ismono3d && !IsAmbisonic(voice.mFmtChannels))
         || props.mSpatializeMode == SpatializeMode::Off
         || (props.mSpatializeMode == SpatializeMode::Auto && !ismono3d))
         CalcNonAttnVoiceParams(voice, context);
@@ -2221,17 +2219,17 @@ void ProcessParamUpdates(ContextBase *const ctx, std::span<EffectSlotBase*const>
         for(auto *slot : slots)
             force |= CalcEffectSlotParams(slot, sorted_slot_base, ctx);
 
-        for(auto *const voice : voices)
+        for(auto& voice : std::ranges::transform_view(voices, al::dereference{}))
         {
             /* Only update voices that have a source. */
-            if(voice->mSourceID.load(std::memory_order_relaxed) != 0)
+            if(voice.mSourceID.load(std::memory_order_relaxed) != 0)
                 CalcVoiceParams(voice, ctx, force);
         }
     }
     IncrementRef(ctx->mUpdateCount);
 }
 
-void ProcessContexts(DeviceBase const *const device, unsigned const SamplesToDo) noexcept
+void ProcessContexts(DeviceBase const*const device, unsigned const SamplesToDo) noexcept
     NONBLOCKING
 {
     ASSUME(SamplesToDo > 0);

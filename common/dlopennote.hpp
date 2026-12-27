@@ -33,7 +33,7 @@
 #include <cstdint>
 #include <ranges>
 #include <string_view>
-#include <type_traits>
+#include <utility>
 
 #include "opthelpers.hpp"
 
@@ -57,43 +57,42 @@ struct GNU_ALIGNED(4) Structure {
 template<std::size_t N>
 Structure(std::array<char, N> const&) -> Structure<N>;
 
-namespace detail_ {
+namespace detail {
 
-    /* Gets the size of a C-style array type (e.g. char[N]) or the size of a
-     * tuple-like type (e.g. std::array<char, N>). None of .size(), std::size,
-     * or std::ranges::size support getting the size of a std::array in a
-     * constexpr context, despite all calls being constexpr, and no type trait
-     * supports getting the size of both C-style array and std::array types.
-     */
-    template<typename T>
-    inline auto constexpr array_size_v = std::tuple_size_v<std::remove_reference_t<T>>;
+    template<std::size_t N>
+    struct fixed_string {
+        std::array<char, N+1> data{};
 
-    template<typename T> requires(std::is_bounded_array_v<std::remove_reference_t<T>>)
-    inline auto constexpr array_size_v<T> = std::extent_v<std::remove_reference_t<T>>;
+        constexpr explicit /* NOLINTNEXTLINE(*-avoid-c-arrays) */
+        fixed_string(char const (&data_)[N+1]) : data{std::to_array(data_)}
+        { assert_check(data.back() == 0); }
+        constexpr explicit
+        fixed_string(std::array<char, N+1> const& data_) : data{data_}
+        { assert_check(data.back() == 0); }
 
-    /* Gets a string_view for the given range, excluding the final nul char. */
-    [[nodiscard]] consteval
-    auto get_strview(std::ranges::contiguous_range auto&& str) noexcept
-    {
-        assert_check(std::ranges::size(str) != 0);
-        assert_check(*(std::ranges::end(str)-1) == '\0');
-        return std::string_view{std::ranges::begin(str), std::ranges::size(str)-1};
-    }
+        [[nodiscard]] constexpr
+        auto strview() const -> std::string_view { return {data.begin(), N}; }
+    };
+
+    template<std::size_t N> requires(N > 0)
+    fixed_string(char const(&)[N]) -> fixed_string<N-1>; /* NOLINT(*-avoid-c-arrays) */
+    template<std::size_t N> requires(N > 0)
+    fixed_string(std::array<char, N> const&) -> fixed_string<N-1>;
 
 } // namespace detail_
 
 /* Concatenates a set of char arrays (excluding their final nul chars) into a
  * single nul-terminated char array.
  */
-template<std::ranges::contiguous_range ...Args> [[nodiscard]] consteval
-auto Concat(Args&& ...args) noexcept
+template<std::size_t ...Ns> [[nodiscard]] consteval
+auto Concat(detail::fixed_string<Ns> const& ...args) noexcept
 {
-    constexpr auto tmplen = (... + (detail_::array_size_v<Args>-1)) + 1;
+    constexpr auto tmplen = (1 + ... + Ns);
     auto arr = std::array<char, tmplen>{};
     auto oiter = arr.begin();
     auto do_concat = [&oiter](std::string_view const str)
     { oiter = std::ranges::copy(str, oiter).out; };
-    (..., do_concat(detail_::get_strview(std::forward<Args>(args))));
+    (..., do_concat(args.strview()));
     return arr;
 }
 
@@ -102,34 +101,36 @@ auto Concat(Args&& ...args) noexcept
  * commas. e.g. calling QuotedList("foo", "bar") will return an array
  * containing the string "[\"foo\",\"bar\"]".
  */
-template<std::ranges::contiguous_range S1, std::ranges::contiguous_range ...Args> [[nodiscard]]
-    consteval
-auto QuotedList(S1&& s1, Args&& ...more) noexcept
+template<std::size_t N1, std::size_t ...Ns> [[nodiscard]] consteval
+auto QuotedList(detail::fixed_string<N1> const& s1, detail::fixed_string<Ns> const& ...more)
+    noexcept
 {
     using namespace std::string_view_literals;
-    constexpr auto tmplen = ((detail_::array_size_v<S1>-1) + ... + (detail_::array_size_v<Args>-1))
-        + 3*sizeof...(Args) + 5;
+    constexpr auto tmplen = (N1 + ... + Ns) + 3*sizeof...(Ns) + 5;
     auto arr = std::array<char, tmplen>{};
     auto oiter = std::ranges::copy("[\""sv, arr.begin()).out;
 
-    oiter = std::ranges::copy(detail_::get_strview(std::forward<S1>(s1)), oiter).out;
+    oiter = std::ranges::copy(s1.strview(), oiter).out;
     auto do_concat [[maybe_unused]] = [sep=R"(",")"sv, &oiter](std::string_view const str)
     { oiter = std::ranges::copy(std::array{sep, str} | std::views::join, oiter).out; };
-    (..., do_concat(detail_::get_strview(std::forward<Args>(more))));
+    (..., do_concat(more.strview()));
 
     std::ranges::copy("\"]"sv, oiter);
-    return arr;
+    return detail::fixed_string{std::as_const(arr)};
 }
 
 
 template<typename FT, typename DT, typename PT, typename ...Args> [[nodiscard]] consteval
 auto MakeNote(FT&& feature, DT&& description, PT&& priority, Args&& ...sonames) noexcept
 {
+    using detail::fixed_string;
+
     auto const json = Concat(
-        R"([{"feature":")", std::forward<FT>(feature),
-        R"(","description":")", std::forward<DT>(description),
-        R"(","priority":")", std::forward<PT>(priority),
-        R"(","soname":)", QuotedList(std::forward<Args>(sonames)...), "}]");
+        fixed_string{R"([{"feature":")"}, fixed_string{std::forward<FT>(feature)},
+        fixed_string{R"(","description":")"}, fixed_string{std::forward<DT>(description)},
+        fixed_string{R"(","priority":")"}, fixed_string{std::forward<PT>(priority)},
+        fixed_string{R"(","soname":)"}, QuotedList(fixed_string{std::forward<Args>(sonames)...}),
+        fixed_string{"}]"});
     return Structure{json};
 }
 

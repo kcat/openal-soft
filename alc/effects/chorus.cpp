@@ -382,7 +382,8 @@ void ChorusState::process(const size_t samplesToDo,
 
     const auto bufmask = mDelayBuffers.size()/NumLines - 1;
     const auto feedback = mFeedback;
-    const auto avgdelay = (static_cast<unsigned>(mDelay) + MixerFracHalf) >> MixerFracBits;
+    const auto avgdelay = (static_cast<unsigned>(mDelay) + (gCubicTable.sTableSteps>>1))
+        >> gCubicTable.sTableBits;
 
     for(const auto c : std::views::iota(0_uz, NumLines))
     {

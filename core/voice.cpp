@@ -1269,7 +1269,7 @@ void Voice::mix(State const vstate, ContextBase& context, nanoseconds const devi
     }
 }
 
-void Voice::prepare(DeviceBase *device)
+void Voice::prepare(DeviceBase& device)
 {
     /* Mono can need 2 mixing channels when panning is enabled, which can be
      * done dynamically.
@@ -1282,12 +1282,12 @@ void Voice::prepare(DeviceBase *device)
      */
     auto num_channels = (mFmtChannels == FmtChannels::Mono) ? 2u
         : (mFmtChannels == FmtChannels::UHJ2 || mFmtChannels == FmtChannels::SuperStereo) ? 3u
-        : ChannelsFromFmt(mFmtChannels, std::min(mAmbiOrder, device->mAmbiOrder));
-    if(num_channels > device->MixerChannelsMax) [[unlikely]]
+        : ChannelsFromFmt(mFmtChannels, std::min(mAmbiOrder, device.mAmbiOrder));
+    if(num_channels > device.MixerChannelsMax) [[unlikely]]
     {
         ERR("Unexpected channel count: {} (limit: {}, {} : {})", num_channels,
-            device->MixerChannelsMax, NameFromFormat(mFmtChannels), mAmbiOrder);
-        num_channels = device->MixerChannelsMax;
+            device.MixerChannelsMax, NameFromFormat(mFmtChannels), mAmbiOrder);
+        num_channels = device.MixerChannelsMax;
     }
     if(mChans.capacity() > 2 && num_channels < mChans.capacity())
     {
@@ -1345,7 +1345,7 @@ void Voice::prepare(DeviceBase *device)
     std::ranges::fill(mPrevSamples | std::views::join, 0.0f);
 
     if(mFmtChannels == FmtChannels::UHJ2
-        && !std::holds_alternative<UhjPostProcess>(device->mPostProcess))
+        && !std::holds_alternative<UhjPostProcess>(device.mPostProcess))
     {
         /* 2-channel UHJ needs different shelf filters. However, we can't just
          * use different shelf filters after mixing it, given any old speaker
@@ -1359,16 +1359,16 @@ void Voice::prepare(DeviceBase *device)
          * Note this isn't needed with UHJ output (UHJ2->B-Format->UHJ2 is
          * identity, so don't mess with it).
          */
-        const auto splitter = BandSplitter{device->mXOverFreq
-            / gsl::narrow_cast<float>(device->mSampleRate)};
-        std::ranges::for_each(mChans, [splitter,device](ChannelData &chandata)
+        const auto splitter = BandSplitter{device.mXOverFreq
+            / gsl::narrow_cast<float>(device.mSampleRate)};
+        std::ranges::for_each(mChans, [splitter, &device](ChannelData& chandata)
         {
             chandata.mAmbiHFScale = 1.0f;
             chandata.mAmbiLFScale = 1.0f;
             chandata.mAmbiSplitter = splitter;
             chandata.mDryParams = DirectParams{};
-            chandata.mDryParams.NFCtrlFilter = device->mNFCtrlFilter;
-            std::ranges::fill(chandata.mWetParams | std::views::take(device->NumAuxSends),
+            chandata.mDryParams.NFCtrlFilter = device.mNFCtrlFilter;
+            std::ranges::fill(chandata.mWetParams | std::views::take(device.NumAuxSends),
                 SendParams{});
         });
         mChans[0].mAmbiLFScale = DecoderBase::sWLFScale;
@@ -1379,25 +1379,25 @@ void Voice::prepare(DeviceBase *device)
     /* Don't need to set the VoiceIsAmbisonic flag if the device is not higher
      * order than the voice. No HF scaling is necessary to mix it.
      */
-    else if(mAmbiOrder && device->mAmbiOrder > mAmbiOrder)
+    else if(mAmbiOrder && device.mAmbiOrder > mAmbiOrder)
     {
-        const auto ordersSpan = Is2DAmbisonic(mFmtChannels)
+        auto const ordersSpan = Is2DAmbisonic(mFmtChannels)
             ? std::span<std::uint8_t const>{AmbiIndex::OrderFrom2DChannel}
             : std::span<std::uint8_t const>{AmbiIndex::OrderFromChannel};
-        const auto scales = AmbiScale::GetHFOrderScales(mAmbiOrder, device->mAmbiOrder,
-            device->m2DMixing);
+        auto const scales = AmbiScale::GetHFOrderScales(mAmbiOrder, device.mAmbiOrder,
+            device.m2DMixing);
 
-        const auto splitter = BandSplitter{device->mXOverFreq
-            / gsl::narrow_cast<float>(device->mSampleRate)};
+        const auto splitter = BandSplitter{device.mXOverFreq
+            / gsl::narrow_cast<float>(device.mSampleRate)};
         std::ignore = std::ranges::mismatch(mChans, ordersSpan,
-            [&scales,splitter,device](ChannelData &chandata, std::uint8_t const scaleidx)
+            [&scales, &device, splitter](ChannelData &chandata, std::uint8_t const scaleidx)
         {
             chandata.mAmbiHFScale = scales[scaleidx];
             chandata.mAmbiLFScale = 1.0f;
             chandata.mAmbiSplitter = splitter;
             chandata.mDryParams = DirectParams{};
-            chandata.mDryParams.NFCtrlFilter = device->mNFCtrlFilter;
-            std::ranges::fill(chandata.mWetParams | std::views::take(device->NumAuxSends),
+            chandata.mDryParams.NFCtrlFilter = device.mNFCtrlFilter;
+            std::ranges::fill(chandata.mWetParams | std::views::take(device.NumAuxSends),
                 SendParams{});
             return true;
         });
@@ -1405,11 +1405,11 @@ void Voice::prepare(DeviceBase *device)
     }
     else
     {
-        std::ranges::for_each(mChans, [device](ChannelData &chandata)
+        std::ranges::for_each(mChans, [&device](ChannelData& chandata)
         {
             chandata.mDryParams = DirectParams{};
-            chandata.mDryParams.NFCtrlFilter = device->mNFCtrlFilter;
-            std::ranges::fill(chandata.mWetParams | std::views::take(device->NumAuxSends),
+            chandata.mDryParams.NFCtrlFilter = device.mNFCtrlFilter;
+            std::ranges::fill(chandata.mWetParams | std::views::take(device.NumAuxSends),
                 SendParams{});
         });
         mFlags.reset(VoiceFlag::IsAmbisonic);

@@ -551,13 +551,13 @@ constexpr auto GetAmbi2DLayout(AmbiLayout const layouttype) noexcept
 
 
 [[nodiscard]]
-auto CalcContextParams(ContextBase *const ctx) noexcept NONBLOCKING -> bool
+auto CalcContextParams(ContextBase& ctx) noexcept NONBLOCKING -> bool
 {
-    auto *const props = ctx->mParams.ContextUpdate.exchange(nullptr, std::memory_order_acq_rel);
+    auto*const props = ctx.mParams.ContextUpdate.exchange(nullptr, std::memory_order_acq_rel);
     if(!props) return false;
 
     auto const pos = al::Vector{props->Position[0], props->Position[1], props->Position[2], 1.0f};
-    ctx->mParams.Position = pos;
+    ctx.mParams.Position = pos;
 
     /* AT then UP */
     auto N = al::Vector{props->OrientAt[0], props->OrientAt[1], props->OrientAt[2], 0.0f};
@@ -575,34 +575,34 @@ auto CalcContextParams(ContextBase *const ctx) noexcept NONBLOCKING -> bool
         0.0f,  0.0f,  0.0f,  1.0f};
     auto const vel = al::Vector{props->Velocity[0], props->Velocity[1], props->Velocity[2], 0.0};
 
-    ctx->mParams.Matrix = rot;
-    ctx->mParams.Velocity = rot * vel;
+    ctx.mParams.Matrix = rot;
+    ctx.mParams.Velocity = rot * vel;
 
-    ctx->mParams.Gain = props->Gain * ctx->mGainBoost;
-    ctx->mParams.MetersPerUnit = props->MetersPerUnit
+    ctx.mParams.Gain = props->Gain * ctx.mGainBoost;
+    ctx.mParams.MetersPerUnit = props->MetersPerUnit
 #if ALSOFT_EAX
         * props->DistanceFactor
 #endif
         ;
-    ctx->mParams.AirAbsorptionGainHF = props->AirAbsorptionGainHF;
+    ctx.mParams.AirAbsorptionGainHF = props->AirAbsorptionGainHF;
 
-    ctx->mParams.DopplerFactor = props->DopplerFactor;
-    ctx->mParams.SpeedOfSound = props->SpeedOfSound * props->DopplerVelocity
+    ctx.mParams.DopplerFactor = props->DopplerFactor;
+    ctx.mParams.SpeedOfSound = props->SpeedOfSound * props->DopplerVelocity
 #if ALSOFT_EAX
         / props->DistanceFactor
 #endif
         ;
 
-    ctx->mParams.SourceDistanceModel = props->SourceDistanceModel;
-    ctx->mParams.mDistanceModel = props->mDistanceModel;
+    ctx.mParams.SourceDistanceModel = props->SourceDistanceModel;
+    ctx.mParams.mDistanceModel = props->mDistanceModel;
 
-    AtomicReplaceHead(ctx->mFreeContextProps, props);
+    AtomicReplaceHead(ctx.mFreeContextProps, props);
     return true;
 }
 
 [[nodiscard]]
 auto CalcEffectSlotParams(EffectSlotBase *const slot, EffectSlotBase **const sorted_slots,
-    ContextBase *const context) noexcept NONBLOCKING -> bool
+    ContextBase& context) noexcept NONBLOCKING -> bool
 {
     auto *const props = slot->Update.exchange(nullptr, std::memory_order_acq_rel);
     if(!props) return false;
@@ -650,10 +650,10 @@ auto CalcEffectSlotParams(EffectSlotBase *const slot, EffectSlotBase **const sor
     if(!oldstate->releaseIfNoDelete())
     {
         /* Otherwise, if it would be deleted send it off with a release event. */
-        auto *const ring = context->mAsyncEvents.get();
+        auto *const ring = context.mAsyncEvents.get();
         if(auto const evt_vec = ring->getWriteVector(); !evt_vec[0].empty()) [[likely]]
         {
-            auto &evt = InitAsyncEvent<AsyncEffectReleaseEvent>(evt_vec[0].front());
+            auto& evt = InitAsyncEvent<AsyncEffectReleaseEvent>(evt_vec[0].front());
             evt.mEffectState = oldstate;
             ring->writeAdvance(1);
         }
@@ -668,16 +668,16 @@ auto CalcEffectSlotParams(EffectSlotBase *const slot, EffectSlotBase **const sor
         }
     }
 
-    AtomicReplaceHead(context->mFreeEffectSlotProps, props);
+    AtomicReplaceHead(context.mFreeEffectSlotProps, props);
 
-    auto const output = std::invoke([slot,context]() -> EffectTarget
+    auto const output = std::invoke([slot, &context]() -> EffectTarget
     {
-        if(auto *const target = slot->Target)
+        if(auto*const target = slot->Target)
             return EffectTarget{&target->Wet, nullptr};
-        auto &device = context->mDevice;
+        auto& device = context.mDevice;
         return EffectTarget{&device.Dry, &device.RealOut};
     });
-    state->update(context, slot, &slot->mEffectProps, output);
+    state->update(&context, slot, &slot->mEffectProps, output);
     return true;
 }
 
@@ -966,7 +966,7 @@ void CalcAmbisonicPanning(Voice& voice, float const xpos, float const ypos, floa
     float const distance, float const spread, GainTriplet const &drygain,
     std::span<const GainTriplet, MaxSendCount> const wetgain,
     std::span<EffectSlotBase*const, MaxSendCount> const sendslots, ContextParams const &ctxparams,
-    DeviceBase &device) noexcept NONBLOCKING
+    DeviceBase& device) noexcept NONBLOCKING
 {
     auto const samplerate = gsl::narrow_cast<float>(device.mSampleRate);
 
@@ -1195,9 +1195,9 @@ void MergePannedMono(Voice& voice, std::span<EffectSlotBase*const, MaxSendCount>
  * buffer (bypassing the B-Format dry buffer).
  */
 void CalcDirectPanning(Voice& voice, DirectMode const directmode,
-    std::span<ChanPosMap const> const chans, GainTriplet const &drygain,
+    std::span<ChanPosMap const> const chans, GainTriplet const& drygain,
     std::span<GainTriplet const, MaxSendCount> const wetgain,
-    std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase &device)
+    std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase& device)
     noexcept NONBLOCKING
 {
     auto const& props = voice.mProps;
@@ -1253,7 +1253,7 @@ void CalcDirectPanning(Voice& voice, DirectMode const directmode,
 void CalcHrtfPanning(Voice& voice, float const xpos, float const ypos, float const zpos,
     float const distance, float const spread, std::span<ChanPosMap const> const chans,
     GainTriplet const &drygain, std::span<GainTriplet const, MaxSendCount> const wetgain,
-    std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase &device) noexcept
+    std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase& device) noexcept
     NONBLOCKING
 {
     auto const& props = voice.mProps;
@@ -1369,7 +1369,7 @@ void CalcHrtfPanning(Voice& voice, float const xpos, float const ypos, float con
 void CalcNormalPanning(Voice& voice, float const xpos, float const ypos, float const zpos,
     float const distance, float const spread, std::span<ChanPosMap const> const chans,
     GainTriplet const &drygain, std::span<GainTriplet const, MaxSendCount> const wetgain,
-    std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase &device) noexcept
+    std::span<EffectSlotBase*const, MaxSendCount> const sendslots, DeviceBase& device) noexcept
     NONBLOCKING
 {
     auto const &props = voice.mProps;
@@ -1567,8 +1567,8 @@ constexpr auto X71Map = std::to_array<ChanPosMap>({
 void CalcPanningAndFilters(Voice& voice, float const xpos, float const ypos, float const zpos,
     float const distance, float const spread, GainTriplet const &drygain,
     std::span<GainTriplet const, MaxSendCount> const wetgain,
-    std::span<EffectSlotBase*const, MaxSendCount> const sendslots, ContextParams const &ctxparams,
-    DeviceBase &device) noexcept NONBLOCKING
+    std::span<EffectSlotBase*const, MaxSendCount> const sendslots, ContextParams const& ctxparams,
+    DeviceBase& device) noexcept NONBLOCKING
 {
     auto StereoMap = std::array{
         ChanPosMap{.channel=Channel::FrontLeft,   .pos=std::array{-sin30, 0.0f, -cos30}},
@@ -1711,11 +1711,11 @@ void CalcPanningAndFilters(Voice& voice, float const xpos, float const ypos, flo
     }
 }
 
-void CalcNonAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcept NONBLOCKING
+void CalcNonAttnVoiceParams(Voice& voice, ContextBase const& context) noexcept NONBLOCKING
 {
     auto const& props = voice.mProps;
-    auto& device = context->mDevice;
-    auto sendslots = std::array<EffectSlotBase*,MaxSendCount>{};
+    auto& device = context.mDevice;
+    auto sendslots = std::array<EffectSlotBase*, MaxSendCount>{};
 
     voice.mDirect.Buffer = device.Dry.Buffer;
     for(auto const i : std::views::iota(0_uz, device.NumAuxSends))
@@ -1743,30 +1743,30 @@ void CalcNonAttnVoiceParams(Voice& voice, ContextBase const *const context) noex
     auto const mingain = std::min(props.MinGain, props.MaxGain);
     auto const srcgain = std::clamp(props.Gain, mingain, props.MaxGain);
     auto const drygain = GainTriplet{
-        .Base = std::min(GainMixMax, srcgain * props.Direct.Gain * context->mParams.Gain),
+        .Base = std::min(GainMixMax, srcgain * props.Direct.Gain * context.mParams.Gain),
         .HF = props.Direct.GainHF,
         .LF = props.Direct.GainLF
     };
 
     auto wetgain = std::array<GainTriplet,MaxSendCount>{};
     std::ranges::transform(props.Send | std::views::take(device.NumAuxSends), wetgain.begin(),
-        [context,srcgain](const VoiceProps::SendData &send) noexcept
+        [&context, srcgain](const VoiceProps::SendData &send) noexcept
     {
         return GainTriplet{
-            .Base = std::min(GainMixMax, srcgain * send.Gain * context->mParams.Gain),
+            .Base = std::min(GainMixMax, srcgain * send.Gain * context.mParams.Gain),
             .HF = send.GainHF,
             .LF = send.GainLF
         };
     });
 
     CalcPanningAndFilters(voice, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, drygain, wetgain, sendslots,
-        context->mParams, device);
+        context.mParams, device);
 }
 
-void CalcAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcept NONBLOCKING
+void CalcAttnVoiceParams(Voice& voice, ContextBase const& context) noexcept NONBLOCKING
 {
     auto const& props = voice.mProps;
-    auto& device = context->mDevice;
+    auto& device = context.mDevice;
     auto const numsends = device.NumAuxSends;
 
     /* Set mixing buffers and get send parameters. */
@@ -1801,14 +1801,14 @@ void CalcAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcep
     if(!props.HeadRelative)
     {
         /* Transform source vectors */
-        position = context->mParams.Matrix * (position - context->mParams.Position);
-        velocity = context->mParams.Matrix * velocity;
-        direction = context->mParams.Matrix * direction;
+        position = context.mParams.Matrix * (position - context.mParams.Position);
+        velocity = context.mParams.Matrix * velocity;
+        direction = context.mParams.Matrix * direction;
     }
     else
     {
         /* Offset the source velocity to be relative of the listener velocity */
-        velocity += context->mParams.Velocity;
+        velocity += context.mParams.Velocity;
     }
 
     auto tosource = al::Vector{position[0], position[1], position[2], 0.0f};
@@ -1816,10 +1816,10 @@ void CalcAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcep
     auto const directional = bool{direction.normalize() > 0.0f};
 
     /* Calculate distance attenuation */
-    auto const distancemodel = context->mParams.SourceDistanceModel ? props.mDistanceModel
-        : context->mParams.mDistanceModel;
+    auto const distancemodel = context.mParams.SourceDistanceModel ? props.mDistanceModel
+        : context.mParams.mDistanceModel;
 
-    auto const attenDistance = std::invoke([distance,distancemodel,&props]
+    auto const attenDistance = std::invoke([distance, distancemodel, &props]
     {
         switch(distancemodel)
         {
@@ -1841,7 +1841,7 @@ void CalcAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcep
 
 
     auto drygain = GainTriplet{ .Base = props.Gain, .HF = 1.0f, .LF = 1.0f };
-    auto wetgain = std::array<GainTriplet,MaxSendCount>{};
+    auto wetgain = std::array<GainTriplet, MaxSendCount>{};
     wetgain.fill(drygain);
 
     auto dryAttnBase = 1.0f;
@@ -1940,17 +1940,17 @@ void CalcAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcep
     auto const maxgain = props.MaxGain;
 
     drygain.Base = std::clamp(drygain.Base, mingain, maxgain) * props.Direct.Gain;
-    drygain.Base = std::min(GainMixMax, drygain.Base * context->mParams.Gain);
+    drygain.Base = std::min(GainMixMax, drygain.Base * context.mParams.Gain);
     drygain.HF = drygain.HF * props.Direct.GainHF;
     drygain.LF = props.Direct.GainLF;
 
     std::ranges::transform(props.Send | std::views::take(numsends), wetgain, wetgain.begin(),
-        [context,wetcone,wetconehf,mingain,maxgain](VoiceProps::SendData const &send,
+        [&context,wetcone,wetconehf,mingain,maxgain](VoiceProps::SendData const &send,
             float const wetbase)
     {
         auto const gain = std::clamp(wetbase*wetcone, mingain, maxgain) * send.Gain;
         return GainTriplet{
-            .Base = std::min(GainMixMax, gain * context->mParams.Gain),
+            .Base = std::min(GainMixMax, gain * context.mParams.Gain),
             .HF = send.GainHF * wetconehf,
             .LF = send.GainLF
         };
@@ -1973,10 +1973,10 @@ void CalcAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcep
          * know which effect slot to look at for the reference frequency.
          */
         auto const distance_units = (distance-props.RefDistance) * props.RolloffFactor;
-        auto const distance_meters = distance_units * context->mParams.MetersPerUnit;
+        auto const distance_meters = distance_units * context.mParams.MetersPerUnit;
         auto const absorb = distance_meters * props.AirAbsorptionFactor;
         if(absorb > std::numeric_limits<float>::epsilon())
-            drygain.HF *= std::pow(context->mParams.AirAbsorptionGainHF, absorb);
+            drygain.HF *= std::pow(context.mParams.AirAbsorptionGainHF, absorb);
 
         /* If the source's Auxiliary Send Filter Gain Auto is off, no extra
          * adjustment is applied to the send gains.
@@ -2012,14 +2012,14 @@ void CalcAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcep
     auto pitch = props.Pitch;
 
     /* Calculate velocity-based doppler effect */
-    if(auto const DopplerFactor = props.DopplerFactor * context->mParams.DopplerFactor;
+    if(auto const DopplerFactor = props.DopplerFactor * context.mParams.DopplerFactor;
         DopplerFactor > 0.0f)
     {
-        auto const &lvelocity = context->mParams.Velocity;
+        auto const& lvelocity = context.mParams.Velocity;
         auto const vss = velocity.dot_product(tosource) * -DopplerFactor;
         auto const vls = lvelocity.dot_product(tosource) * -DopplerFactor;
 
-        if(auto const SpeedOfSound = context->mParams.SpeedOfSound; !(vls < SpeedOfSound))
+        if(auto const SpeedOfSound = context.mParams.SpeedOfSound; !(vls < SpeedOfSound))
         {
             /* Listener moving away from the source at the speed of sound.
              * Sound waves can't catch it.
@@ -2060,16 +2060,15 @@ void CalcAttnVoiceParams(Voice& voice, ContextBase const *const context) noexcep
         spread = std::asin(props.Radius/distance) * 2.0f;
 
     CalcPanningAndFilters(voice, tosource[0]*XScale, tosource[1]*YScale, tosource[2]*ZScale,
-        distance, spread, drygain, wetgain, sendslots, context->mParams, device);
+        distance, spread, drygain, wetgain, sendslots, context.mParams, device);
 }
 
-void CalcVoiceParams(Voice& voice, ContextBase *const context, bool const force) noexcept
-    NONBLOCKING
+void CalcVoiceParams(Voice& voice, ContextBase& context, bool const force) noexcept NONBLOCKING
 {
     if(auto*const props = voice.mUpdate.exchange(nullptr, std::memory_order_acq_rel))
     {
         voice.mProps = static_cast<VoiceProps&>(*props);
-        AtomicReplaceHead(context->mFreeVoiceProps, props);
+        AtomicReplaceHead(context.mFreeVoiceProps, props);
     }
     else if(!force)
         return;
@@ -2086,11 +2085,11 @@ void CalcVoiceParams(Voice& voice, ContextBase *const context, bool const force)
 }
 
 
-void SendSourceStateEvent(ContextBase const *const context, unsigned const id,
+void SendSourceStateEvent(ContextBase const& context, unsigned const id,
     VChangeState const state) noexcept NONBLOCKING
 {
-    auto *const ring = context->mAsyncEvents.get();
-    auto const evt_vec = ring->getWriteVector();
+    auto& ring = *context.mAsyncEvents;
+    auto const evt_vec = ring.getWriteVector();
     if(evt_vec[0].empty()) return;
 
     auto &evt = InitAsyncEvent<AsyncSourceStateEvent>(evt_vec[0].front());
@@ -2106,16 +2105,16 @@ void SendSourceStateEvent(ContextBase const *const context, unsigned const id,
         break;
     }
 
-    ring->writeAdvance(1);
+    ring.writeAdvance(1);
 }
 
-void ProcessVoiceChanges(ContextBase *const ctx) noexcept NONBLOCKING
+void ProcessVoiceChanges(ContextBase& ctx) noexcept NONBLOCKING
 {
-    auto *cur = ctx->mCurrentVoiceChange.load(std::memory_order_acquire);
+    auto *cur = ctx.mCurrentVoiceChange.load(std::memory_order_acquire);
     auto *next = cur->mNext.load(std::memory_order_acquire);
     if(!next) return;
 
-    const auto enabledevt = ctx->mEnabledEvts.load(std::memory_order_acquire);
+    const auto enabledevt = ctx.mEnabledEvts.load(std::memory_order_acquire);
     while(next)
     {
         cur = next;
@@ -2202,17 +2201,17 @@ void ProcessVoiceChanges(ContextBase *const ctx) noexcept NONBLOCKING
 
         next = cur->mNext.load(std::memory_order_acquire);
     }
-    ctx->mCurrentVoiceChange.store(cur, std::memory_order_release);
+    ctx.mCurrentVoiceChange.store(cur, std::memory_order_release);
 }
 
-void ProcessParamUpdates(ContextBase *const ctx, std::span<EffectSlotBase*const> const slots,
+void ProcessParamUpdates(ContextBase& ctx, std::span<EffectSlotBase*const> const slots,
     std::span<EffectSlotBase*> const sorted_slots, std::span<Voice*const> const voices) noexcept
     NONBLOCKING
 {
     ProcessVoiceChanges(ctx);
 
-    IncrementRef(ctx->mUpdateCount);
-    if(!ctx->mHoldUpdates.load(std::memory_order_acquire)) [[likely]]
+    IncrementRef(ctx.mUpdateCount);
+    if(!ctx.mHoldUpdates.load(std::memory_order_acquire)) [[likely]]
     {
         auto force = CalcContextParams(ctx);
         auto const sorted_slot_base = std::to_address(sorted_slots.begin());
@@ -2226,7 +2225,7 @@ void ProcessParamUpdates(ContextBase *const ctx, std::span<EffectSlotBase*const>
                 CalcVoiceParams(voice, ctx, force);
         }
     }
-    IncrementRef(ctx->mUpdateCount);
+    IncrementRef(ctx.mUpdateCount);
 }
 
 void ProcessContexts(DeviceBase const*const device, unsigned const SamplesToDo) noexcept
@@ -2236,13 +2235,14 @@ void ProcessContexts(DeviceBase const*const device, unsigned const SamplesToDo) 
 
     auto const curtime = device->getClockTime();
 
-    auto const contexts = std::span{*device->mContexts.load(std::memory_order_acquire)};
-    std::ranges::for_each(contexts, [SamplesToDo,curtime](ContextBase *ctx) noexcept NONBLOCKING
+    auto const contexts = std::ranges::transform_view(
+        *device->mContexts.load(std::memory_order_acquire), al::dereference{});
+    std::ranges::for_each(contexts, [SamplesToDo,curtime](ContextBase& ctx) noexcept NONBLOCKING
     {
-        auto const auxslotspan = std::span{*ctx->mActiveAuxSlots.load(std::memory_order_acquire)};
+        auto const auxslotspan = std::span{*ctx.mActiveAuxSlots.load(std::memory_order_acquire)};
         auto const auxslots = auxslotspan.first(auxslotspan.size()>>1);
         auto const sorted_slots = auxslotspan.last(auxslotspan.size()>>1);
-        auto const voices = ctx->getVoicesSpanAcquired();
+        auto const voices = ctx.getVoicesSpanAcquired();
 
         /* Process pending property updates for objects on the context. */
         ProcessParamUpdates(ctx, auxslots, sorted_slots, voices);
@@ -2253,11 +2253,11 @@ void ProcessContexts(DeviceBase const*const device, unsigned const SamplesToDo) 
             0.0f);
 
         /* Process voices that have a playing source. */
-        std::ranges::for_each(voices, [ctx,curtime,SamplesToDo](Voice *voice)
+        std::ranges::for_each(voices, [&ctx, curtime, SamplesToDo](Voice* voice)
         {
             if(auto const vstate = voice->mPlayState.load(std::memory_order_acquire);
                 vstate != Voice::Stopped && vstate != Voice::Pending)
-                voice->mix(vstate, *ctx, curtime, SamplesToDo);
+                voice->mix(vstate, ctx, curtime, SamplesToDo);
         });
 
         /* Process effects. */
@@ -2312,9 +2312,9 @@ void ProcessContexts(DeviceBase const*const device, unsigned const SamplesToDo) 
         }
 
         /* Signal the event handler if there are any events to read. */
-        if(auto const *const ring = ctx->mAsyncEvents.get(); ring->readSpace() > 0)
+        if(auto const *const ring = ctx.mAsyncEvents.get(); ring->readSpace() > 0)
         {
-            ctx->mEventsPending.store(1, std::memory_order_release);
+            ctx.mEventsPending.store(1, std::memory_order_release);
             /* TODO: Don't know what to do here. atomic::notify_all is
              * apparently not nonblocking, but how else can we alert sleeping
              * threads that events happened that need handling? All it needs to
@@ -2322,7 +2322,7 @@ void ProcessContexts(DeviceBase const*const device, unsigned const SamplesToDo) 
              * when they're able, not that they should wake up immediately and
              * put this thread to sleep or something.
              */
-            IGNORE_FUNCTION_EFFECTS( al::atomic_notify_all(ctx->mEventsPending); )
+            IGNORE_FUNCTION_EFFECTS( al::atomic_notify_all(ctx.mEventsPending); )
         }
     });
 }
@@ -2581,22 +2581,21 @@ void DeviceBase::doDisconnect(al::string_view const fmt, al::format_args&& args)
         auto const evt = std::array{AsyncEvent{std::in_place_type<AsyncDisconnectEvent>,
             al::vformat(fmt, std::move(args))}};
 
-        for(auto *ctx : *mContexts.load())
+        for(auto& ctx : std::ranges::transform_view(*mContexts.load(), al::dereference{}))
         {
-            if(auto *const ring = ctx->mAsyncEvents.get();
-                ring->write(evt) > 0)
+            if(auto*const ring = ctx.mAsyncEvents.get(); ring->write(evt) > 0)
             {
-                ctx->mEventsPending.store(1, std::memory_order_release);
-                al::atomic_notify_all(ctx->mEventsPending);
+                ctx.mEventsPending.store(1, std::memory_order_release);
+                al::atomic_notify_all(ctx.mEventsPending);
             }
 
-            if(!ctx->mStopVoicesOnDisconnect.load())
+            if(!ctx.mStopVoicesOnDisconnect.load())
             {
                 ProcessVoiceChanges(ctx);
                 continue;
             }
 
-            std::ranges::for_each(ctx->getVoicesSpanAcquired(), [](Voice *const voice)
+            std::ranges::for_each(ctx.getVoicesSpanAcquired(), [](Voice*const voice)
             {
                 voice->mCurrentBuffer.store(nullptr, std::memory_order_relaxed);
                 voice->mLoopBuffer.store(nullptr, std::memory_order_relaxed);

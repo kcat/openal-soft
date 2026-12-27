@@ -1911,7 +1911,7 @@ auto UpdateDeviceParams(al::Device& device, std::span<AttributePair const> const
             if(voice->mSourceID.load(std::memory_order_relaxed) == 0u)
                 return;
 
-            voice->prepare(&device);
+            voice->prepare(device);
         });
 
         /* Clear all voice props to let them get allocated again. */

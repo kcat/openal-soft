@@ -705,7 +705,7 @@ void InitVoice(Voice& voice, al::Source& source, al::BufferQueueItem const *cons
     voice.mNumCallbackBlocks = 0;
     voice.mCallbackBlockOffset = 0;
 
-    voice.prepare(&device);
+    voice.prepare(device);
 
     source.mPropsDirty = false;
     UpdateSourceProps(source, voice, context);

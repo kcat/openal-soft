@@ -265,7 +265,7 @@ struct Voice {
     void mix(State vstate, ContextBase& context, std::chrono::nanoseconds deviceTime,
         unsigned samplesToDo) noexcept NONBLOCKING;
 
-    void prepare(DeviceBase *device);
+    void prepare(DeviceBase& device);
 
     static void InitMixer(std::optional<std::string> const &resopt);
 };

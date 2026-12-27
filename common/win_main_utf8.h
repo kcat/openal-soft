@@ -65,6 +65,13 @@ int my_main(int, char**);
 #ifdef __cplusplus
 
 #if HAVE_CXXMODULES
+/* HACK: MSVC 19.44.35219.0 seems to have an internal compiler error here, when
+ * instantiating stuff in std::ranges::generate. Try to work around it.
+ */
+#if defined(_MSC_VER) && _MSC_VER < 1952
+#include <algorithm>
+#endif
+
 import common.std;
 import common.stdext;
 

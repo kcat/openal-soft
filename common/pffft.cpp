@@ -1343,7 +1343,7 @@ auto rfftf1_ps(const std::size_t n, const v4sf *input_readonly, v4sf *work1, v4s
         case 4: radf4_ps(ido, l1, in, out, &wa[iw]); break;
         case 3: radf3_ps(ido, l1, in, out, &wa[iw]); break;
         case 2: radf2_ps(ido, l1, in, out, &wa[iw]); break;
-        default: std::abort();
+        default: assert_check(ip >= 2 and ip <= 5);
         }
         if(++k1 > nf)
             return out;
@@ -1385,7 +1385,7 @@ v4sf *rfftb1_ps(const std::size_t n, const v4sf *input_readonly, v4sf *work1, v4
         case 4: radb4_ps(ido, l1, in, out, &wa[iw]); break;
         case 3: radb3_ps(ido, l1, in, out, &wa[iw]); break;
         case 2: radb2_ps(ido, l1, in, out, &wa[iw]); break;
-        default: std::abort();
+        default: assert_check(ip >= 2 and ip <= 5);
         }
         if(++k1 > nf)
             return out;
@@ -1429,7 +1429,7 @@ v4sf *cfftf1_ps(const std::size_t n, const v4sf *input_readonly, v4sf *work1, v4
         case 4: passf4_ps(idot, l1, in, out, &wa[iw], fsign); break;
         case 3: passf3_ps(idot, l1, in, out, &wa[iw], fsign); break;
         case 2: passf2_ps(idot, l1, in, out, &wa[iw], fsign); break;
-        default: std::abort();
+        default: assert_check(ip >= 2 and ip <= 5);
         }
         if(++k1 > nf+1)
             return out;

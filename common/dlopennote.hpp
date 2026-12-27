@@ -31,12 +31,11 @@
 #include <array>
 #include <cassert>
 #include <cstdint>
-#include <cstdlib>
 #include <ranges>
 #include <string_view>
 #include <type_traits>
 
-#include "opthelper_macros.hpp"
+#include "opthelpers.hpp"
 
 namespace NoteDlOpen {
 
@@ -76,8 +75,8 @@ namespace detail_ {
     [[nodiscard]] consteval
     auto get_strview(std::ranges::contiguous_range auto&& str) noexcept
     {
-        if(std::ranges::size(str) == 0) std::abort();
-        if(*(std::ranges::end(str)-1) != '\0') std::abort();
+        assert_check(std::ranges::size(str) != 0);
+        assert_check(*(std::ranges::end(str)-1) == '\0');
         return std::string_view{std::ranges::begin(str), std::ranges::size(str)-1};
     }
 

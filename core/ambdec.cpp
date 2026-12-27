@@ -33,6 +33,7 @@ import gsl;
 #include "filesystem.h"
 #include "gsl/gsl"
 #include "numeric.hpp"
+#include "spanstream.hpp"
 #include "zudl.hpp"
 #endif
 
@@ -91,7 +92,7 @@ auto AmbDecConf::load(std::string_view const fname) noexcept -> al::expected<voi
     {
         ++linenum;
 
-        auto istr = std::istringstream{buffer};
+        auto istr = al::ispanstream{buffer};
         auto command = read_word(istr);
         if(command.empty() || command[0] == '#')
             continue;

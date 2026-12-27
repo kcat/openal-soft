@@ -198,7 +198,7 @@ void ModulatorState::process(const size_t samplesToDo,
         const auto scale = mIndexScale;
         auto index = mIndex;
 
-        ASSUME(range > 1);
+        ASSUME(range > 0);
 
         auto moditer = mModSamples.begin();
         for(auto i = 0_uz;i < samplesToDo;)

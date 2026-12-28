@@ -23,9 +23,6 @@
 
 #include "config.h"
 
-#include "loadsofa.h"
-
-#include "makemhr.h"
 #include "polyphase_resampler.h"
 #include "sofa-support.h"
 
@@ -33,7 +30,9 @@
 
 #if HAVE_CXXMODULES
 import common.std;
+import makemhr;
 
+import alcomplex;
 import fmtlib;
 import gsl;
 import numeric;
@@ -59,6 +58,8 @@ import numeric;
 #include "fmt/base.h"
 #include "fmt/ostream.h"
 #include "gsl/gsl"
+#include "loadsofa.h"
+#include "makemhr.h"
 #include "numeric.hpp"
 #endif
 
@@ -276,7 +277,7 @@ auto LoadResponses(MYSOFA_HRTF *sofaHrtf, HrirDataT *hData, DelayType const dela
 
     auto load_proc = [sofaHrtf,hData,delayType,outRate,&loaded_count]() -> bool
     {
-        auto const channels = (hData->mChannelType == CT_STEREO) ? 2u : 1u;
+        auto const channels = (hData->mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
         hData->mHrirsBase.resize(channels * size_t{hData->mIrCount} * hData->mIrSize, 0.0);
         const auto hrirs = std::span{hData->mHrirsBase};
 
@@ -462,10 +463,10 @@ bool LoadSofaFile(std::string_view const filename, unsigned const numThreads,
         return false;
     }
     /* Assume R=2 is a stereo measurement, and R=1 is mono left-ear-only. */
-    if(sofaHrtf->R == 2 && chanMode == CM_AllowStereo)
-        hData->mChannelType = CT_STEREO;
+    if(sofaHrtf->R == 2 && chanMode == ChannelModeT::AllowStereo)
+        hData->mChannelType = ChannelTypeT::Stereo;
     else
-        hData->mChannelType = CT_MONO;
+        hData->mChannelType = ChannelTypeT::Mono;
 
     /* Check and set the FFT and IR size. */
     if(sofaHrtf->N > fftSize)
@@ -539,7 +540,7 @@ bool LoadSofaFile(std::string_view const filename, unsigned const numThreads,
 
 
     size_t hrir_total{0};
-    auto const channels = (hData->mChannelType == CT_STEREO) ? 2u : 1u;
+    auto const channels = (hData->mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
     auto const hrirs = std::span{hData->mHrirsBase};
     for(auto fi=0u;fi < hData->mFds.size();++fi)
     {

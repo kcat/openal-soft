@@ -62,16 +62,12 @@
 #define _UNICODE /* NOLINT(bugprone-reserved-identifier) */
 #include "config.h"
 
-#include "makemhr.h"
-
-#include "loaddef.h"
-#include "loadsofa.h"
-
 #include "win_main_utf8.h"
 
 #if HAVE_CXXMODULES
 import common.std;
 import common.stdext;
+import makemhr;
 
 import alcomplex;
 import alstring;
@@ -105,8 +101,12 @@ import gsl;
 #include "fmt/base.h"
 #include "fmt/ostream.h"
 #include "gsl/gsl"
+#include "loaddef.h"
+#include "loadsofa.h"
+#include "makemhr.h"
 #include "numeric.hpp"
 #include "opthelpers.hpp"
+#include "zudl.hpp"
 #endif
 
 
@@ -178,7 +178,7 @@ auto StrSubst(std::string_view in, const std::string_view pat, const std::string
         }
         else
         {
-            size_t endpos{1};
+            auto endpos = std::size_t{1};
             while(endpos < in.size() && std::toupper(in[endpos]) != std::toupper(pat.front()))
                 ++endpos;
             ret += in.substr(0, endpos);
@@ -204,12 +204,12 @@ inline auto dither_rng(unsigned *seed) -> unsigned
 // Performs a triangular probability density function dither. The input samples
 // should be normalized (-1 to +1).
 void TpdfDither(const std::span<double> out, const std::span<const double> in, const double scale,
-    const size_t channel, const size_t step, unsigned *seed)
+    const std::size_t channel, const std::size_t step, unsigned *seed)
 {
     static constexpr auto PRNG_SCALE = 1.0 / std::numeric_limits<unsigned>::max();
     assert_check(channel < step);
 
-    for(size_t i{0};i < in.size();++i)
+    for(auto i=std::size_t{0};i < in.size();++i)
     {
         const auto prn0 = dither_rng(seed);
         const auto prn1 = dither_rng(seed);
@@ -254,9 +254,9 @@ void LimitMagnitudeResponse(const unsigned n, const unsigned m, const double lim
 void MinimumPhase(const std::span<double> mags, const std::span<complex_d> out)
 {
     assert_check(mags.size() == out.size());
-    const size_t m{(mags.size()/2) + 1};
+    auto const m = std::size_t{mags.size()/2 + 1};
 
-    size_t i;
+    auto i = std::size_t{};
     for(i = 0;i < m;i++)
         out[i] = std::log(mags[i]);
     for(;i < mags.size();++i)
@@ -308,7 +308,7 @@ auto WriteBin4(unsigned const bytes, std::uint32_t const in, std::ostream &ostre
 // Store the OpenAL Soft HRTF data set.
 auto StoreMhr(const HrirDataT *hData, const std::string_view filename) -> bool
 {
-    auto const channels = (hData->mChannelType == CT_STEREO) ? 2u : 1u;
+    auto const channels = (hData->mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
     auto const n = hData->mIrPoints;
     auto dither_seed = 22222u;
 
@@ -328,15 +328,15 @@ auto StoreMhr(const HrirDataT *hData, const std::string_view filename) -> bool
         return false;
     if(!WriteBin4(1, static_cast<unsigned>(hData->mFds.size()), ostream, filename))
         return false;
-    for(size_t fi{hData->mFds.size()-1};fi < hData->mFds.size();--fi)
+    for(auto fi=hData->mFds.size()-1;fi < hData->mFds.size();--fi)
     {
-        auto fdist = static_cast<std::uint32_t>(std::round(1000.0 * hData->mFds[fi].mDistance));
+        auto const fdist = al::saturating_round<std::uint32_t>(1000.0 * hData->mFds[fi].mDistance);
         if(!WriteBin4(2, fdist, ostream, filename))
             return false;
         if(!WriteBin4(1, static_cast<std::uint32_t>(hData->mFds[fi].mEvs.size()), ostream,
             filename))
             return false;
-        for(size_t ei{0};ei < hData->mFds[fi].mEvs.size();++ei)
+        for(auto ei=std::size_t{0};ei < hData->mFds[fi].mEvs.size();++ei)
         {
             const auto &elev = hData->mFds[fi].mEvs[ei];
             if(!WriteBin4(1, static_cast<std::uint32_t>(elev.mAzs.size()), ostream, filename))
@@ -344,7 +344,7 @@ auto StoreMhr(const HrirDataT *hData, const std::string_view filename) -> bool
         }
     }
 
-    for(size_t fi{hData->mFds.size()-1};fi < hData->mFds.size();--fi)
+    for(auto fi=hData->mFds.size()-1;fi < hData->mFds.size();--fi)
     {
         static constexpr auto scale = 8388607.0;
         static constexpr auto bps = 3u;
@@ -356,10 +356,10 @@ auto StoreMhr(const HrirDataT *hData, const std::string_view filename) -> bool
                 std::array<double,MaxTruncSize*std::size_t{2}> out{};
 
                 TpdfDither(out, azd.mIrs[0].first(n), scale, 0, channels, &dither_seed);
-                if(hData->mChannelType == CT_STEREO)
+                if(hData->mChannelType == ChannelTypeT::Stereo)
                     TpdfDither(out, azd.mIrs[1].first(n), scale, 1, channels, &dither_seed);
-                const size_t numsamples{size_t{channels} * n};
-                for(size_t i{0};i < numsamples;i++)
+                auto const numsamples= std::size_t{channels} * n;
+                for(auto i=std::size_t{0};i < numsamples;++i)
                 {
                     const auto v = static_cast<int>(std::clamp(out[i], -scale-1.0, scale));
                     if(!WriteBin4(bps, static_cast<std::uint32_t>(v), ostream, filename))
@@ -368,7 +368,7 @@ auto StoreMhr(const HrirDataT *hData, const std::string_view filename) -> bool
             }
         }
     }
-    for(size_t fi{hData->mFds.size()-1};fi < hData->mFds.size();--fi)
+    for(auto fi=hData->mFds.size()-1;fi < hData->mFds.size();--fi)
     {
         /* Delay storage has 2 bits of extra precision. */
         static constexpr double DelayPrecScale{4.0};
@@ -378,7 +378,7 @@ auto StoreMhr(const HrirDataT *hData, const std::string_view filename) -> bool
             {
                 auto v = static_cast<unsigned>(std::round(azd.mDelays[0]*DelayPrecScale));
                 if(!WriteBin4(1, v, ostream, filename)) return false;
-                if(hData->mChannelType == CT_STEREO)
+                if(hData->mChannelType == ChannelTypeT::Stereo)
                 {
                     v = static_cast<unsigned>(std::round(azd.mDelays[1]*DelayPrecScale));
                     if(!WriteBin4(1, v, ostream, filename)) return false;
@@ -403,15 +403,15 @@ void BalanceFieldMagnitudes(HrirDataT const *hData, unsigned const channels, uns
     std::array<double,MAX_FD_COUNT> maxMags{};
     double maxMag{0.0};
 
-    for(size_t fi{0};fi < hData->mFds.size();++fi)
+    for(auto fi=std::size_t{0};fi < hData->mFds.size();++fi)
     {
-        for(size_t ei{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
+        for(auto ei=std::size_t{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
         {
             for(const auto &azd : hData->mFds[fi].mEvs[ei].mAzs)
             {
-                for(size_t ti{0};ti < channels;++ti)
+                for(auto ti=std::size_t{0};ti < channels;++ti)
                 {
-                    for(size_t i{0};i < m;++i)
+                    for(auto i=std::size_t{0};i < m;++i)
                         maxMags[fi] = std::max(azd.mIrs[ti][i], maxMags[fi]);
                 }
             }
@@ -420,17 +420,17 @@ void BalanceFieldMagnitudes(HrirDataT const *hData, unsigned const channels, uns
         maxMag = std::max(maxMags[fi], maxMag);
     }
 
-    for(size_t fi{0};fi < hData->mFds.size();++fi)
+    for(auto fi=std::size_t{0};fi < hData->mFds.size();++fi)
     {
         const double magFactor{maxMag / maxMags[fi]};
 
-        for(size_t ei{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
+        for(auto ei=std::size_t{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
         {
             for(const auto &azd : hData->mFds[fi].mEvs[ei].mAzs)
             {
-                for(size_t ti{0};ti < channels;++ti)
+                for(auto ti=std::size_t{0};ti < channels;++ti)
                 {
-                    for(size_t i{0};i < m;++i)
+                    for(auto i=std::size_t{0};i < m;++i)
                         azd.mIrs[ti][i] *= magFactor;
                 }
             }
@@ -447,7 +447,7 @@ void CalculateDfWeights(const HrirDataT *hData, const std::span<double> weights)
     auto sum = 0.0;
     // The head radius acts as the limit for the inner radius.
     auto innerRa = hData->mRadius;
-    for(auto fi = 0u;fi < hData->mFds.size();++fi)
+    for(auto fi = 0_uz;fi < hData->mFds.size();++fi)
     {
         auto outerRa = 10.0;
         // Each volume ends half way between progressive field measurements.
@@ -510,42 +510,42 @@ void CalculateDiffuseFieldAverage(HrirDataT const *hData, unsigned const channel
         // If coverage weighting is not used, the weights still need to be
         // averaged by the number of existing HRIRs.
         auto count = hData->mIrCount;
-        for(size_t fi{0};fi < hData->mFds.size();++fi)
+        for(auto fi=0_uz;fi < hData->mFds.size();++fi)
         {
-            for(size_t ei{0};ei < hData->mFds[fi].mEvStart;++ei)
+            for(auto ei=0_uz;ei < hData->mFds[fi].mEvStart;++ei)
                 count -= static_cast<unsigned>(hData->mFds[fi].mEvs[ei].mAzs.size());
         }
         auto const weight = 1.0 / count;
 
-        for(size_t fi{0};fi < hData->mFds.size();++fi)
+        for(auto fi=0_uz;fi < hData->mFds.size();++fi)
         {
-            for(size_t ei{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
+            for(auto ei=std::size_t{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
                 weights[(fi * MAX_EV_COUNT) + ei] = weight;
         }
     }
-    for(size_t ti{0};ti < channels;++ti)
+    for(auto ti=0_uz;ti < channels;++ti)
     {
-        for(size_t i{0};i < m;++i)
+        for(auto i=0_uz;i < m;++i)
             dfa[(ti * m) + i] = 0.0;
-        for(size_t fi{0};fi < hData->mFds.size();++fi)
+        for(auto fi=0_uz;fi < hData->mFds.size();++fi)
         {
-            for(size_t ei{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
+            for(auto ei=std::size_t{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
             {
-                for(size_t ai{0};ai < hData->mFds[fi].mEvs[ei].mAzs.size();++ai)
+                for(auto ai=0_uz;ai < hData->mFds[fi].mEvs[ei].mAzs.size();++ai)
                 {
                     HrirAzT *azd = &hData->mFds[fi].mEvs[ei].mAzs[ai];
                     // Get the weight for this HRIR's contribution.
                     const auto weight = weights[(fi * MAX_EV_COUNT) + ei];
 
                     // Add this HRIR's weighted power average to the total.
-                    for(size_t i{0};i < m;++i)
+                    for(auto i=0_uz;i < m;++i)
                         dfa[(ti * m) + i] += weight * azd->mIrs[ti][i] * azd->mIrs[ti][i];
                 }
             }
         }
         // Finish the average calculation and keep it from being too small.
-        for(size_t i{0};i < m;++i)
-            dfa[(ti * m) + i] = std::max(sqrt(dfa[(ti * m) + i]), Epsilon);
+        for(auto i=0_uz;i < m;++i)
+            dfa[(ti * m) + i] = std::max(std::sqrt(dfa[(ti * m) + i]), Epsilon);
         // Apply a limit to the magnitude range of the diffuse-field average
         // if desired.
         if(limit > 0.0)
@@ -558,15 +558,15 @@ void CalculateDiffuseFieldAverage(HrirDataT const *hData, unsigned const channel
 void DiffuseFieldEqualize(unsigned const channels, unsigned const m,
     std::span<const double> const dfa, HrirDataT const *hData)
 {
-    for(size_t fi{0};fi < hData->mFds.size();++fi)
+    for(auto fi=0_uz;fi < hData->mFds.size();++fi)
     {
-        for(size_t ei{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
+        for(auto ei=std::size_t{hData->mFds[fi].mEvStart};ei < hData->mFds[fi].mEvs.size();++ei)
         {
             for(auto &azd : hData->mFds[fi].mEvs[ei].mAzs)
             {
-                for(size_t ti{0};ti < channels;++ti)
+                for(auto ti=0_uz;ti < channels;++ti)
                 {
-                    for(size_t i{0};i < m;++i)
+                    for(auto i=0_uz;i < m;++i)
                         azd.mIrs[ti][i] /= dfa[(ti * m) + i];
                 }
             }
@@ -595,7 +595,7 @@ void CalcAzIndices(const HrirEvT &elev, const double az, unsigned *a0, unsigned 
  */
 void SynthesizeOnsets(HrirDataT *hData)
 {
-    const auto channels = (hData->mChannelType == CT_STEREO) ? 2u : 1u;
+    const auto channels = (hData->mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
 
     auto proc_field = [channels](HrirFdT &field) -> void
     {
@@ -621,7 +621,7 @@ void SynthesizeOnsets(HrirDataT *hData)
             {
                 const auto topElev = static_cast<unsigned>(field.mEvs.size()-ei-1);
 
-                for(auto ai=0u;ai < field.mEvs[ei].mAzs.size();ai++)
+                for(auto ai=0_uz;ai < field.mEvs[ei].mAzs.size();++ai)
                 {
                     auto a0 = unsigned{};
                     auto a1 = unsigned{};
@@ -651,7 +651,7 @@ void SynthesizeOnsets(HrirDataT *hData)
             {
                 auto const topElev = static_cast<unsigned>(field.mEvs.size()-ei-1);
 
-                for(auto ai=0u;ai < field.mEvs[ei].mAzs.size();ai++)
+                for(auto ai=0u;ai < field.mEvs[ei].mAzs.size();++ai)
                 {
                     auto a0 = unsigned{};
                     auto a1 = unsigned{};
@@ -725,7 +725,7 @@ void SynthesizeOnsets(HrirDataT *hData)
  */
 void SynthesizeHrirs(HrirDataT *hData)
 {
-    auto const channels = (hData->mChannelType == CT_STEREO) ? 2u : 1u;
+    auto const channels = (hData->mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
     auto htemp = std::vector<complex_d>(hData->mFftSize);
     auto const m = hData->mFftSize/2u + 1u;
     auto filter = std::vector<double>(m);
@@ -768,7 +768,7 @@ void SynthesizeHrirs(HrirDataT *hData)
             lp[2] = std::lerp(lp[1], lp[2], b);
             lp[3] = std::lerp(lp[2], lp[3], b);
             htemp[0] = lp[3];
-            for(size_t i{1u};i < htemp.size();i++)
+            for(auto i=1_uz;i < htemp.size();++i)
             {
                 lp[0] = std::lerp(0.0, lp[0], b);
                 lp[1] = std::lerp(lp[0], lp[1], b);
@@ -812,7 +812,7 @@ void SynthesizeHrirs(HrirDataT *hData)
         lp[2] = std::lerp(lp[1], lp[2], b);
         lp[3] = std::lerp(lp[2], lp[3], b);
         htemp[0] = lp[3];
-        for(size_t i{1u};i < htemp.size();i++)
+        for(auto i=1_uz;i < htemp.size();++i)
         {
             lp[0] = std::lerp(0.0, lp[0], b);
             lp[1] = std::lerp(lp[0], lp[1], b);
@@ -841,8 +841,8 @@ void SynthesizeHrirs(HrirDataT *hData)
  */
 struct HrirReconstructor {
     std::vector<std::span<double>> mIrs;
-    std::atomic<size_t> mCurrent;
-    std::atomic<size_t> mDone;
+    std::atomic<std::size_t> mCurrent;
+    std::atomic<std::size_t> mDone;
     unsigned mFftSize{};
     unsigned mIrPoints{};
 
@@ -870,11 +870,11 @@ struct HrirReconstructor {
             /* Now do the reconstruction, and apply the inverse FFT to get the
              * time-domain response.
              */
-            for(size_t i{0};i < m;++i)
+            for(auto i=0_uz;i < m;++i)
                 mags[i] = std::max(mIrs[idx][i], Epsilon);
             MinimumPhase(mags, h);
             FftInverse(mFftSize, h.data());
-            for(auto i=0u;i < mIrPoints;++i)
+            for(auto i=0_uz;i < mIrPoints;++i)
                 mIrs[idx][i] = h[i].real();
 
             /* Increment the number of IRs done. */
@@ -885,7 +885,7 @@ struct HrirReconstructor {
 
 void ReconstructHrirs(HrirDataT const *hData, unsigned const numThreads)
 {
-    auto const channels = (hData->mChannelType == CT_STEREO) ? 2u : 1u;
+    auto const channels = (hData->mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
 
     /* Set up the reconstructor with the needed size info and pointers to the
      * IRs to process.
@@ -910,16 +910,16 @@ void ReconstructHrirs(HrirDataT const *hData, unsigned const numThreads)
     /* Launch threads to work on reconstruction. */
     std::vector<std::thread> thrds;
     thrds.reserve(numThreads);
-    for(size_t i{0};i < numThreads;++i)
+    for(auto i=0u;i < numThreads;++i)
         thrds.emplace_back(&HrirReconstructor::Worker, &reconstructor);
 
     /* Keep track of the number of IRs done, periodically reporting it. */
-    size_t count;
+    auto count = std::size_t{};
     do {
         std::this_thread::sleep_for(std::chrono::milliseconds{50});
 
         count = reconstructor.mDone.load();
-        size_t pcdone{count * 100 / reconstructor.mIrs.size()};
+        auto const pcdone = std::size_t{count} * 100 / reconstructor.mIrs.size();
 
         fmt::print("\r{:3}% done ({} of {})", pcdone, count, reconstructor.mIrs.size());
         std::cout.flush();
@@ -936,7 +936,7 @@ void ReconstructHrirs(HrirDataT const *hData, unsigned const numThreads)
 // Normalize the HRIR set and slightly attenuate the result.
 void NormalizeHrirs(HrirDataT *hData)
 {
-    auto const channels = (hData->mChannelType == CT_STEREO) ? 2u : 1u;
+    auto const channels = (hData->mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
     auto const irSize = hData->mIrPoints;
 
     /* Find the maximum amplitude and RMS out of all the IRs. */
@@ -998,12 +998,12 @@ void NormalizeHrirs(HrirDataT *hData)
 // Calculate the left-ear time delay using a spherical head model.
 double CalcLTD(const double ev, const double az, const double rad, const double dist)
 {
-    auto azp = std::asin(std::cos(ev) * std::sin(az));
-    auto dlp = std::sqrt((dist*dist) + (rad*rad) + (2.0*dist*rad*sin(azp)));
-    auto l = std::sqrt((dist*dist) - (rad*rad));
-    auto al = (0.5 * std::numbers::pi) + azp;
+    auto const azp = std::cos(ev) * std::sin(az);
+    auto dlp = std::sqrt(dist*dist + rad*rad + 2.0*dist*rad*azp);
+    auto const l = std::sqrt(dist*dist - rad*rad);
+    auto const al = 0.5*std::numbers::pi + std::asin(azp);
     if(dlp > l)
-        dlp = l + (rad * (al - std::acos(rad / dist)));
+        dlp = l + rad*(al - std::acos(rad / dist));
     return dlp / 343.3;
 }
 
@@ -1011,7 +1011,7 @@ double CalcLTD(const double ev, const double az, const double rad, const double 
 // HRIR. This is done per-field since distance delay is ignored.
 void CalculateHrtds(const HeadModelT model, const double radius, HrirDataT *hData)
 {
-    const auto channels = (hData->mChannelType == CT_STEREO) ? 2u : 1u;
+    const auto channels = (hData->mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
     const auto customRatio = radius / hData->mRadius;
     auto ti = unsigned{};
 
@@ -1098,10 +1098,10 @@ bool PrepareHrirData(const std::span<const double> distances,
     auto evTotal = 0u;
     auto azTotal = 0u;
 
-    for(size_t fi{0};fi < distances.size();++fi)
+    for(auto fi=std::size_t{0};fi < distances.size();++fi)
     {
         evTotal += evCounts[fi];
-        for(size_t ei{0};ei < evCounts[fi];++ei)
+        for(auto ei=std::size_t{0};ei < evCounts[fi];++ei)
             azTotal += azCounts[fi][ei];
     }
     if(!evTotal || !azTotal)
@@ -1113,7 +1113,7 @@ bool PrepareHrirData(const std::span<const double> distances,
     hData->mIrCount = azTotal;
     evTotal = 0;
     azTotal = 0;
-    for(size_t fi{0};fi < distances.size();++fi)
+    for(auto fi=std::size_t{0};fi < distances.size();++fi)
     {
         hData->mFds[fi].mDistance = distances[fi];
         hData->mFds[fi].mEvStart = 0;
@@ -1200,9 +1200,9 @@ auto ProcessDefinition(std::string_view inName, unsigned const outRate,
 
     if(equalize)
     {
-        const auto c = (hData.mChannelType == CT_STEREO) ? 2u : 1u;
+        const auto c = (hData.mChannelType == ChannelTypeT::Stereo) ? 2u : 1u;
         const auto m = hData.mFftSize/2u + 1u;
-        auto dfa = std::vector<double>(size_t{c} * m);
+        auto dfa = std::vector<double>(std::size_t{c} * m);
 
         if(hData.mFds.size() > 1)
         {
@@ -1276,12 +1276,12 @@ auto main(std::span<al::zstring_view> args) -> int
     {
         fmt::println("HRTF Processing and Composition Utility\n");
         PrintHelp(args[0], std::cout);
-        exit(EXIT_SUCCESS);
+        std::exit(0);
     }
 
     auto outName = "./oalsoft_hrtf_%r.mhr"sv;
     auto outRate = 0u;
-    auto chanMode = CM_AllowStereo;
+    auto chanMode = ChannelModeT::AllowStereo;
     auto fftSize = DefaultFftSize;
     auto equalize = DefaultEqualize;
     auto surface = DefaultSurface;
@@ -1358,12 +1358,12 @@ auto main(std::span<al::zstring_view> args) -> int
                 fmt::println(std::cerr,
                     "\nError: Got unexpected value \"{}\" for option -{:c}, expected between {} to {}.",
                     optarg, opt, MIN_RATE, MAX_RATE);
-                exit(EXIT_FAILURE);
+                std::exit(1);
             }
             break;
 
         case 'm':
-            chanMode = CM_ForceMono;
+            chanMode = ChannelModeT::ForceMono;
             break;
 
         case 'a':
@@ -1377,7 +1377,7 @@ auto main(std::span<al::zstring_view> args) -> int
                 fmt::println(std::cerr,
                     "\nError: Got unexpected value \"{}\" for option -{:c}, expected between {} to {}.",
                     optarg, opt, 0, 64);
-                exit(EXIT_FAILURE);
+                std::exit(1);
             }
             if(numThreads == 0)
                 numThreads = std::thread::hardware_concurrency();
@@ -1391,7 +1391,7 @@ auto main(std::span<al::zstring_view> args) -> int
                 fmt::println(std::cerr,
                     "\nError: Got unexpected value \"{}\" for option -{:c}, expected a power-of-two between {} to {}.",
                     optarg, opt, MinFftSize, MaxFftSize);
-                exit(EXIT_FAILURE);
+                std::exit(1);
             }
             break;
 
@@ -1405,7 +1405,7 @@ auto main(std::span<al::zstring_view> args) -> int
                 fmt::println(std::cerr,
                     "\nError: Got unexpected value \"{}\" for option -{:c}, expected on or off.",
                     optarg, opt);
-                exit(EXIT_FAILURE);
+                std::exit(1);
             }
             break;
 
@@ -1419,7 +1419,7 @@ auto main(std::span<al::zstring_view> args) -> int
                 fmt::println(std::cerr,
                     "\nError: Got unexpected value \"{}\" for option -{:c}, expected on or off.",
                     optarg, opt);
-                exit(EXIT_FAILURE);
+                std::exit(1);
             }
             break;
 
@@ -1434,7 +1434,7 @@ auto main(std::span<al::zstring_view> args) -> int
                     fmt::println(std::cerr,
                         "\nError: Got unexpected value \"{}\" for option -{:c}, expected between {:.0f} to {:.0f}.",
                         optarg, opt, MinLimit, MaxLimit);
-                    exit(EXIT_FAILURE);
+                    std::exit(1);
                 }
             }
             break;
@@ -1446,7 +1446,7 @@ auto main(std::span<al::zstring_view> args) -> int
                 fmt::println(std::cerr,
                     "\nError: Got unexpected value \"{}\" for option -{:c}, expected between {} to {}.",
                     optarg, opt, MinTruncSize, MaxTruncSize);
-                exit(EXIT_FAILURE);
+                std::exit(1);
             }
             break;
 
@@ -1460,7 +1460,7 @@ auto main(std::span<al::zstring_view> args) -> int
                 fmt::println(std::cerr,
                     "\nError: Got unexpected value \"{}\" for option -{:c}, expected dataset or sphere.",
                     optarg, opt);
-                exit(EXIT_FAILURE);
+                std::exit(1);
             }
             break;
 
@@ -1471,7 +1471,7 @@ auto main(std::span<al::zstring_view> args) -> int
                 fmt::println(std::cerr,
                     "\nError: Got unexpected value \"{}\" for option -{:c}, expected between {:.2f} to {:.2f}.",
                     optarg, opt, MinCustomRadius, MaxCustomRadius);
-                exit(EXIT_FAILURE);
+                std::exit(1);
             }
             break;
 
@@ -1485,11 +1485,11 @@ auto main(std::span<al::zstring_view> args) -> int
 
         case 'h':
             PrintHelp(arg0, std::cout);
-            exit(EXIT_SUCCESS);
+            std::exit(0);
 
         default: /* '?' */
             PrintHelp(arg0, std::cerr);
-            exit(EXIT_FAILURE);
+            std::exit(1);
         }
     }
 
@@ -1498,12 +1498,12 @@ auto main(std::span<al::zstring_view> args) -> int
     if(!ret) return -1;
     fmt::println("Operation completed.");
 
-    return EXIT_SUCCESS;
+    return 0;
 }
 
 } /* namespace */
 
-auto main(int argc, char **argv) -> int
+auto main(int const argc, char**const argv) -> int
 {
     auto args = std::vector<al::zstring_view>(gsl::narrow<unsigned>(argc));
     std::copy_n(argv, args.size(), args.begin());

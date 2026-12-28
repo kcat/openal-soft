@@ -2203,6 +2203,10 @@ if(ALSOFT_UTILS)
                 FILES utils/makemhr/loaddef.h utils/makemhr/loadsofa.h
                     utils/makemhr/makemhr.h common/win_main_utf8.h
             )
+            if(HAVE_CXXMODULES)
+                target_sources(makemhr
+                    PRIVATE FILE_SET CXX_MODULES FILES utils/makemhr/makemhr.cppm)
+            endif()
         else()
             target_sources(${target} PRIVATE utils/makemhr/loaddef.cpp utils/makemhr/loadsofa.cpp
                 utils/makemhr/makemhr.cpp utils/makemhr/loaddef.h utils/makemhr/loadsofa.h

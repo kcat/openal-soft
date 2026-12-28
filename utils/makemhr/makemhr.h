@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <complex>
+#include <cstdint>
 #include <ranges>
 #include <span>
 #include <vector>
@@ -45,22 +46,16 @@ inline constexpr auto MAX_POINTS = 8192u;
 using complex_d = std::complex<double>;
 
 
-enum ChannelModeT : bool {
-    CM_AllowStereo = false,
-    CM_ForceMono = true
+enum class ChannelModeT : bool {
+    AllowStereo = false,
+    ForceMono = true,
 };
 
-// Sample and channel type enum values.
-enum SampleTypeT {
-    ST_S16 = 0,
-    ST_S24 = 1
-};
-
-// Certain iterations rely on these integer enum values.
-enum ChannelTypeT {
-    CT_NONE   = -1,
-    CT_MONO   = 0,
-    CT_STEREO = 1
+// Channel type enum values. Certain iterations rely on these integer enum values.
+enum class ChannelTypeT : std::int8_t {
+    None   = -1,
+    Mono   = 0,
+    Stereo = 1
 };
 
 // Structured HRIR storage for stereo azimuth pairs, elevations, and fields.
@@ -86,8 +81,7 @@ struct HrirFdT {
 // the resulting HRTF.
 struct HrirDataT {
     unsigned mIrRate{0u};
-    SampleTypeT mSampleType{ST_S24};
-    ChannelTypeT mChannelType{CT_NONE};
+    ChannelTypeT mChannelType{ChannelTypeT::None};
     unsigned mIrPoints{0u};
     unsigned mFftSize{0u};
     unsigned mIrSize{0u};
@@ -131,8 +125,7 @@ inline void FftInverse(unsigned const n, complex_d *inout)
     const auto values = std::span{inout, n};
     inverse_fft(values);
 
-    const auto f = 1.0 / n;
-    std::ranges::for_each(values, [f](complex_d &value) { value *= f; });
+    std::ranges::for_each(values, [s = 1.0/n](complex_d& value) { value *= s; });
 }
 
 #endif /* MAKEMHR_H */

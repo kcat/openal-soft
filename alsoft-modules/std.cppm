@@ -605,6 +605,13 @@ export namespace std {
     using std::conj;
     using std::proj;
     using std::polar;
+    inline namespace literals {
+        inline namespace complex_literals {
+            using std::literals::complex_literals::operator ""if;
+            using std::literals::complex_literals::operator ""i;
+            using std::literals::complex_literals::operator ""il;
+        }
+    }
 
     /* concepts */
     using std::same_as;

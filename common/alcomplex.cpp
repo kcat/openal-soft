@@ -28,6 +28,8 @@ import gsl;
 
 namespace {
 
+using uint16_limits = std::numeric_limits<std::uint16_t>;
+using usize_limits = std::numeric_limits<std::size_t>;
 using u16x2 = std::array<std::uint16_t, 2>;
 using complex_d = std::complex<double>;
 
@@ -41,18 +43,18 @@ auto BitReverseCounter(std::size_t const log2_size) noexcept -> std::size_t
 }
 
 
-template<std::size_t N> requires(N <= sizeof(std::uint16_t)*8)
+template<std::size_t N> requires(N <= uint16_limits::digits)
 struct BitReverser : std::array<u16x2, BitReverseCounter(N)> {
     constexpr BitReverser()
     {
+        auto constexpr extra_bits = usize_limits::digits - N;
         auto const fftsize = 1_uz << N;
         auto iter = this->begin();
 
         /* Bit-reversal permutation applied to a sequence of fftsize items. */
         for(auto const idx : std::views::iota(1_uz, fftsize-1u))
         {
-            if(auto const revidx = al::bit_reverse(idx) >> (sizeof(std::size_t)*8 - N);
-                idx < revidx)
+            if(auto const revidx = al::bit_reverse(idx) >> extra_bits; idx < revidx)
             {
                 (*iter)[0] = gsl::narrow<std::uint16_t>(idx);
                 (*iter)[1] = gsl::narrow<std::uint16_t>(revidx);
@@ -154,9 +156,10 @@ void complex_fft(std::span<std::complex<double>> const buffer, double const sign
     {
         assert_check(log2_size < 32);
 
+        auto const extra_bits = usize_limits::digits - log2_size;
         for(auto const idx : std::views::iota(1_uz, fftsize-1))
         {
-            if(auto const revidx = al::bit_reverse(idx) >> (32-log2_size); idx < revidx)
+            if(auto const revidx = al::bit_reverse(idx) >> extra_bits; idx < revidx)
                 std::swap(buffer[idx], buffer[revidx]);
         }
 

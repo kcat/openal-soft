@@ -744,7 +744,7 @@ set(COMMON_SRCS
     common/polyphase_resampler.cpp
 )
 set(COMMON_HDRS
-    common/alcomplex.h
+    common/alcomplex.hpp
     common/alformat.hpp
     common/almalloc.hpp
     common/alstring.h
@@ -795,6 +795,7 @@ if(HAVE_CXXMODULES)
         alsoft-modules/fmtlib.cppm
         alsoft-modules/gsl.cppm
         alsoft-modules/std.cppm
+        common/alcomplex.cppm
         common/alformat.cppm
         common/almalloc.cppm
         common/alstring.cppm

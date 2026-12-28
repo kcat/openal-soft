@@ -64,7 +64,6 @@
 
 #include "makemhr.h"
 
-#include "alcomplex.h"
 #include "loaddef.h"
 #include "loadsofa.h"
 
@@ -74,6 +73,7 @@
 import common.std;
 import common.stdext;
 
+import alcomplex;
 import alstring;
 import fmtlib;
 import gsl;
@@ -98,6 +98,7 @@ import gsl;
 #include <thread>
 #include <vector>
 
+#include "alcomplex.hpp"
 #include "alformatzsv.hpp"
 #include "alstring.h"
 #include "filesystem.h"

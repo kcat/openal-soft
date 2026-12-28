@@ -1,5 +1,5 @@
-#ifndef ALCOMPLEX_H
-#define ALCOMPLEX_H
+#ifndef ALCOMPLEX_HPP
+#define ALCOMPLEX_HPP
 
 #include <complex>
 #include <span>
@@ -36,4 +36,4 @@ inline void inverse_fft(std::span<std::complex<double>> const buffer)
  */
 void complex_hilbert(std::span<std::complex<double>> buffer) noexcept NONBLOCKING;
 
-#endif /* ALCOMPLEX_H */
+#endif /* ALCOMPLEX_HPP */

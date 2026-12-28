@@ -9,7 +9,7 @@
 #include <ranges>
 #include <vector>
 
-#include "alcomplex.h"
+#include "alcomplex.hpp"
 #include "pffft.hpp"
 #include "vector.hpp"
 #include "zudl.hpp"

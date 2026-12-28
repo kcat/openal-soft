@@ -21,13 +21,13 @@
 #include "config.h"
 
 #include "alc/effects/base.h"
-#include "alcomplex.h"
 #include "core/bufferline.h"
 
 #if HAVE_CXXMODULES
 import common.std;
 import common.stdext;
 
+import alcomplex;
 import core.ambi_utils;
 import core.context;
 import core.device;
@@ -39,6 +39,7 @@ import core.mixer.defs;
 import core.mixparams;
 import intrusive_ptr;
 import window.hann;
+#include "opthelper_macros.hpp"
 
 #else
 
@@ -53,6 +54,7 @@ import window.hann;
 #include <span>
 #include <variant>
 
+#include "alcomplex.hpp"
 #include "core/ambi_utils.hpp"
 #include "core/context.h"
 #include "core/device.h"
@@ -65,6 +67,7 @@ import window.hann;
 #include "hann_window.hpp"
 #include "intrusive_ptr.hpp"
 #include "numeric.hpp"
+#include "opthelpers.hpp"
 #include "zudl.hpp"
 #endif
 

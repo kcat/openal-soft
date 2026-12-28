@@ -135,8 +135,7 @@ AL_API auto AL_APIENTRY alGetError() noexcept -> ALenum
         {
             try {
                 auto idx = 0_uz;
-                if(auto const value = std::stoi(*optstr, &idx, 0);
-                    idx >= optstr->size() || std::isspace(optstr->at(idx)))
+                if(auto const value = std::stoi(*optstr, &idx, 0); idx >= optstr->size())
                     return value;
             } catch(...) {
             }

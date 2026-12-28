@@ -45,6 +45,7 @@ import gsl;
 #include <algorithm>
 #include <bit>
 #include <cctype>
+#include <char_traits>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -274,8 +275,8 @@ auto TrSkipWhitespace(TokenReaderT *tr) -> bool
 {
     while(TrLoad(tr))
     {
-        const auto ch = tr->mRing[tr->mOut&TRRingMask];
-        if(std::isspace(ch))
+        using traits = std::char_traits<char>;
+        if(auto const ch = tr->mRing[tr->mOut&TRRingMask]; std::isspace(traits::to_int_type(ch)))
         {
             tr->mOut++;
             if(ch == '\n')
@@ -306,10 +307,11 @@ void TrIndication(TokenReaderT *tr, unsigned *line, unsigned *column)
 // display any errors and will not proceed to the next token.
 auto TrIsIdent(TokenReaderT *tr) -> bool
 {
+    using traits = std::char_traits<char>;
     if(!TrSkipWhitespace(tr))
         return false;
     const auto ch = tr->mRing[tr->mOut&TRRingMask];
-    return ch == '_' || std::isalpha(ch);
+    return ch == '_' || std::isalpha(traits::to_int_type(ch));
 }
 
 
@@ -339,13 +341,14 @@ auto TrIsOperator(TokenReaderT *tr, const std::string_view op) -> bool
 // Reads and validates an identifier token.
 auto TrReadIdent(TokenReaderT *tr) -> std::string
 {
+    using traits = std::char_traits<char>;
     auto ret = std::string{};
     auto col = tr->mColumn;
     if(TrSkipWhitespace(tr))
     {
         col = tr->mColumn;
         auto ch = char{tr->mRing[tr->mOut&TRRingMask]};
-        if(ch == '_' || std::isalpha(ch))
+        if(ch == '_' || std::isalpha(traits::to_int_type(ch)))
         {
             do {
                 ret += ch;
@@ -354,7 +357,8 @@ auto TrReadIdent(TokenReaderT *tr) -> std::string
                 if(!TrLoad(tr))
                     break;
                 ch = tr->mRing[tr->mOut&TRRingMask];
-            } while(ch == '_' || std::isdigit(ch) || std::isalpha(ch));
+            } while(ch == '_' || std::isdigit(traits::to_int_type(ch))
+                || std::isalpha(traits::to_int_type(ch)));
 
             return ret;
         }
@@ -367,6 +371,7 @@ auto TrReadIdent(TokenReaderT *tr) -> std::string
 // Reads and validates (including bounds) an integer token.
 auto TrReadInt(TokenReaderT *tr, const int loBound, const int hiBound, int *value) -> bool
 {
+    using traits = std::char_traits<char>;
     auto col = tr->mColumn;
     if(TrSkipWhitespace(tr))
     {
@@ -384,7 +389,7 @@ auto TrReadInt(TokenReaderT *tr, const int loBound, const int hiBound, int *valu
         while(TrLoad(tr))
         {
             ch = tr->mRing[tr->mOut&TRRingMask];
-            if(!isdigit(ch)) break;
+            if(!std::isdigit(traits::to_int_type(ch))) break;
             if(len < 64)
                 temp[len] = ch;
             len++;
@@ -392,7 +397,7 @@ auto TrReadInt(TokenReaderT *tr, const int loBound, const int hiBound, int *valu
             tr->mOut++;
         }
         tr->mColumn += len;
-        if(digis > 0 && ch != '.' && !std::isalpha(ch))
+        if(digis > 0 && ch != '.' && !std::isalpha(traits::to_int_type(ch)))
         {
             if(len > 64)
             {
@@ -417,6 +422,7 @@ auto TrReadInt(TokenReaderT *tr, const int loBound, const int hiBound, int *valu
 auto TrReadFloat(TokenReaderT *tr, const double loBound, const double hiBound, double *value)
     -> bool
 {
+    using traits = std::char_traits<char>;
     auto col = tr->mColumn;
     if(TrSkipWhitespace(tr))
     {
@@ -435,7 +441,7 @@ auto TrReadFloat(TokenReaderT *tr, const double loBound, const double hiBound, d
         while(TrLoad(tr))
         {
             ch = tr->mRing[tr->mOut&TRRingMask];
-            if(!isdigit(ch)) break;
+            if(!std::isdigit(traits::to_int_type(ch))) break;
             if(len < 64)
                 temp[len] = ch;
             len++;
@@ -452,7 +458,7 @@ auto TrReadFloat(TokenReaderT *tr, const double loBound, const double hiBound, d
         while(TrLoad(tr))
         {
             ch = tr->mRing[tr->mOut&TRRingMask];
-            if(!isdigit(ch)) break;
+            if(!std::isdigit(traits::to_int_type(ch))) break;
             if(len < 64)
                 temp[len] = ch;
             len++;
@@ -478,7 +484,7 @@ auto TrReadFloat(TokenReaderT *tr, const double loBound, const double hiBound, d
                 while(TrLoad(tr))
                 {
                     ch = tr->mRing[tr->mOut&TRRingMask];
-                    if(!isdigit(ch)) break;
+                    if(!std::isdigit(traits::to_int_type(ch))) break;
                     if(len < 64)
                         temp[len] = ch;
                     len++;
@@ -487,7 +493,7 @@ auto TrReadFloat(TokenReaderT *tr, const double loBound, const double hiBound, d
                 }
             }
             tr->mColumn += len;
-            if(digis > 0 && ch != '.' && !std::isalpha(ch))
+            if(digis > 0 && ch != '.' && !std::isalpha(traits::to_int_type(ch)))
             {
                 if(len > 64)
                 {

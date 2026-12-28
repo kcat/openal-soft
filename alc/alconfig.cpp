@@ -143,15 +143,18 @@ auto validate_utf8(const std::string_view str) -> bool
     return true;
 }
 
-auto lstrip(std::string &line) -> std::string&
+auto lstrip(std::string& line) -> std::string&
 {
-    auto iter = std::ranges::find_if_not(line, [](const char c) { return std::isspace(c); });
+    using traits = std::string::traits_type;
+    auto const iter = std::ranges::find_if_not(line,
+        [](const char c) { return std::isspace(traits::to_int_type(c)); });
     line.erase(line.begin(), iter);
     return line;
 }
 
 auto expdup(std::string_view str) -> std::string
 {
+    using traits = std::string::traits_type;
     auto output = std::string{};
 
     while(!str.empty())
@@ -182,7 +185,7 @@ auto expdup(std::string_view str) -> std::string
         if(hasbraces) str.remove_prefix(1);
 
         const auto envenditer = std::ranges::find_if_not(str,
-            [](const char c) { return c == '_' || std::isalnum(c); });
+            [](const char c) { return c == '_' || std::isalnum(traits::to_int_type(c)); });
 
         if(hasbraces && (envenditer == str.end() || *envenditer != '}'))
             continue;

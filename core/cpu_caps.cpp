@@ -73,13 +73,14 @@ auto GetCPUInfo() -> std::optional<CPUInfo>
     ret.mVendor.append(all_chars12.begin(), all_chars12.end());
 
     /* Remove null chars and duplicate/unnecessary spaces. */
+    using traits = std::string::traits_type;
     std::erase(ret.mVendor, '\0');
     auto iter_end = std::ranges::unique(ret.mVendor, [](const char c0, const char c1)
-        { return std::isspace(c0) && std::isspace(c1); });
+    { return std::isspace(traits::to_int_type(c0)) && std::isspace(traits::to_int_type(c1)); });
     ret.mVendor.erase(iter_end.begin(), iter_end.end());
-    if(!ret.mVendor.empty() && std::isspace(ret.mVendor.back()))
+    if(!ret.mVendor.empty() && std::isspace(traits::to_int_type(ret.mVendor.back())))
         ret.mVendor.pop_back();
-    if(!ret.mVendor.empty() && std::isspace(ret.mVendor.front()))
+    if(!ret.mVendor.empty() && std::isspace(traits::to_int_type(ret.mVendor.front())))
         ret.mVendor.erase(ret.mVendor.begin());
 
     if(maxextfunc >= 0x80000004)
@@ -93,11 +94,11 @@ auto GetCPUInfo() -> std::optional<CPUInfo>
 
         std::erase(ret.mName, '\0');
         iter_end = std::ranges::unique(ret.mName, [](const char c0, const char c1)
-            { return std::isspace(c0) && std::isspace(c1); });
+        {return std::isspace(traits::to_int_type(c0)) && std::isspace(traits::to_int_type(c1));});
         ret.mName.erase(iter_end.begin(), iter_end.end());
-        if(!ret.mName.empty() && std::isspace(ret.mName.back()))
+        if(!ret.mName.empty() && std::isspace(traits::to_int_type(ret.mName.back())))
             ret.mName.pop_back();
-        if(!ret.mName.empty() && std::isspace(ret.mName.front()))
+        if(!ret.mName.empty() && std::isspace(traits::to_int_type(ret.mName.front())))
             ret.mName.erase(ret.mName.begin());
     }
 

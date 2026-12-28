@@ -49,7 +49,8 @@ auto read_word(std::istream &f) -> std::string
 [[nodiscard]]
 auto is_at_end(const std::string &buffer, std::size_t endpos) -> bool
 {
-    while(endpos < buffer.length() && std::isspace(static_cast<unsigned char>(buffer[endpos])))
+    using traits_type = std::string::traits_type;
+    while(endpos < buffer.length() && std::isspace(traits_type::to_int_type(buffer[endpos])))
         ++endpos;
     return !(endpos < buffer.length() && buffer[endpos] != '#');
 }
@@ -173,8 +174,9 @@ auto AmbDecConf::load(std::string_view const fname) noexcept -> al::expected<voi
             while(istr.good() && std::isspace(istr.peek()))
                 istr.ignore();
             std::getline(istr, Description);
+            using traits_type = std::string::traits_type;
             while(!Description.empty()
-                && std::isspace(static_cast<unsigned char>(Description.back())))
+                && std::isspace(traits_type::to_int_type(Description.back())))
                 Description.pop_back();
         }
         else if(command == "/version")

@@ -77,8 +77,8 @@ auto BiquadFilter::updateState(bool const is_diff) noexcept NONBLOCKING
     }
 }
 
-auto BiquadFilter::setParams(BiquadType const type, float const f0norm, float gain,
-    float const rcpQ) noexcept NONBLOCKING -> void
+auto BiquadFilter::setParams(BiquadType const type, float const w0, float gain, float const rcpQ)
+    noexcept NONBLOCKING -> void
 {
     /* HACK: Limit gain to -100dB. This shouldn't ever happen, all callers
      * already clamp to minimum of 0.001, or have a limited range of values
@@ -87,7 +87,6 @@ auto BiquadFilter::setParams(BiquadType const type, float const f0norm, float ga
      */
     gain = std::max(gain, 0.00001f);
 
-    auto const w0 = std::numbers::pi_v<float>*2.0f * std::min(f0norm, 0.49f);
     auto const sin_w0 = std::sin(w0);
     auto const cos_w0 = std::cos(w0);
     auto const alpha = sin_w0/2.0f * rcpQ;

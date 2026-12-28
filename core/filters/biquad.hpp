@@ -60,8 +60,7 @@ class BiquadFilter {
     std::uint16_t mCounter{0};
 
     auto updateState(bool is_diff) noexcept NONBLOCKING;
-    auto setParams(BiquadType type, float f0norm, float gain, float rcpQ) noexcept NONBLOCKING
-        -> void;
+    auto setParams(BiquadType type, float w0, float gain, float rcpQ) noexcept NONBLOCKING -> void;
 
     /**
      * Calculates the rcpQ (i.e. 1/Q) coefficient for shelving filters, using
@@ -75,16 +74,13 @@ class BiquadFilter {
 
     /**
      * Calculates the rcpQ (i.e. 1/Q) coefficient for filters, using the
-     * normalized reference frequency and bandwidth.
-     * \param f0norm 0 < f0norm < 0.5.
+     * normalized frequency angle and bandwidth.
+     * \param w0 0 < w0 < pi.
      * \param bandwidth 0 < bandwidth
      */
     static
-    auto rcpQFromBandwidth(float const f0norm, float const bandwidth) noexcept NONBLOCKING -> float
-    {
-        const auto w0 = std::numbers::pi_v<float>*2.0f * f0norm;
-        return 2.0f*std::sinh(std::log(2.0f)/2.0f*bandwidth*w0/std::sin(w0));
-    }
+    auto rcpQFromBandwidth(float const w0, float const bandwidth) noexcept NONBLOCKING -> float
+    { return 2.0f*std::sinh(std::log(2.0f)/2.0f*bandwidth*w0/std::sin(w0)); }
 
     auto processStep(std::span<float const> src, std::span<float> dst) noexcept NONBLOCKING
         -> void;
@@ -114,8 +110,9 @@ public:
     void setParamsFromSlope(BiquadType const type, float const f0norm, float gain,
         float const slope) noexcept NONBLOCKING
     {
-        gain = std::max(gain, 0.001f); /* Limit -60dB */
-        setParams(type, f0norm, gain, rcpQFromSlope(gain, slope));
+        const auto w0 = std::numbers::pi_v<float>*2.0f * std::clamp(f0norm, 0.00390625f, 0.49f);
+        gain = std::clamp(gain, 0.001f, 1'000.0f); /* Limit -60dB...+60dB */
+        setParams(type, w0, gain, rcpQFromSlope(gain, slope));
     }
 
     /**
@@ -130,11 +127,11 @@ public:
      * the Shelf and Peaking filter types.
      * \param bandwidth Normalized bandwidth of the transition band.
      */
-    void setParamsFromBandwidth(BiquadType const type, float f0norm, float const gain,
+    void setParamsFromBandwidth(BiquadType const type, float const f0norm, float const gain,
         float const bandwidth) noexcept NONBLOCKING
     {
-        f0norm = std::min(f0norm, 0.49f);
-        setParams(type, f0norm, gain, rcpQFromBandwidth(f0norm, bandwidth));
+        const auto w0 = std::numbers::pi_v<float>*2.0f * std::clamp(f0norm, 0.00390625f, 0.49f);
+        setParams(type, w0, gain, rcpQFromBandwidth(w0, bandwidth));
     }
 
     void copyParamsFrom(BiquadFilter const &other) noexcept NONBLOCKING;

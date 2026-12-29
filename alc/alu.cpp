@@ -2202,10 +2202,13 @@ void ProcessVoiceChanges(ContextBase& ctx) noexcept NONBLOCKING
     ctx.mCurrentVoiceChange.store(cur, std::memory_order_release);
 }
 
-void ProcessParamUpdates(ContextBase& ctx, std::span<EffectSlotBase*const> const slots,
+enum class UpdateResult : bool { Skipped, Updated };
+[[nodiscard]]
+auto ProcessParamUpdates(ContextBase& ctx, std::span<EffectSlotBase*const> const slots,
     std::span<EffectSlotBase*> const sorted_slots, std::span<Voice*const> const voices) noexcept
-    NONBLOCKING
+    NONBLOCKING -> UpdateResult
 {
+    auto res = UpdateResult::Skipped;
     ProcessVoiceChanges(ctx);
 
     IncrementRef(ctx.mUpdateCount);
@@ -2222,8 +2225,11 @@ void ProcessParamUpdates(ContextBase& ctx, std::span<EffectSlotBase*const> const
             if(voice.mSourceID.load(std::memory_order_relaxed) != 0)
                 CalcVoiceParams(voice, ctx, force);
         }
+        res = UpdateResult::Updated;
     }
     IncrementRef(ctx.mUpdateCount);
+
+    return res;
 }
 
 void ProcessContexts(DeviceBase const*const device, unsigned const SamplesToDo) noexcept
@@ -2243,7 +2249,13 @@ void ProcessContexts(DeviceBase const*const device, unsigned const SamplesToDo) 
         auto const voices = ctx.getVoicesSpanAcquired();
 
         /* Process pending property updates for objects on the context. */
-        ProcessParamUpdates(ctx, auxslots, sorted_slots, voices);
+        if(ProcessParamUpdates(ctx, auxslots, sorted_slots, voices) == UpdateResult::Updated)
+            [[likely]] ctx.mLastInit = ctx.mInitCount.load(std::memory_order_relaxed);
+        /* Skip mixing if voices and effects haven't been updated since the
+         * last (re-)initialization.
+         */
+        else if(ctx.mLastInit != ctx.mInitCount.load(std::memory_order_relaxed))
+            return;
 
         /* Clear auxiliary effect slot mixing buffers. */
         std::ranges::fill(auxslots | std::views::transform(&EffectSlotBase::Wet)

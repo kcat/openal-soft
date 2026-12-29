@@ -1799,10 +1799,13 @@ auto UpdateDeviceParams(al::Device& device, std::span<AttributePair const> const
     TRACE("Fixed device latency: {}ns", device.FixedLatency.count());
 
     auto mixer_mode = FPUCtl{};
-    std::ranges::for_each(*device.mContexts.load(), [&device](ContextBase *ctxbase)
+    std::ranges::for_each(*device.mContexts.load(), [&device](ContextBase* ctxbase)
     {
         /* NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) */
         auto& context = *static_cast<al::Context*>(ctxbase);
+
+        context.mInitCount.store(context.mInitCount.load(std::memory_order_relaxed) + 1u,
+            std::memory_order_release);
 
         auto proplock = std::unique_lock{context.mPropLock};
         auto slotlock = std::unique_lock{context.mEffectSlotLock};

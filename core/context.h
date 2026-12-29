@@ -82,7 +82,10 @@ struct ContextParams {
 };
 
 struct ContextBase {
-    DeviceBase &mDevice;
+    DeviceBase& mDevice;
+
+    std::atomic<unsigned> mInitCount{1u};
+    unsigned mLastInit{0u};
 
     /* Counter for the pre-mixing updates, in 31.1 fixed point (lowest bit
      * indicates if updates are currently happening).

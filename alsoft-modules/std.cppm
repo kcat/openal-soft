@@ -1,5 +1,6 @@
 module;
 
+#if !HAVE_IMPORT_STD
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -52,8 +53,14 @@ module;
 #include <utility>
 #include <variant>
 #include <vector>
+#endif
 
 export module common.std;
+
+#if HAVE_IMPORT_STD
+export import std;
+
+#else
 
 /* NOLINTBEGIN(bugprone-std-namespace-modification, cert-dcl58-cpp) */
 export namespace std {
@@ -1714,3 +1721,4 @@ export {
     using ::operator&=;
 #endif
 }
+#endif

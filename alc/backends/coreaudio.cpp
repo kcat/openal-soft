@@ -113,14 +113,26 @@ constexpr std::array<AudioChannelLabel, 8> X71ChanMap {
         kAudioChannelLabel_LeftSurround, kAudioChannelLabel_RightSurround,
         kAudioChannelLabel_LeftCenter, kAudioChannelLabel_RightCenter
 };
+/* Older SDKs don't have these labels (the top ones came with the 10.15 SDK,
+ * the side surround ones with the 13 SDK), and an enumerator can't be tested
+ * for with the preprocessor. The values are fixed by CoreAudioBaseTypes.h, so
+ * use them directly to keep building with those SDKs.
+ */
+constexpr auto ChannelLabel_LeftTopFront = AudioChannelLabel{13};
+constexpr auto ChannelLabel_RightTopFront = AudioChannelLabel{15};
+constexpr auto ChannelLabel_LeftTopRear = AudioChannelLabel{52};
+constexpr auto ChannelLabel_RightTopRear = AudioChannelLabel{54};
+constexpr auto ChannelLabel_LeftSideSurround = AudioChannelLabel{55};
+constexpr auto ChannelLabel_RightSideSurround = AudioChannelLabel{56};
+
 constexpr std::array<AudioChannelLabel, 12> X714ChanMap {
         kAudioChannelLabel_Left, kAudioChannelLabel_Right, kAudioChannelLabel_Center, kAudioChannelLabel_LFEScreen,
     kAudioChannelLabel_LeftSurround, kAudioChannelLabel_RightSurround,
-    kAudioChannelLabel_LeftSideSurround,
-    kAudioChannelLabel_RightSideSurround,
-    kAudioChannelLabel_LeftTopFront,
-    kAudioChannelLabel_RightTopFront,
-    kAudioChannelLabel_LeftTopRear, kAudioChannelLabel_RightTopRear
+    ChannelLabel_LeftSideSurround,
+    ChannelLabel_RightSideSurround,
+    ChannelLabel_LeftTopFront,
+    ChannelLabel_RightTopFront,
+    ChannelLabel_LeftTopRear, ChannelLabel_RightTopRear
 };
 
 struct FourCCPrinter {

@@ -5,7 +5,7 @@
 #include <windows.h>
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 
 import alstring;
 import gsl;

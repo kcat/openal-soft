@@ -4,7 +4,7 @@ module;
 
 export module core.except;
 
-import common.std;
+import std;
 
 export namespace al {
 

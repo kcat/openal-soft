@@ -65,7 +65,7 @@ int my_main(int, char**);
 #ifdef __cplusplus
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
 import fmtlib;

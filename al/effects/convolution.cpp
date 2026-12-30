@@ -4,7 +4,7 @@
 #include "alc/inprogext.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 import openal;
 

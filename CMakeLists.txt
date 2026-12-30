@@ -249,42 +249,43 @@ endif()
 # it supports modules with the given generator and compiler, so we have to do a
 # check ourselves (which is far less inclusive and more pessimistic than what
 # it can actually do, especially as CMake continues to update and improve).
-if(MINGW OR (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19.52)
+if((CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19.52)
     OR (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 17.0))
-    # MinGW is currently broken with modules, as of GCC 16. MSVC 19.44 is also
-    # known to have too many failures to be worth working around, while 19.52
-    # works a little better. GCC 16 also results in a number of compile error.
+    # MSVC 19.44 has too many failures to be worth working around, while 19.52
+    # works a little better. GCC 16 also results in a number of compile errors.
     option(ALSOFT_ENABLE_MODULES "Enable use of C++20 modules when supported" OFF)
 else()
     option(ALSOFT_ENABLE_MODULES "Enable use of C++20 modules when supported" ON)
 endif()
-set(HAVE_CXXMODULES FALSE)
-if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28 AND (CMAKE_GENERATOR STREQUAL "Ninja"
-        OR CMAKE_GENERATOR STREQUAL "Visual Studio 17 2022"
-        OR CMAKE_GENERATOR STREQUAL "Visual Studio 18 2026"))
-    if((CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 17.0)
+
+set(HAVE_AUTO_IMPORT_STD FALSE)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.5 AND CMAKE_GENERATOR STREQUAL "Ninja"
+    AND ((CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 19.1)
         OR (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 15.0)
-        OR (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 14.36))
-        if(ALSOFT_ENABLE_MODULES)
-            message(STATUS "C++20 modules enabled using ${CMAKE_CXX_COMPILER_ID} compiler v${CMAKE_CXX_COMPILER_VERSION} (CMake ${CMAKE_VERSION}, ${CMAKE_GENERATOR} generator)")
-            set(HAVE_CXXMODULES TRUE)
-        else()
-            message(STATUS "C++20 modules disabled")
-        endif()
-    else()
-        message(NOTICE "C++20 modules not supported with ${CMAKE_CXX_COMPILER_ID} compiler v${CMAKE_CXX_COMPILER_VERSION}")
-    endif()
-else()
-    message(NOTICE "C++20 modules not supported with ${CMAKE_GENERATOR} on CMake ${CMAKE_VERSION}")
+        OR (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 14.36)))
+    set(HAVE_AUTO_IMPORT_STD TRUE)
 endif()
 
-if(HAVE_CXXMODULES AND CMAKE_VERSION VERSION_GREATER_EQUAL 4.5 AND CMAKE_GENERATOR STREQUAL "Ninja"
-    AND ((CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 19.1)
-        OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"))
-    set(HAVE_AUTO_IMPORT_STD TRUE)
-else()
-    set(HAVE_AUTO_IMPORT_STD FALSE)
+set(GENERATOR_SUPPORTS_MODULES FALSE)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
+    if(CMAKE_GENERATOR STREQUAL "Ninja" OR CMAKE_GENERATOR STREQUAL "Ninja Multi-Config")
+        set(GENERATOR_SUPPORTS_MODULES TRUE)
+    # Only MSVC 14.34+ is supported with the Visual Studio generators
+    elseif((CMAKE_GENERATOR STREQUAL "Visual Studio 17 2022"
+            OR CMAKE_GENERATOR STREQUAL "Visual Studio 18 2026")
+        AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"
+        AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 14.34)
+        set(GENERATOR_SUPPORTS_MODULES TRUE)
+    endif()
 endif()
+
+set(COMPILER_SUPPORTS_MODULES FALSE)
+if((CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 17.0)
+    OR (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 15.0)
+    OR (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 14.34))
+    set(COMPILER_SUPPORTS_MODULES TRUE)
+endif()
+
 
 macro(parse_json_array JSON_STRING MEMBER OUTVAR)
     string(JSON JSON_ARG_SID_ARRAY ERROR_VARIABLE PARSE_ERROR GET "${JSON_STRING}" "${MEMBER}")
@@ -315,7 +316,7 @@ endmacro()
 set(STD_MODULE_FILENAME )
 set(STD_MODULE_COMPILE_OPTIONS )
 # Don't look for the system std module if CMake is handling it for us.
-if(HAVE_CXXMODULES AND NOT HAVE_AUTO_IMPORT_STD)
+if(ALSOFT_ENABLE_MODULES AND NOT HAVE_AUTO_IMPORT_STD)
     if(HAVE_MSSTL)
         if(DEFINED ENV{VCToolsInstallDir})
             file(TO_CMAKE_PATH "$ENV{VCToolsInstallDir}/modules/std.ixx" STD_MODULE_FILENAME)
@@ -376,7 +377,22 @@ ${JSON_STRING}")
 endif()
 if(STD_MODULE_FILENAME)
     file(TO_CMAKE_PATH "${STD_MODULE_FILENAME}" STD_MODULE_FILENAME)
-    message(STATUS "Using std module: ${STD_MODULE_FILENAME}")
+    message(STATUS "Found std module: ${STD_MODULE_FILENAME}")
+endif()
+
+
+set(HAVE_CXXMODULES FALSE)
+if(NOT ALSOFT_ENABLE_MODULES)
+    message(STATUS "C++20 modules disabled")
+elseif(NOT GENERATOR_SUPPORTS_MODULES)
+    message(NOTICE "C++20 modules not supported with ${CMAKE_GENERATOR} on CMake ${CMAKE_VERSION}")
+elseif(NOT COMPILER_SUPPORTS_MODULES)
+    message(NOTICE "C++20 modules not supported with ${CMAKE_CXX_COMPILER_ID} compiler v${CMAKE_CXX_COMPILER_VERSION}")
+elseif(NOT STD_MODULE_FILENAME AND NOT HAVE_AUTO_IMPORT_STD)
+    message(NOTICE "C++20 modules not supported without the std module")
+else()
+    message(STATUS "C++20 modules enabled using ${CMAKE_CXX_COMPILER_ID} compiler v${CMAKE_CXX_COMPILER_VERSION} (CMake ${CMAKE_VERSION}, ${CMAKE_GENERATOR} generator)")
+    set(HAVE_CXXMODULES TRUE)
 endif()
 
 
@@ -909,7 +925,6 @@ if(HAVE_CXXMODULES)
     list(APPEND COMMON_MODS
         alsoft-modules/fmtlib.cppm
         alsoft-modules/gsl.cppm
-        alsoft-modules/std.cppm
         common/alcomplex.cppm
         common/alformat.cppm
         common/almalloc.cppm
@@ -1856,15 +1871,9 @@ if(CMAKE_VERSION GREATER_EQUAL 3.23)
     if(HAVE_CXXMODULES)
         set(BASES ${CMAKE_CURRENT_SOURCE_DIR})
         if(STD_MODULE_FILENAME)
-            target_compile_definitions(alsoft.common PRIVATE "HAVE_IMPORT_STD=1")
             cmake_path(GET STD_MODULE_FILENAME PARENT_PATH STD_MODULE_PATH)
-            message(STATUS "Got module path: ${STD_MODULE_PATH}")
             list(APPEND BASES "${STD_MODULE_PATH}")
             unset(STD_MODULE_PATH)
-        elseif(HAVE_AUTO_IMPORT_STD)
-            target_compile_definitions(alsoft.common PRIVATE "HAVE_IMPORT_STD=1")
-        else()
-            target_compile_definitions(alsoft.common PRIVATE "HAVE_IMPORT_STD=0")
         endif()
         target_sources(alsoft.common PUBLIC FILE_SET CXX_MODULES FILES ${COMMON_MODS}
             BASE_DIRS ${BASES})
@@ -1942,15 +1951,9 @@ if(LIBTYPE STREQUAL "STATIC")
         if(HAVE_CXXMODULES)
             set(BASES ${CMAKE_CURRENT_SOURCE_DIR})
             if(STD_MODULE_FILENAME)
-                target_compile_definitions(${IMPL_TARGET} PRIVATE "HAVE_IMPORT_STD=1")
                 cmake_path(GET STD_MODULE_FILENAME PARENT_PATH STD_MODULE_PATH)
-                message(STATUS "Got module path: ${STD_MODULE_PATH}")
                 list(APPEND BASES "${STD_MODULE_PATH}")
                 unset(STD_MODULE_PATH)
-            elseif(HAVE_AUTO_IMPORT_STD)
-                target_compile_definitions(${IMPL_TARGET} PRIVATE "HAVE_IMPORT_STD=1")
-            else()
-                target_compile_definitions(${IMPL_TARGET} PRIVATE "HAVE_IMPORT_STD=0")
             endif()
             target_sources(${IMPL_TARGET} PRIVATE FILE_SET CXX_MODULES
                 FILES ${COMMON_MODS} ${CORE_MODS} BASE_DIRS ${BASES})

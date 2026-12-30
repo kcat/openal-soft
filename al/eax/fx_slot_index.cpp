@@ -5,7 +5,7 @@
 #include "api.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 
 import eax.exception;
 

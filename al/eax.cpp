@@ -11,7 +11,7 @@ struct _GUID; /* NOLINT(*-reserved-identifier) */
 #include "direct_defs.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import openal;
 #include "openal_apientry.h"
 

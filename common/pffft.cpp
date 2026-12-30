@@ -100,7 +100,7 @@
 
 /* HACK: MSVC doesn't like compiling this with modules. */
 #if HAVE_CXXMODULES && !(defined(_MSC_VER) && _MSC_VER <= 1952)
-import common.std;
+import std;
 import common.stdext;
 
 #if TEST_SIMD

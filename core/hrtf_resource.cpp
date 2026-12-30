@@ -4,7 +4,7 @@
 #include "hrtf_resource.hpp"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 #else
 #include <span>
 #endif

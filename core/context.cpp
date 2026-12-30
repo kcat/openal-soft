@@ -4,7 +4,7 @@
 #include "core/voice_change.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
 import core.context;

@@ -35,7 +35,7 @@ constexpr auto DefaultCaptureDeviceID = SDL_AUDIO_DEVICE_DEFAULT_RECORDING;
 DIAGNOSTIC_POP;
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
 import alc.events;

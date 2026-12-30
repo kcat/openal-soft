@@ -6,7 +6,7 @@
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 
 import core.effects.base;
 import intrusive_ptr;

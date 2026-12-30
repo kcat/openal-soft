@@ -5,7 +5,7 @@
 
 /* HACK: MSVC 19.52.37029.0 seems to have an internal compiler error here. */
 #if HAVE_CXXMODULES && !(defined(_MSC_VER) && _MSC_VER <= 1952)
-import common.std;
+import std;
 import common.stdext;
 
 import core.filters.biquad;

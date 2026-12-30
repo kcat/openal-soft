@@ -12,7 +12,7 @@ module;
 
 export module phase_shifter;
 
-import common.std;
+import std;
 import common.stdext;
 import gsl;
 

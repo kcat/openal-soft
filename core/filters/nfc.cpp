@@ -7,7 +7,7 @@
  * updates to the common.std module.
  */
 #if HAVE_CXXMODULES && !(defined(_MSC_VER) && _MSC_VER <= 1952)
-import common.std;
+import std;
 
 import core.filters.nfc;
 

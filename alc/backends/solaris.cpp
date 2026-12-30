@@ -39,7 +39,7 @@
 #include <sys/audioio.h>
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 
 import alc.alconfig;
 import alc.events;

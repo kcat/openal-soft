@@ -5,7 +5,7 @@
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
 import core.bformatdec;

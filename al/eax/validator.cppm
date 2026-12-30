@@ -1,6 +1,6 @@
 export module eax.validator;
 
-import common.std;
+import std;
 import format;
 
 export template<typename TException, typename TValue> constexpr

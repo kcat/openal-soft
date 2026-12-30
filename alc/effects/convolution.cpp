@@ -13,7 +13,7 @@
 #include "polyphase_resampler.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
 import alcomplex;

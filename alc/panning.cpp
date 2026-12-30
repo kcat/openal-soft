@@ -28,7 +28,7 @@
 #if !defined(__INTEL_COMPILER) && !defined(__clang__) && defined(__GNUC__) && __GNUC__ == 16
 #include "alc/device.h"
 #endif
-import common.std;
+import std;
 import common.stdext;
 import openal;
 

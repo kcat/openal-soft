@@ -4,7 +4,7 @@
 #include "oboe/Oboe.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 
 import alc.events;
 import alstring;

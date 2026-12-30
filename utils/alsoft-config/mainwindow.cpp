@@ -19,7 +19,7 @@
 #endif
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 
 import gsl;
 import numeric;

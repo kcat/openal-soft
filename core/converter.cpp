@@ -7,7 +7,7 @@
 #include "core/resampler_limits.hpp"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
 import core.converter;

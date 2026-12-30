@@ -1,6 +1,6 @@
 export module core.helpers;
 
-import common.std;
+import std;
 import filesystem;
 
 export extern "C++" {

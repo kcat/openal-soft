@@ -64,7 +64,7 @@ DEFINE_GUID(KSDATAFORMAT_SUBTYPE_IEEE_FLOAT, 0x00000003, 0x0000, 0x0010, 0x80, 0
 #endif
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
 import alc.events;

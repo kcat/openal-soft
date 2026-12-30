@@ -9,7 +9,7 @@
 #include <stdlib.h>
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 
 import gsl;
 

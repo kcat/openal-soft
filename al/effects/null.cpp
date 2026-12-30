@@ -16,7 +16,7 @@ import eax.exception;
 #endif // ALSOFT_EAX
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import openal;
 
 import al.effects.handlers;

@@ -29,7 +29,7 @@
 #include "mysofa.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import makemhr;
 
 import alcomplex;

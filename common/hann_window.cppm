@@ -1,6 +1,6 @@
 export module window.hann;
 
-import common.std;
+import std;
 import cemath;
 
 /* Define a Hann window, used to filter the STFT input and output. */

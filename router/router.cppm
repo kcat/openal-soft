@@ -20,7 +20,7 @@ module;
 export module alsoft.router;
 
 #ifndef SKIP_STD_MODULE
-import common.std;
+import std;
 #endif
 import filesystem;
 import fmtlib;

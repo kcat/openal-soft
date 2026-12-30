@@ -3,7 +3,7 @@
 
 /* HACK: MSVC seems to crash here with modules. */
 #if HAVE_CXXMODULES && !defined(_MSC_VER)
-import common.std;
+import std;
 
 import backends.base;
 import backends.exception;

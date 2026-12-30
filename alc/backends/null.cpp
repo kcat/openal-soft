@@ -23,7 +23,7 @@
 #include "althrd_setname.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 
 import alc.events;
 import backends.base;

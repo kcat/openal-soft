@@ -20,7 +20,7 @@ import eax.validator;
 #endif // ALSOFT_EAX
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 import openal;
 

@@ -4,7 +4,7 @@ module;
 
 export module backends.exception;
 
-import common.std;
+import std;
 import common.stdext;
 import core.except;
 

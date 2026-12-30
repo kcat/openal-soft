@@ -26,7 +26,7 @@
 #include "opthelper_macros.hpp"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 
 import core.bs2b;
 import gsl;

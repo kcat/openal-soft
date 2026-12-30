@@ -2,7 +2,7 @@
 
 #include "al/eax/api.h"
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import openal;
 
 import eax.call;

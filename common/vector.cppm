@@ -1,6 +1,6 @@
 export module vector;
 
-import common.std;
+import std;
 import almalloc;
 
 export extern "C++" {

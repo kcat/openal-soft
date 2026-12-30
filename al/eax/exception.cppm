@@ -4,7 +4,7 @@ module;
 
 export module eax.exception;
 
-import common.std;
+import std;
 
 /* NOLINTNEXTLINE(clazy-copyable-polymorphic) Exceptions must be copyable. */
 export extern "C++" class EaxException : public std::runtime_error {

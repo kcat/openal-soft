@@ -4,7 +4,7 @@ module;
 
 export module core.hrtfstore;
 
-import common.std;
+import std;
 import common.stdext;
 import core.mixer.hrtfdefs;
 import gsl;

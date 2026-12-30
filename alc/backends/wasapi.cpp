@@ -69,7 +69,7 @@ DEFINE_PROPERTYKEY(PKEY_AudioEndpoint_GUID, 0x1da5d803, 0xd492, 0x4edd, 0x8c, 0x
 #endif
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
 import alc.alconfig;

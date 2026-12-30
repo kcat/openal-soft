@@ -28,7 +28,7 @@ std_pragma("GCC diagnostic ignored \"-Wold-style-cast\"")
 DIAGNOSTIC_POP
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 
 import alc.events;

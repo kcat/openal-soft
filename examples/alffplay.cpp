@@ -50,7 +50,7 @@ struct SwsContext;
 #include "SDL3/SDL_video.h"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 import openal;
 

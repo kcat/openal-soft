@@ -5,7 +5,7 @@ module;
 
 export module filesystem;
 
-import common.std;
+import std;
 import alstring;
 #if !USING_STD_FORMAT && !defined(GHC_USE_STD_FS)
 import fmtlib;

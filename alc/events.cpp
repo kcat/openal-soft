@@ -4,7 +4,7 @@
 #include "funcalias_macros.hpp"
 
 #if HAVE_CXXMODULES
-import common.std;
+import std;
 import common.stdext;
 import openal;
 #include "openal_apientry.h"

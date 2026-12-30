@@ -381,8 +381,12 @@ if(ALSOFT_ENABLE_MODULES AND NOT HAVE_AUTO_IMPORT_STD)
             get_sub_index("${JSON_STRING}" PARSE_ERROR "modules" "logical-name" "std"
                 STD_MODULE_IDX)
             if(NOT PARSE_ERROR)
-                string(JSON STD_MODULE_FILENAME ERROR_VARIABLE PARSE_ERROR GET "${JSON_STRING}"
-                    "modules" ${STD_MODULE_IDX} "source-path")
+                string(JSON STD_MODULE_STRUCT ERROR_VARIABLE PARSE_ERROR GET "${JSON_STRING}"
+                    "modules" ${STD_MODULE_IDX})
+            endif()
+            if(NOT PARSE_ERROR)
+                string(JSON STD_MODULE_FILENAME ERROR_VARIABLE PARSE_ERROR GET
+                    "${STD_MODULE_STRUCT}" "source-path")
             endif()
             if(PARSE_ERROR)
                 set(STD_MODULE_FILENAME )
@@ -396,7 +400,7 @@ ${JSON_STRING}")
             endif()
             file(TO_CMAKE_PATH "${STD_MODULE_FILENAME}" STD_MODULE_FILENAME)
 
-            string(JSON JSON_ARG_STRING ERROR_VARIABLE PARSE_ERROR GET "${JSON_STRING}" "modules" 0
+            string(JSON JSON_ARG_STRING ERROR_VARIABLE PARSE_ERROR GET "${STD_MODULE_STRUCT}"
                 "local-arguments")
             if(NOT PARSE_ERROR)
                 parse_json_array("${JSON_ARG_STRING}" "system-include-directories" SYSDIRS)
@@ -413,6 +417,7 @@ ${JSON_STRING}")
                 unset(SYSDIRS)
             endif()
             unset(JSON_ARG_STRING)
+            unset(STD_MODULE_STRUCT)
             unset(STD_MODULE_IDX)
             unset(JSON_STRING)
         endif()

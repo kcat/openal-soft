@@ -44,7 +44,6 @@ import gsl;
 #include <algorithm>
 #include <bit>
 #include <cctype>
-#include <char_traits>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>

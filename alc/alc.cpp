@@ -2773,7 +2773,8 @@ try {
     static constexpr auto extarray = GetExtensionArray();
     static constexpr auto nodevextarray = GetNoDeviceExtArray();
 
-    const auto extlist = dev ? std::span{extarray}.subspan(0) : std::span{nodevextarray};
+    const auto extlist = dev ? std::span{extarray}.subspan(0)
+        : std::span{nodevextarray}.subspan(0);
     const auto matchext = [tofind = std::string_view{extName}](const std::string_view entry)
     { return al::ci_equal(tofind, entry); };
     return std::ranges::any_of(extlist, matchext) ? ALC_TRUE : ALC_FALSE;

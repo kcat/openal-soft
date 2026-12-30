@@ -258,7 +258,7 @@ auto EaxDistortionCommitter::commit(const EAXDISTORTIONPROPERTIES &props) const 
         .Gain = level_mb_to_gain(gsl::narrow_cast<float>(props.lGain)),
         .LowpassCutoff = props.flLowPassCutOff,
         .EQCenter = props.flEQCenter,
-        .EQBandwidth = props.flEdge};
+        .EQBandwidth = props.flEQBandwidth};
 
     return true;
 }

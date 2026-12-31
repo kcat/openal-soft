@@ -117,6 +117,7 @@ import pffft;
 #include <bit>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <new>
 #include <numbers>

@@ -158,6 +158,12 @@ struct FormantFilter {
         mS2 = s2;
     }
 
+    void copyParamsFrom(FormantFilter const &other) noexcept
+    {
+        mCoeff = other.mCoeff;
+        mGain = other.mGain;
+    }
+
     void clear() noexcept
     {
         mS1 = 0.0f;
@@ -284,8 +290,11 @@ void VmorpherState::update(const ContextBase *context, const EffectSlotBase *slo
     /* Copy the filter coefficients to the input channels. */
     for(auto i=0_uz;i < slot->Wet.Buffer.size();++i)
     {
-        std::ranges::copy(vowelA, mChans[i].mFormants[VowelAIndex].begin());
-        std::ranges::copy(vowelB, mChans[i].mFormants[VowelBIndex].begin());
+        for(auto j=0_uz;j < NumFormants;++j)
+        {
+            mChans[i].mFormants[VowelAIndex][j].copyParamsFrom(vowelA[j]);
+            mChans[i].mFormants[VowelBIndex][j].copyParamsFrom(vowelB[j]);
+        }
     }
 
     mOutTarget = target.Main->Buffer;

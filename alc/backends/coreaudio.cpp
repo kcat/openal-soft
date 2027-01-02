@@ -27,6 +27,7 @@
 #include <unistd.h>
 
 
+#include <AvailabilityMacros.h>
 #include <AudioUnit/AudioUnit.h>
 #include <AudioToolbox/AudioToolbox.h>
 
@@ -113,14 +114,38 @@ constexpr std::array<AudioChannelLabel, 8> X71ChanMap {
         kAudioChannelLabel_LeftSurround, kAudioChannelLabel_RightSurround,
         kAudioChannelLabel_LeftCenter, kAudioChannelLabel_RightCenter
 };
+/* The top labels came with the 10.15 SDK and the side surround labels with the
+ * 13 SDK. An enumerator can't be tested for with the preprocessor, so check
+ * the SDK version instead, and only with an SDK that lacks them use the values
+ * those SDKs' successors gave them.
+ */
+#if !(TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION) && MAC_OS_X_VERSION_MAX_ALLOWED < 101500
+constexpr auto ChannelLabel_LeftTopFront = AudioChannelLabel{13};
+constexpr auto ChannelLabel_RightTopFront = AudioChannelLabel{15};
+constexpr auto ChannelLabel_LeftTopRear = AudioChannelLabel{52};
+constexpr auto ChannelLabel_RightTopRear = AudioChannelLabel{54};
+#else
+constexpr auto ChannelLabel_LeftTopFront = AudioChannelLabel{kAudioChannelLabel_LeftTopFront};
+constexpr auto ChannelLabel_RightTopFront = AudioChannelLabel{kAudioChannelLabel_RightTopFront};
+constexpr auto ChannelLabel_LeftTopRear = AudioChannelLabel{kAudioChannelLabel_LeftTopRear};
+constexpr auto ChannelLabel_RightTopRear = AudioChannelLabel{kAudioChannelLabel_RightTopRear};
+#endif
+#if !(TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION) && MAC_OS_X_VERSION_MAX_ALLOWED < 130000
+constexpr auto ChannelLabel_LeftSideSurround = AudioChannelLabel{55};
+constexpr auto ChannelLabel_RightSideSurround = AudioChannelLabel{56};
+#else
+constexpr auto ChannelLabel_LeftSideSurround = AudioChannelLabel{kAudioChannelLabel_LeftSideSurround};
+constexpr auto ChannelLabel_RightSideSurround = AudioChannelLabel{kAudioChannelLabel_RightSideSurround};
+#endif
+
 constexpr std::array<AudioChannelLabel, 12> X714ChanMap {
         kAudioChannelLabel_Left, kAudioChannelLabel_Right, kAudioChannelLabel_Center, kAudioChannelLabel_LFEScreen,
     kAudioChannelLabel_LeftSurround, kAudioChannelLabel_RightSurround,
-    kAudioChannelLabel_LeftSideSurround,
-    kAudioChannelLabel_RightSideSurround,
-    kAudioChannelLabel_LeftTopFront,
-    kAudioChannelLabel_RightTopFront,
-    kAudioChannelLabel_LeftTopRear, kAudioChannelLabel_RightTopRear
+    ChannelLabel_LeftSideSurround,
+    ChannelLabel_RightSideSurround,
+    ChannelLabel_LeftTopFront,
+    ChannelLabel_RightTopFront,
+    ChannelLabel_LeftTopRear, ChannelLabel_RightTopRear
 };
 
 struct FourCCPrinter {
